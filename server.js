@@ -432,9 +432,11 @@ function audit(req, action, target, detail) {
   console.log('[audit]', action, target, detail || '');
 }
 async function pveAdmin(method, path, body) {
+  const headers = { Authorization: 'PVEAPIToken=' + PVE_ADMIN_ID + '=' + PVE_ADMIN_SECRET };
+  if (body) headers['Content-Type'] = 'application/json';
   const r = await fetchT(PVE_URL + '/api2/json' + path, {
     method,
-    headers: { Authorization: 'PVEAPIToken=' + PVE_ADMIN_ID + '=' + PVE_ADMIN_SECRET, 'Content-Type': 'application/json' },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   }, 30000);
   const j = await r.json().catch(() => ({}));
