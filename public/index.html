@@ -1009,8 +1009,7 @@ function instTable(list) {
     var ib = function (glyph, title, fn, cls, dis) { var b = h('button', { class: cls || '', title: title, 'aria-label': title, text: glyph, onclick: fn }); if (dis) b.disabled = true; acts.appendChild(b); };
     if (S.cfg.pveAdmin) {
       if (up) ib('⟳', 'Redémarrer', function () { pveAct(g, 'reboot'); });
-      if (up) ib('⏻', 'Arrêter', function () { pveAct(g, 'shutdown'); }, 'r'); else ib('▶', 'Démarrer', function () { pveAct(g, 'start'); }, 'g');
-      if (up) ib('⏹', 'Forcer l\'arrêt', function () { pveAct(g, 'stop'); }, 'r');
+      if (up) ib('⏻', 'Arrêter', function () { pveAct(g, 'stop'); }, 'r'); else ib('▶', 'Démarrer', function () { pveAct(g, 'start'); }, 'g');
     }
     if (up) ib('>_', 'Console', function () { openGuestConsole(g); });
     if (S.cfg.pveAdmin) {
@@ -1548,7 +1547,7 @@ function guestActions(g) {
   var up = g.status === 'running';
   var a = h('div', { class: 'gact' });
   var add = function (label, act, cls) { a.appendChild(h('button', { class: 'btn sm ' + (cls || ''), text: label, onclick: function () { pveAct(g, act); } })); };
-  if (up) { add('Redémarrer', 'reboot'); add('Arrêter', 'shutdown', 'danger'); add('Forcer l\'arrêt', 'stop', 'danger'); } else add('Démarrer', 'start');
+  if (up) { add('Redémarrer', 'reboot'); add('Arrêter', 'stop', 'danger'); } else add('Démarrer', 'start');
   if (up && typeof hostUpdateUI === 'function') a.appendChild(h('button', { class: 'btn sm', text: 'Mettre \u00e0 jour', onclick: function () { guestUpdateUI(g); } }));
   add('Snapshot', 'snapshot'); add('Sauvegarder', 'backup'); add('Cloner', 'clone');
   if (!up) add('Supprimer', 'delete', 'danger');
@@ -1596,12 +1595,12 @@ function watchTask(node, upid, label, n) {
   }, 3000);
 }
 function pveAct(g, act) {
-  var label = { start: 'Démarrer', shutdown: 'Arrêter', stop: 'Forcer l\'arrêt', reboot: 'Redémarrer', snapshot: 'Snapshot', backup: 'Sauvegarde', clone: 'Clonage', delete: 'Suppression' }[act] + ' ' + g.id;
+  var label = { start: 'Démarrer', shutdown: 'Arrêter', stop: 'Arrêter', reboot: 'Redémarrer', snapshot: 'Snapshot', backup: 'Sauvegarde', clone: 'Clonage', delete: 'Suppression' }[act] + ' ' + g.id;
   var body = {};
   var step;
   if (act === 'start') step = Promise.resolve(true);
-  else if ((act === 'shutdown' || act === 'stop') && (S.cfg.protectedVmids || []).indexOf(Number(g.id)) >= 0) step = ask((act === 'stop' ? 'Forcer l\'arrêt de' : 'Arrêter') + ' « ' + g.name + ' » ?', 'Machine protégée. Si le dashboard tourne dessus, il sera coupé : tu pourras la rallumer depuis Proxmox. Tape son nom exact pour confirmer :', { input: true, type: 'text', danger: true }).then(function (v) { if (!v) return false; body.confirm = v; return true; });
-  else if (act === 'reboot' || act === 'shutdown' || act === 'stop') step = ask(label + ' ?', (act === 'stop' ? 'Forcer l\'arrêt (coupure immédiate) de' : act === 'shutdown' ? 'Arrêter' : 'Redémarrer') + ' « ' + g.name + ' » ?', { danger: act === 'shutdown' || act === 'stop' });
+  else if ((act === 'shutdown' || act === 'stop') && (S.cfg.protectedVmids || []).indexOf(Number(g.id)) >= 0) step = ask('Arrêter « ' + g.name + ' » ?', 'Machine protégée. Si le dashboard tourne dessus, il sera coupé : tu pourras la rallumer depuis Proxmox. Tape son nom exact pour confirmer :', { input: true, type: 'text', danger: true }).then(function (v) { if (!v) return false; body.confirm = v; return true; });
+  else if (act === 'reboot' || act === 'shutdown' || act === 'stop') step = ask(label + ' ?', (act === 'reboot' ? 'Redémarrer' : 'Arrêter') + ' « ' + g.name + ' » ?', { danger: act !== 'reboot' });
   else if (act === 'snapshot') step = ask('Snapshot de « ' + g.name + ' »', 'Nom du snapshot (laisse vide pour un nom automatique) :', { input: true, type: 'text' }).then(function (v) { if (v === null) return false; body.name = v; return true; });
   else if (act === 'clone') step = ask('Cloner « ' + g.name + ' »', 'Nom de la copie (lettres, chiffres, tirets) :', { input: true, type: 'text' }).then(function (v) { if (!v) return false; body.name = v; return true; });
   else if (act === 'delete') step = ask('Supprimer « ' + g.name + ' » ?', ((S.cfg.protectedVmids || []).indexOf(Number(g.id)) >= 0 ? 'ATTENTION, machine protégée : fais une sauvegarde avant. ' : '') + 'Définitif : la machine et ses disques seront détruits. Tape son nom exact pour confirmer :', { input: true, type: 'text', danger: true }).then(function (v) { if (!v) return false; body.confirm = v; return true; });
@@ -2074,7 +2073,7 @@ $('c-filters').addEventListener('click', function (e) { var f = e.target.getAttr
 $('ai-send').addEventListener('click', sendAi);
 $('ai-in').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAi(); } });
 $('ai-clear').addEventListener('click', function () { S.msgs = []; clear($('msgs')); });
-function clock() { var d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+function clock() { try { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { var d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); } }
 setInterval(clock, 1000); clock();
 
 api('/api/config').then(function (c) {
