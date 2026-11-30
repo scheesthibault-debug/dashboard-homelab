@@ -1,3 +1,9 @@
+/*
+ * Dashboard Monitoring Home Lab
+ * Copyright (c) 2026 Thibault Schees — TS Solution Tech Acadie. Tous droits réservés.
+ * Usage personnel non commercial uniquement. Interdit de modifier, redistribuer
+ * ou vendre sans autorisation écrite. Voir le fichier LICENSE.
+ */
 'use strict';
 /*
  * Dashboard Monitoring Home Lab - backend (zéro dépendance, Node 20+)
@@ -447,7 +453,8 @@ async function pveGuestAction(req, node, type, vmid, action, body) {
   else if (action === 'reboot') upid = await pveAdmin('POST', base + '/status/reboot');
   else if (action === 'shutdown' || action === 'stop') {
     if (prot && String(body.confirm || '') !== String(g.name)) return { code: 403, error: g.name + ' (' + vmid + ') est protégée : tape son nom exact pour confirmer' };
-    upid = await pveAdmin('POST', base + '/status/' + (action === 'stop' ? 'stop' : 'shutdown'));
+    if (action === 'stop') upid = await pveAdmin('POST', base + '/status/stop', type === 'lxc' ? { 'overrule-shutdown': 1 } : undefined);
+    else upid = await pveAdmin('POST', base + '/status/shutdown');
   } else if (action === 'snapshot') {
     const name = cleanName(body.name, 'snap-' + new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 12));
     upid = await pveAdmin('POST', base + '/snapshot', { snapname: name, description: 'Créé depuis le dashboard' });
