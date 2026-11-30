@@ -1,0 +1,9 @@
+# Secrets — ne jamais committer
+.env
+*.creds
+
+# Donnees runtime
+data/
+
+# Artefact genere par gen.py
+compose.yaml
