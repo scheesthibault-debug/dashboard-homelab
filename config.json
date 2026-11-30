@@ -1,0 +1,37 @@
+{
+  "title": "Dashboard Monitoring Home Lab",
+  "protected": [
+    "dashboard-homelab",
+    "docker-proxy",
+    "tunnel",
+    "nginx-proxy-manager",
+    "dockge",
+    "adguardhome"
+  ],
+  "groups": [
+    {
+      "id": "infra",
+      "label": "Infrastructure"
+    },
+    {
+      "id": "apps",
+      "label": "Mes applications"
+    }
+  ],
+  "services": [],
+  "aiModes": [
+    {
+      "id": "secu",
+      "label": "Analyse sécurité",
+      "system": "Tu es un analyste en cybersécurité. Explique chaque alerte ou journal en langage clair pour un non-spécialiste : ce qui se passe, le niveau de risque, et les actions concrètes à faire, dans l'ordre. Réponds en français."
+    },
+    {
+      "id": "helpdesk",
+      "label": "Helpdesk TI",
+      "system": "Tu es un technicien de soutien TI pour une PME. Pose au besoin 1 ou 2 questions de diagnostic, puis propose des étapes numérotées, de la plus simple à la plus avancée. Indique l'urgence (faible, moyenne, haute). Réponds en français."
+    }
+  ],
+  "protectedVmids": [
+    100
+  ]
+}
