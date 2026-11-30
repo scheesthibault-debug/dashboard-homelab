@@ -1,4 +1,8 @@
-import json
+# Dashboard Monitoring Home Lab
+# Copyright (c) 2026 Thibault Schees — TS Solution Tech Acadie. Tous droits réservés.
+# Usage personnel non commercial uniquement. Interdit de modifier, redistribuer
+# ou vendre sans autorisation écrite. Voir le fichier LICENSE.
+import json, os
 def blk(name, path):
     t=open(path,encoding='utf-8').read().replace('$','$$')
     ind='\n'.join(('        '+l if l.strip() else '') for l in t.split('\n'))
@@ -62,6 +66,12 @@ volumes:
 
 configs:
 '''
+# Reseau Docker externe optionnel : EXTERNAL_NET=nom_du_reseau python3 gen.py
+# (utile pour partager le reseau d'un socket-proxy Docker deja existant)
+net=os.environ.get('EXTERNAL_NET','').strip()
+if net:
+    head=head.replace('    cap_drop:\n      - ALL\n','    cap_drop:\n      - ALL\n    networks:\n      - '+net+'\n')
+    head=head.replace('\nconfigs:\n','\nnetworks:\n  '+net+':\n    external: true\n\nconfigs:\n')
 out=head+blk('server_js','server.js')+blk('config_json','config.json')+blk('index_html','public/index.html')+blk('catalog_json','catalog.json')
 open('compose.yaml','w',encoding='utf-8').write(out)
 open('.env.example','w').write('''# Copie ces lignes dans l'onglet .env de Dockge, puis remplis les valeurs.
