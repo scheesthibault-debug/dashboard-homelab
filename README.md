@@ -21,7 +21,7 @@ A self-hosted dashboard to monitor a home lab (Proxmox VE, LXC/VM, Docker, AdGua
 
 ### Overview
 
-This dashboard gives you a single pane of glass over a home lab: your services as clickable tiles, the live state of your Proxmox nodes/VMs/LXCs, your Docker containers, and a security page with AdGuard DNS stats and a **geolocated CrowdSec attack map**. Everything is driven by a tiny Node.js server with **zero npm dependencies** — the whole app (server, UI, catalog) is embedded into a single `compose.yaml` file.
+This dashboard gives you a single pane of glass over a home lab: your services as clickable tiles, the live state of your Proxmox nodes/VMs/LXCs, your Docker containers, and a security page with AdGuard DNS stats and a **geolocated CrowdSec attack map**. Everything is driven by a tiny Node.js server with **zero npm dependencies**, shipped with a standard Docker Compose stack.
 
 ### Features
 
@@ -38,29 +38,20 @@ This dashboard gives you a single pane of glass over a home lab: your services a
 
 - A server with **Docker** installed
 - **[Dockge](https://github.com/louislam/dockge)** (recommended stack manager) — optional
-- **Python 3** (to generate the compose file)
 - Optional, for the matching modules: **Proxmox VE**, **AdGuard Home**, **CrowdSec**
 
 ### Quick start
 
+See **[INSTALL.md](INSTALL.md)** for the full guide. Short version:
+
 ```bash
-# 1. Get the code
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-
-# 2. Generate the all-in-one compose file
-python3 gen.py
-
-# 3. Create your .env from the example and fill in your values
 cp .env.example .env     # then edit .env
-
-# 4. Deploy (in Dockge: paste compose.yaml into a new stack, or:)
-docker compose up -d --force-recreate
+docker compose up -d
 ```
 
-Then open **`http://YOUR_SERVER_IP:7575`**. The dashboard starts **empty** — add your own tiles from the UI (**+ Add**).
-
-> `compose.yaml` is **generated**, not versioned (it embeds `server.js`, `index.html`, `config.json` and `catalog.json`). Re-run `python3 gen.py` after any update.
+Open **`http://YOUR_SERVER_IP:7575`**. The dashboard starts **empty** — add your own tiles from the UI (**+ Add**).
 
 ### Configuration
 
@@ -119,11 +110,7 @@ HOST_AGENT_TOKEN=your_agent_token
 
 #### 5. Advanced — share an existing Docker network
 
-If your Docker socket-proxy (or other services) lives on a **specific Docker network**, generate the compose so the dashboard joins that same network — so it can reach `docker-proxy` by name and keep a stable gateway:
-```bash
-EXTERNAL_NET=my-proxy-network python3 gen.py
-```
-Leave `EXTERNAL_NET` unset for a standard default-network deployment.
+`compose.yaml` joins the external network `n8n_default` by default (so it can reach `docker-proxy` by name). To use another network, edit the `networks:` block in `compose.yaml` and set the same name under the service.
 
 ### Usage tips
 
@@ -139,17 +126,18 @@ Leave `EXTERNAL_NET` unset for a standard default-network deployment.
 | **502** on a VM/LXC action | Admin token has no rights | Uncheck *Privilege Separation* on the token (see Configuration §1) |
 | **Proxmox 500** on stop | A shutdown task is stuck | The ⏻ button now forces past it; in Proxmox UI tick *Overrule active shutdown tasks* |
 | **CrowdSec "aborted" / map empty** | Container can't reach CrowdSec | Allow the Docker subnet in the firewall; point `CROWDSEC_URL` at a stable host IP |
-| **Docker 0/0 after redeploy** | Container landed on a new network | Deploy with `EXTERNAL_NET=<your docker-proxy network>` (see Configuration §5) |
+| **Docker 0/0 after redeploy** | Container landed on a new network | Put the dashboard on the same external network as `docker-proxy` (see Configuration §5) |
 | **A service tile is red** | That service isn't answering on its URL | Start the service, or edit the tile's URL/port |
 
 ### Architecture
 
 ```
+compose.yaml            Docker Compose stack
+INSTALL.md              Installation guide (EN / FR)
 server.js               Native Node.js HTTP server (zero npm dependencies)
 public/index.html       UI (vanilla JavaScript)
 catalog.json            App catalog (FR/EN descriptions)
 config.json             Base config (ships with an empty services list)
-gen.py                  Generates compose.yaml, embedding the files above
 agent/install-agent.sh  Python agent for the Proxmox host (installs + updates)
 ```
 
@@ -174,7 +162,7 @@ Node.js · vanilla JavaScript · Python · Docker · Dockge · Proxmox VE API ·
 
 ### Présentation
 
-Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliquables, l'état en direct de tes nœuds/VM/LXC Proxmox, tes conteneurs Docker, et une page sécurité avec les stats DNS d'AdGuard et une **carte d'attaques CrowdSec géolocalisée**. Le tout repose sur un petit serveur Node.js **sans aucune dépendance npm** — toute l'app (serveur, interface, catalogue) est embarquée dans un seul `compose.yaml`.
+Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliquables, l'état en direct de tes nœuds/VM/LXC Proxmox, tes conteneurs Docker, et une page sécurité avec les stats DNS d'AdGuard et une **carte d'attaques CrowdSec géolocalisée**. Le tout repose sur un petit serveur Node.js **sans aucune dépendance npm**, livré avec une stack Docker Compose classique.
 
 ### Fonctions
 
@@ -191,29 +179,20 @@ Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliq
 
 - Un serveur avec **Docker** installé
 - **[Dockge](https://github.com/louislam/dockge)** (gestionnaire de stacks recommandé) — optionnel
-- **Python 3** (pour générer le compose)
 - Optionnel, pour les modules correspondants : **Proxmox VE**, **AdGuard Home**, **CrowdSec**
 
 ### Démarrage rapide
 
+Voir **[INSTALL.md](INSTALL.md)** pour le guide complet. Version courte :
+
 ```bash
-# 1. Récupérer le code
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-
-# 2. Générer le compose tout-en-un
-python3 gen.py
-
-# 3. Créer ton .env à partir de l'exemple et remplir tes valeurs
 cp .env.example .env     # puis édite .env
-
-# 4. Déployer (dans Dockge : colle compose.yaml dans une nouvelle stack, ou :)
-docker compose up -d --force-recreate
+docker compose up -d
 ```
 
-Puis ouvre **`http://IP_DE_TON_SERVEUR:7575`**. Le dashboard démarre **vide** — ajoute tes propres tuiles depuis l'interface (**+ Ajouter**).
-
-> `compose.yaml` est **généré**, pas versionné (il embarque `server.js`, `index.html`, `config.json` et `catalog.json`). Relance `python3 gen.py` après chaque mise à jour.
+Ouvre **`http://IP_DE_TON_SERVEUR:7575`**. Le dashboard démarre **vide** — ajoute tes tuiles avec **+ Ajouter**.
 
 ### Configuration
 
@@ -272,11 +251,7 @@ HOST_AGENT_TOKEN=ton_token_agent
 
 #### 5. Avancé — partager un réseau Docker existant
 
-Si ton socket-proxy Docker (ou d'autres services) vit sur un **réseau Docker spécifique**, génère le compose pour que le dashboard rejoigne ce même réseau — ainsi il joint `docker-proxy` par son nom et garde une passerelle stable :
-```bash
-EXTERNAL_NET=mon-reseau-proxy python3 gen.py
-```
-Laisse `EXTERNAL_NET` vide pour un déploiement standard (réseau par défaut).
+Par défaut, `compose.yaml` rejoint le réseau externe `n8n_default` (pour joindre `docker-proxy` par nom). Pour un autre réseau, édite le bloc `networks:` dans `compose.yaml` et mets le même nom sous le service.
 
 ### Astuces d'utilisation
 
@@ -292,17 +267,18 @@ Laisse `EXTERNAL_NET` vide pour un déploiement standard (réseau par défaut).
 | **502** sur une action VM/LXC | Le token admin n'a aucun droit | Décoche *Privilege Separation* sur le token (voir Configuration §1) |
 | **Proxmox 500** à l'arrêt | Une tâche d'arrêt est coincée | Le bouton ⏻ force le passage ; dans Proxmox coche *Overrule active shutdown tasks* |
 | **CrowdSec « aborted » / carte vide** | Le conteneur ne joint pas CrowdSec | Autorise le sous-réseau Docker dans le pare-feu ; pointe `CROWDSEC_URL` vers une IP d'hôte stable |
-| **Docker 0/0 après un redéploiement** | Le conteneur a changé de réseau | Déploie avec `EXTERNAL_NET=<réseau de ton docker-proxy>` (voir Configuration §5) |
+| **Docker 0/0 après un redéploiement** | Le conteneur a changé de réseau | Mets le dashboard sur le même réseau externe que `docker-proxy` (voir Configuration §5) |
 | **Une tuile de service est rouge** | Ce service ne répond pas sur son URL | Démarre le service, ou édite l'URL/port de la tuile |
 
 ### Architecture
 
 ```
+compose.yaml            Stack Docker Compose
+INSTALL.md              Guide d'installation (EN / FR)
 server.js               Serveur HTTP Node.js natif (aucune dépendance npm)
 public/index.html       Interface (JavaScript vanilla)
 catalog.json            Catalogue d'applications (descriptions FR/EN)
 config.json             Config de base (livrée avec une liste de services vide)
-gen.py                  Génère compose.yaml en embarquant les fichiers ci-dessus
 agent/install-agent.sh  Agent Python pour l'hôte Proxmox (installations + mises à jour)
 ```
 
