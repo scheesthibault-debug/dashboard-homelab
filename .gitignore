@@ -2,8 +2,5 @@
 .env
 *.creds
 
-# Donnees runtime
+# Données runtime
 data/
-
-# Artefact genere par gen.py
-compose.yaml

@@ -1,0 +1,53 @@
+# Dashboard Monitoring Home Lab (Dockge)
+# Secrets dans le .env (voir .env.example), jamais ici.
+
+services:
+  dashboard:
+    container_name: dashboard-homelab
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "/app/server.js"]
+    ports:
+      - "7575:7575"
+    environment:
+      - PORT=7575
+      - DOCKER_URL=http://docker-proxy:2375
+      - PVE_URL=${PVE_URL:-}
+      - PVE_TOKEN_ID=${PVE_TOKEN_ID:-}
+      - PVE_TOKEN_SECRET=${PVE_TOKEN_SECRET:-}
+      - OLLAMA_URL=${OLLAMA_URL:-}
+      - SEARXNG_URL=${SEARXNG_URL:-}
+      - ACTION_PIN=${ACTION_PIN:-}
+      - PVE_ADMIN_TOKEN_ID=${PVE_ADMIN_TOKEN_ID:-}
+      - PVE_ADMIN_TOKEN_SECRET=${PVE_ADMIN_TOKEN_SECRET:-}
+      - PVE_UI_USER=${PVE_UI_USER:-}
+      - PVE_UI_PASS=${PVE_UI_PASS:-}
+      - HOST_AGENT_URL=${HOST_AGENT_URL:-}
+      - HOST_AGENT_TOKEN=${HOST_AGENT_TOKEN:-}
+      - ADGUARD_URL=${ADGUARD_URL:-}
+      - ADGUARD_USER=${ADGUARD_USER:-}
+      - ADGUARD_PASS=${ADGUARD_PASS:-}
+      - CROWDSEC_URL=${CROWDSEC_URL:-}
+      - CROWDSEC_KEY=${CROWDSEC_KEY:-}
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+      - DATA_DIR=/data
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./public:/app/public:ro
+      - ./config.json:/app/config.json:ro
+      - ./catalog.json:/app/catalog.json:ro
+      - dashboard-data:/data
+    networks:
+      - n8n_default
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  dashboard-data:
+
+networks:
+  n8n_default:
+    external: true

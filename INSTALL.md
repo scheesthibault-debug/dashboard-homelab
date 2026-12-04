@@ -1,0 +1,123 @@
+# Installation — Dashboard Homelab
+
+**🇬🇧 English** · **🇫🇷 Français**
+
+---
+
+## 🇬🇧 English
+
+### What you need
+
+- Docker (+ Docker Compose)
+- Optional: [Dockge](https://github.com/louislam/dockge)
+- Optional integrations: Proxmox VE, AdGuard Home, CrowdSec
+
+### Install
+
+```bash
+git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
+cd dashboard-homelab
+
+cp .env.example .env
+# Edit .env (Proxmox tokens, AdGuard, PIN, etc.)
+
+docker compose up -d
+```
+
+Open: **`http://YOUR_SERVER_IP:7575`**
+
+The dashboard starts empty. Add tiles from the UI with **+ Add**.
+
+### Dockge
+
+1. Clone (or copy) this folder on the host.
+2. Create a stack that points to that folder.
+3. Put the same values as `.env.example` in Dockge’s **.env** tab.
+4. Deploy the stack.
+
+### Files that must stay together
+
+```
+dashboard-homelab/
+  compose.yaml
+  server.js
+  config.json
+  catalog.json
+  public/
+  .env
+```
+
+### Network
+
+By default the stack joins the external Docker network `n8n_default` (to reach `docker-proxy`).  
+Change the `networks:` block in `compose.yaml` if yours has another name.
+
+### Update
+
+```bash
+cd dashboard-homelab
+git pull
+docker compose up -d --force-recreate
+```
+
+More detail (tokens, CrowdSec, agent): see [README.md](README.md).
+
+---
+
+## 🇫🇷 Français
+
+### Prérequis
+
+- Docker (+ Docker Compose)
+- Optionnel : [Dockge](https://github.com/louislam/dockge)
+- Optionnel : Proxmox VE, AdGuard Home, CrowdSec
+
+### Installation
+
+```bash
+git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
+cd dashboard-homelab
+
+cp .env.example .env
+# Remplir .env (tokens Proxmox, AdGuard, PIN, etc.)
+
+docker compose up -d
+```
+
+Accès : **`http://IP_DU_SERVEUR:7575`**
+
+Le dashboard démarre vide. Ajoute tes tuiles avec **+ Ajouter**.
+
+### Dockge
+
+1. Clone (ou copie) ce dossier sur l’hôte.
+2. Crée une stack qui pointe vers ce dossier.
+3. Mets les valeurs de `.env.example` dans l’onglet **.env** de Dockge.
+4. Déploie.
+
+### Fichiers à garder ensemble
+
+```
+dashboard-homelab/
+  compose.yaml
+  server.js
+  config.json
+  catalog.json
+  public/
+  .env
+```
+
+### Réseau
+
+Par défaut la stack rejoint le réseau Docker externe `n8n_default` (pour joindre `docker-proxy`).  
+Modifie le bloc `networks:` dans `compose.yaml` si ton réseau a un autre nom.
+
+### Mise à jour
+
+```bash
+cd dashboard-homelab
+git pull
+docker compose up -d --force-recreate
+```
+
+Détails (tokens, CrowdSec, agent) : voir [README.md](README.md).
