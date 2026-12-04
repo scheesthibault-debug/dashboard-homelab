@@ -47,10 +47,12 @@ dashboard-homelab/
   .env
 ```
 
-### Network
+### Docker
 
-By default the stack joins the external Docker network `n8n_default` (to reach `docker-proxy`).  
-Change the `networks:` block in `compose.yaml` if yours has another name.
+The stack includes its own `docker-proxy` (`tecnativa/docker-socket-proxy`) on an internal network.  
+No external network (like a shared n8n network) is required.
+
+Optional: set `DOCKER_URL` in `.env` if you prefer another proxy.
 
 ### Update
 
@@ -107,10 +109,12 @@ dashboard-homelab/
   .env
 ```
 
-### Réseau
+### Docker
 
-Par défaut la stack rejoint le réseau Docker externe `n8n_default` (pour joindre `docker-proxy`).  
-Modifie le bloc `networks:` dans `compose.yaml` si ton réseau a un autre nom.
+La stack inclut son propre `docker-proxy` (`tecnativa/docker-socket-proxy`) sur un réseau interne.  
+Aucun réseau externe (ex. réseau n8n partagé) n’est requis.
+
+Optionnel : définis `DOCKER_URL` dans `.env` si tu veux un autre proxy.
 
 ### Mise à jour
 
