@@ -37,6 +37,7 @@ services:
     read_only: true
     tmpfs:
       - /run
+      - /tmp
 
   dashboard:
     container_name: dashboard-homelab
