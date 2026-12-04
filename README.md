@@ -13,7 +13,7 @@ A self-hosted dashboard to monitor a home lab (Proxmox VE, LXC/VM, Docker, AdGua
 - [Features](#features)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
-- [Configuration](#configuration) — Proxmox · AdGuard · CrowdSec · Agent · Shared network
+- [Configuration](#configuration) — Proxmox · AdGuard · CrowdSec · Agent · Docker
 - [Usage tips](#usage-tips)
 - [Troubleshooting](#troubleshooting)
 - [Architecture](#architecture)
@@ -108,9 +108,15 @@ HOST_AGENT_URL=http://YOUR_PROXMOX_IP:8099
 HOST_AGENT_TOKEN=your_agent_token
 ```
 
-#### 5. Advanced — share an existing Docker network
+#### 5. Docker API
 
-`compose.yaml` joins the external network `n8n_default` by default (so it can reach `docker-proxy` by name). To use another network, edit the `networks:` block in `compose.yaml` and set the same name under the service.
+The compose stack ships with a locked-down `docker-proxy` (`tecnativa/docker-socket-proxy`) on an internal network. It can list containers and run start / stop / restart / pause / unpause — nothing else (no images, volumes, networks, or exec).
+
+Default:
+```
+DOCKER_URL=http://docker-proxy:2375
+```
+Override `DOCKER_URL` only if you already run another socket proxy.
 
 ### Usage tips
 
@@ -126,7 +132,7 @@ HOST_AGENT_TOKEN=your_agent_token
 | **502** on a VM/LXC action | Admin token has no rights | Uncheck *Privilege Separation* on the token (see Configuration §1) |
 | **Proxmox 500** on stop | A shutdown task is stuck | The ⏻ button now forces past it; in Proxmox UI tick *Overrule active shutdown tasks* |
 | **CrowdSec "aborted" / map empty** | Container can't reach CrowdSec | Allow the Docker subnet in the firewall; point `CROWDSEC_URL` at a stable host IP |
-| **Docker 0/0 after redeploy** | Container landed on a new network | Put the dashboard on the same external network as `docker-proxy` (see Configuration §5) |
+| **Docker 0/0** | Proxy unreachable or socket missing | Check `docker-proxy` is up; host needs `/var/run/docker.sock`; see Configuration §5 |
 | **A service tile is red** | That service isn't answering on its URL | Start the service, or edit the tile's URL/port |
 
 ### Architecture
@@ -154,7 +160,7 @@ Node.js · vanilla JavaScript · Python · Docker · Dockge · Proxmox VE API ·
 - [Fonctions](#fonctions)
 - [Prérequis](#prérequis)
 - [Démarrage rapide](#démarrage-rapide)
-- [Configuration](#configuration-1) — Proxmox · AdGuard · CrowdSec · Agent · Réseau partagé
+- [Configuration](#configuration-1) — Proxmox · AdGuard · CrowdSec · Agent · Docker
 - [Astuces d'utilisation](#astuces-dutilisation)
 - [Dépannage](#dépannage)
 - [Architecture](#architecture-1)
@@ -249,9 +255,15 @@ HOST_AGENT_URL=http://IP_DE_TON_PROXMOX:8099
 HOST_AGENT_TOKEN=ton_token_agent
 ```
 
-#### 5. Avancé — partager un réseau Docker existant
+#### 5. API Docker
 
-Par défaut, `compose.yaml` rejoint le réseau externe `n8n_default` (pour joindre `docker-proxy` par nom). Pour un autre réseau, édite le bloc `networks:` dans `compose.yaml` et mets le même nom sous le service.
+La stack embarque un `docker-proxy` verrouillé (`tecnativa/docker-socket-proxy`) sur un réseau interne. Il peut lister les conteneurs et faire start / stop / restart / pause / unpause — rien d'autre (pas d'images, volumes, réseaux ni exec).
+
+Par défaut :
+```
+DOCKER_URL=http://docker-proxy:2375
+```
+Change `DOCKER_URL` seulement si tu as déjà un autre socket proxy.
 
 ### Astuces d'utilisation
 
@@ -267,7 +279,7 @@ Par défaut, `compose.yaml` rejoint le réseau externe `n8n_default` (pour joind
 | **502** sur une action VM/LXC | Le token admin n'a aucun droit | Décoche *Privilege Separation* sur le token (voir Configuration §1) |
 | **Proxmox 500** à l'arrêt | Une tâche d'arrêt est coincée | Le bouton ⏻ force le passage ; dans Proxmox coche *Overrule active shutdown tasks* |
 | **CrowdSec « aborted » / carte vide** | Le conteneur ne joint pas CrowdSec | Autorise le sous-réseau Docker dans le pare-feu ; pointe `CROWDSEC_URL` vers une IP d'hôte stable |
-| **Docker 0/0 après un redéploiement** | Le conteneur a changé de réseau | Mets le dashboard sur le même réseau externe que `docker-proxy` (voir Configuration §5) |
+| **Docker 0/0** | Proxy injoignable ou socket absent | Vérifie que `docker-proxy` tourne ; l'hôte doit avoir `/var/run/docker.sock` ; voir Configuration §5 |
 | **Une tuile de service est rouge** | Ce service ne répond pas sur son URL | Démarre le service, ou édite l'URL/port de la tuile |
 
 ### Architecture

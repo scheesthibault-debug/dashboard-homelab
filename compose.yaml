@@ -2,17 +2,55 @@
 # Secrets dans le .env (voir .env.example), jamais ici.
 
 services:
+  docker-proxy:
+    container_name: dashboard-docker-proxy
+    image: tecnativa/docker-socket-proxy:v0.4.1
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      POST: 1
+      IMAGES: 0
+      NETWORKS: 0
+      VOLUMES: 0
+      EXEC: 0
+      BUILD: 0
+      COMMIT: 0
+      CONFIGS: 0
+      DISTRIBUTION: 0
+      EVENTS: 1
+      INFO: 1
+      PING: 1
+      PLUGINS: 0
+      SECRETS: 0
+      SERVICES: 0
+      SESSION: 0
+      SWARM: 0
+      SYSTEM: 0
+      TASKS: 0
+      NODES: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-api
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /run
+
   dashboard:
     container_name: dashboard-homelab
     image: node:22-alpine
     restart: unless-stopped
     working_dir: /app
     command: ["node", "/app/server.js"]
+    depends_on:
+      - docker-proxy
     ports:
       - "7575:7575"
     environment:
       - PORT=7575
-      - DOCKER_URL=http://docker-proxy:2375
+      - DOCKER_URL=${DOCKER_URL:-http://docker-proxy:2375}
       - PVE_URL=${PVE_URL:-}
       - PVE_TOKEN_ID=${PVE_TOKEN_ID:-}
       - PVE_TOKEN_SECRET=${PVE_TOKEN_SECRET:-}
@@ -39,7 +77,8 @@ services:
       - ./catalog.json:/app/catalog.json:ro
       - dashboard-data:/data
     networks:
-      - n8n_default
+      - default
+      - docker-api
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -49,5 +88,5 @@ volumes:
   dashboard-data:
 
 networks:
-  n8n_default:
-    external: true
+  docker-api:
+    internal: true
