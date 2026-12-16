@@ -902,11 +902,12 @@ function setupAi() {
   var modes = $('ai-modes'); clear(modes);
   if (!(S.cfg.aiModes || []).some(function (m) { return m.id === S.mode; }) && S.cfg.aiModes && S.cfg.aiModes.length) S.mode = S.cfg.aiModes[0].id;
   (S.cfg.aiModes || []).forEach(function (m) {
-    modes.appendChild(h('button', { class: m.id === S.mode ? 'on' : '', text: m.label, onclick: function () { S.mode = m.id; setupAi(); } }));
+    modes.appendChild(h('button', { class: m.id === S.mode ? 'on' : '', text: m.id === 'docteur' && LANG === 'en' ? 'Doctor' : m.label, onclick: function () { S.mode = m.id; setupAi(); } }));
   });
   var cur = (S.cfg.aiModes || []).filter(function (m) { return m.id === S.mode; })[0] || {};
   $('ai-note').textContent = !S.cfg.ai ? 'Ollama non configuré (OLLAMA_URL dans le .env).' : (cur.web && !S.cfg.web ? 'Recherche web non configurée (SEARXNG_URL) : réponses sans recherche réelle.' : '');
   $('ai-in').disabled = $('ai-send').disabled = !S.cfg.ai;
+  renderDoctor();
 }
 function loadModels() {
   var sel = $('ai-model'); clear(sel);
@@ -928,7 +929,7 @@ function sendAi() {
     S.busy = true; inp.value = '';
     S.msgs.push({ role: 'user', content: text }); addMsg('user', text);
     var bub = addMsg('assistant', '...'), acc = '';
-    fetch('/api/ai/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: JSON.stringify({ mode: S.mode, model: $('ai-model').value, messages: S.msgs }) })
+    fetch('/api/ai/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: JSON.stringify({ mode: S.mode, lang: LANG, model: $('ai-model').value, messages: S.msgs }) })
       .then(function (r) {
         if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'Erreur'); });
         var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
@@ -1029,6 +1030,43 @@ function instTable(list) {
   });
   t.appendChild(tb);
   return h('div', { class: 'twrap' }, [t]);
+}
+
+/* ---------- docteur ---------- */
+function docAsk(q) { if (S.busy) return; $('ai-in').value = q; sendAi(); $('msgs').scrollIntoView({ block: 'nearest' }); }
+function renderDoctor() {
+  var E = en(), chat = document.querySelector('#v-ai .chat'), box = $('doc-box');
+  if (!box) { box = h('div', { id: 'doc-box', style: 'margin-bottom:14px' }); chat.parentNode.insertBefore(box, chat); }
+  clear(box);
+  if (S.mode !== 'docteur') { box.style.display = 'none'; return; }
+  box.style.display = '';
+  var go = h('button', { class: 'btn big', text: S.doc ? (E ? 'Run again' : 'Refaire le diagnostic') : (E ? 'Run the diagnosis' : 'Lancer le diagnostic') });
+  go.onclick = function () {
+    getPin().then(function (pin) {
+      if (pin === null) return;
+      go.disabled = true; go.textContent = E ? 'Checking...' : 'Vérification...';
+      api('/api/doctor', { method: 'POST', headers: { 'x-pin': pin } }).then(function (d) { S.doc = d; renderDoctor(); }).catch(function (e) { toast(e.message, true); renderDoctor(); });
+    });
+  };
+  if (!S.doc) { box.appendChild(h('div', { class: 'note', style: 'margin-bottom:10px', text: E ? 'The doctor checks access, backups, containers and disks. It only reads: nothing is changed.' : 'Le docteur vérifie les accès, les sauvegardes, les conteneurs et les disques. Il lit seulement : rien n\'est modifié.' })); box.appendChild(go); return; }
+  var d = S.doc, nb = function (l) { return d.items.filter(function (x) { return x.level === l; }).length; };
+  var r = ring(d.score, E ? 'Health' : 'Santé', d.score >= 85 ? (E ? 'good' : 'bonne') : d.score >= 60 ? (E ? 'to improve' : 'à améliorer') : (E ? 'to treat' : 'à soigner'));
+  r.querySelector('.arc').setAttribute('stroke', d.score >= 85 ? 'var(--green)' : d.score >= 60 ? 'var(--amber)' : 'var(--red)');
+  r.querySelector('.rv').textContent = d.score;
+  var btns = h('div', { class: 'row', style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, [go]);
+  if (S.cfg.ai && d.items.length) btns.appendChild(h('button', { class: 'btn', text: E ? 'Ask the AI for a plan' : 'Demander un plan à l\'IA', onclick: function () { docAsk(E ? 'Give me a simple action plan: what to do first, then next.' : 'Donne-moi un plan d\'action simple : quoi faire en premier, puis ensuite.'); } }));
+  box.appendChild(h('div', { style: 'display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:14px' }, [r, h('div', { style: 'flex:1;min-width:220px' }, [
+    h('b', { text: nb('crit') + (E ? ' urgent, ' : ' urgent, ') + nb('warn') + (E ? ' to fix, ' : ' à corriger, ') + nb('info') + (E ? ' tips' : ' conseils') }),
+    h('div', { class: 'note', text: (E ? 'Checked at ' : 'Vérifié à ') + new Date(d.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) }), btns])]));
+  d.items.forEach(function (x) {
+    var lab = { crit: 'Urgent', warn: E ? 'To fix' : 'À corriger', info: E ? 'Tip' : 'Conseil' }[x.level];
+    var tx = h('div', { class: 'tx' }, [h('div', { class: 'src', text: lab }), h('b', { text: E ? x.en : x.fr }), h('div', { class: 'note', text: E ? x.why : x.pourquoi }), h('ol', { style: 'margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.6' }, (E ? x.steps : x.etapes).map(function (s) { return h('li', { text: s }); }))]);
+    var row = h('div', { class: 'alert ' + x.level }, [tx]);
+    if (S.cfg.ai) row.appendChild(h('button', { class: 'btn sm', text: E ? 'Explain' : 'Expliquer', onclick: function () { docAsk((E ? 'Explain this point simply and tell me how to fix it step by step: ' : 'Explique-moi ce point simplement et dis-moi comment le régler étape par étape : ') + (E ? x.en : x.fr)); } }));
+    box.appendChild(row);
+  });
+  if (d.good.length) box.appendChild(h('div', { class: 'alert', style: 'border-color:var(--green)' }, [h('div', { class: 'tx' }, [h('div', { class: 'src', text: E ? 'Already good' : 'Déjà bien' }), h('div', { text: d.good.map(function (g) { return '✓ ' + (E ? g.en : g.fr); }).join('   ') })])]));
+  box.appendChild(h('div', { class: 'note', text: E ? 'Not checked: system updates, router ports and passwords. The AI can be wrong: read a command before running it.' : 'Non vérifié : les mises à jour des systèmes, les ports du routeur et les mots de passe. L\'IA peut se tromper : lis une commande avant de la lancer.' }));
 }
 
 /* ---------- mise à jour du dashboard ---------- */

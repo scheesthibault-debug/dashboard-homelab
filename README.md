@@ -31,6 +31,7 @@ This dashboard gives you a single pane of glass over a home lab: your services a
 - **Devices** — Raspberry Pi, mini PCs and other Linux machines next to your Proxmox nodes: CPU, RAM, temperature, disks, SSD health and Docker containers, with resources grouped per device
 - **Security** — AdGuard Home (DNS stats, blocked domains) and a **world attack map** powered by CrowdSec: geolocated attacker IPs on a zoomable map
 - **App library** — ~750 [community-scripts](https://community-scripts.org) + a Docker apps tab, bilingual FR/EN descriptions, one-click *Deploy* with a progress bar
+- **Doctor** — checks access, backups, exposed databases, containers and disks, gives a health score with steps, and lets your local AI explain the plan (read-only, nothing is changed)
 - **Add to services** — detect a freshly installed app's port + logo and add it as a tile
 - **Bilingual UI (FR / EN)**, dark themes, background image
 - Optional local AI assistant (Ollama) with preset modes
@@ -204,6 +205,7 @@ Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliq
 - **Appareils** — Raspberry Pi, mini PC et autres machines Linux à côté de tes nœuds Proxmox : CPU, RAM, température, disques, état des SSD et conteneurs Docker, avec les ressources regroupées par appareil
 - **Sécurité** — AdGuard Home (stats DNS, domaines bloqués) et une **carte d'attaques mondiale** via CrowdSec : IP des attaquants géolocalisées sur une carte avec zoom
 - **Bibliothèque d'apps** — ~750 scripts [community-scripts](https://community-scripts.org) + un onglet apps Docker, descriptions bilingues FR/EN, bouton *Déployer* en un clic avec barre de progression
+- **Docteur** — vérifie les accès, les sauvegardes, les bases de données exposées, les conteneurs et les disques, donne une note avec les étapes, et laisse ton IA locale expliquer le plan (lecture seule, rien n'est modifié)
 - **Ajouter aux services** — détecte le port + logo d'une app fraîchement installée et l'ajoute en tuile
 - Interface **bilingue FR / EN**, thèmes sombres, image de fond
 - Assistant IA local optionnel (Ollama) avec modes prédéfinis
