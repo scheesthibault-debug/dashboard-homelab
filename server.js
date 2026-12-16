@@ -491,7 +491,45 @@ async function getProxmox() {
 }
 
 /* ---------- Machines (agents en lecture seule) ---------- */
-const MACHINES = (process.env.MACHINES || '').split(',').map((x) => x.trim().split('|')).filter((x) => x.length === 2 && x[0] && x[1]).map((x) => ({ ip: x[0], token: x[1], at: 0, data: null, busy: null }));
+const mkMachine = (ip, token, ui) => ({ ip, token, ui: !!ui, at: 0, data: null, busy: null });
+const MACHINES = (process.env.MACHINES || '').split(',').map((x) => x.trim().split('|')).filter((x) => x.length === 2 && x[0] && x[1]).map((x) => mkMachine(x[0], x[1]));
+// Machines ajoutées depuis le dashboard : DATA_DIR/machines.json
+const MACH_FILE = DATA_DIR ? path.join(DATA_DIR, 'machines.json') : '';
+const ipv4 = (v) => /^(\d{1,3}\.){3}\d{1,3}$/.test(v) && v.split('.').every((x) => Number(x) < 256) && !/^(0|127|169\.254|22[4-9]|2[3-5]\d)\./.test(v);
+try {
+  if (MACH_FILE && fs.existsSync(MACH_FILE)) for (const m of JSON.parse(fs.readFileSync(MACH_FILE, 'utf8'))) {
+    if (!ipv4(String(m.ip)) || !/^[0-9a-f]{48}$/.test(m.token)) continue;
+    const i = MACHINES.findIndex((x) => x.ip === m.ip);
+    if (i >= 0) MACHINES[i] = mkMachine(m.ip, m.token, true); else MACHINES.push(mkMachine(m.ip, m.token, true));
+  }
+} catch (e) { console.error('machines.json illisible:', e.message); }
+function machSave() {
+  fs.writeFileSync(MACH_FILE + '.tmp', JSON.stringify(MACHINES.filter((m) => m.ui).map((m) => ({ ip: m.ip, token: m.token })), null, 2), { mode: 0o600 });
+  fs.renameSync(MACH_FILE + '.tmp', MACH_FILE);
+}
+async function machineOp(req, b) {
+  if (!MACH_FILE) return { code: 503, error: 'DATA_DIR manquant : utilise MACHINES dans le .env' };
+  if (b.op === 'remove') {
+    const i = MACHINES.findIndex((m) => m.ip === b.ip);
+    if (i < 0) return { code: 404, error: 'Machine introuvable' };
+    if (!MACHINES[i].ui) return { code: 400, error: 'Cette machine vient du .env : retire-la de MACHINES' };
+    const [old] = MACHINES.splice(i, 1);
+    try { machSave(); } catch (e) { MACHINES.splice(i, 0, old); return { code: 500, error: 'Enregistrement impossible : ' + e.message }; }
+    audit(req, 'machine-retirer', b.ip);
+    return { code: 200 };
+  }
+  if (b.op !== 'add') return { code: 400, error: 'Opération inconnue' };
+  const g = String(b.line || '').match(/(\d{1,3}(?:\.\d{1,3}){3})\|([0-9a-f]{48})(?![0-9a-f])/);
+  if (!g || !ipv4(g[1])) return { code: 400, error: 'Ligne invalide : copie la ligne MACHINES=... en entier' };
+  if (MACHINES.length >= 50) return { code: 400, error: 'Maximum 50 machines' };
+  const m = mkMachine(g[1], g[2], true), d = await getMachine(m);
+  if (!d.up) return { code: 400, error: /jeton/.test(d.error) ? 'Jeton refusé par ' + m.ip + ' : recopie la ligne' : m.ip + ' ne répond pas. Vérifie que l\'installation est finie et que l\'adresse du dashboard donnée au script est la bonne' };
+  const i = MACHINES.findIndex((x) => x.ip === m.ip), old = i >= 0 ? MACHINES[i] : null;
+  if (old) MACHINES[i] = m; else MACHINES.push(m);
+  try { machSave(); } catch (e) { if (old) MACHINES[i] = old; else MACHINES.splice(MACHINES.indexOf(m), 1); return { code: 500, error: 'Enregistrement impossible : ' + e.message }; }
+  audit(req, 'machine-ajouter', m.ip, d.name);
+  return { code: 200, name: d.name, temp: d.temp == null ? null : d.temp };
+}
 function getMachine(m) {
   if (m.data && Date.now() - m.at < 8000) return Promise.resolve(m.data);
   if (!m.busy) m.busy = (async () => {
@@ -509,7 +547,7 @@ function getMachine(m) {
   })();
   return m.busy;
 }
-const getMachines = () => Promise.all(MACHINES.map(getMachine));
+const getMachines = () => Promise.all(MACHINES.map((m) => getMachine(m).then((d) => Object.assign({}, d, { ui: m.ui }))));
 
 /* ---------- Gestion Proxmox (jeton d'écriture séparé) ---------- */
 const AUDIT = [];
@@ -1382,7 +1420,7 @@ const server = http.createServer(async (req, res) => {
         title: CONFIG.title, services: TILES.services.map(publicTile).concat(auto), groups: TILES.groups || [], tilesEditable: TILES_EDITABLE,
         autodiscover: TILES.autodiscover !== false, autoCount: auto.length,
         aiModes: aiModesAll().map((m) => ({ id: m.id, label: m.label, web: !!m.web, model: m.model || '' })),
-        bgImage: bgExists(), pinRequired: pinSet(), pinEditable: !!PIN_FILE, ssoUser: PVE_UI_USER && PVE_UI_PASS ? PVE_UI_USER : '', pveAdmin: PVE_ADMIN, protectedVmids: Array.from(PROT_VMIDS), adguard: !!(ADGUARD_URL && ADGUARD_USER), crowdsec: !!(CROWDSEC_URL && CROWDSEC_KEY), proxmox: !!(PVE_URL && PVE_TOKEN_ID && PVE_TOKEN_SECRET),
+        bgImage: bgExists(), pinRequired: pinSet(), pinEditable: !!PIN_FILE, machEditable: !!MACH_FILE, ssoUser: PVE_UI_USER && PVE_UI_PASS ? PVE_UI_USER : '', pveAdmin: PVE_ADMIN, protectedVmids: Array.from(PROT_VMIDS), adguard: !!(ADGUARD_URL && ADGUARD_USER), crowdsec: !!(CROWDSEC_URL && CROWDSEC_KEY), proxmox: !!(PVE_URL && PVE_TOKEN_ID && PVE_TOKEN_SECRET),
         ai: !!OLLAMA_URL, web: !!SEARXNG_URL,
         user: req.headers['cf-access-authenticated-user-email'] || null,
       });
@@ -1520,6 +1558,14 @@ const server = http.createServer(async (req, res) => {
       const chk = pinOk(req);
       if (!chk.ok) return json(res, chk.code, { error: chk.msg });
       return json(res, 200, await runDoctor(req));
+    }
+    if (p === '/api/machines' && req.method === 'POST') {
+      const chk = pinOk(req);
+      if (!chk.ok) return json(res, chk.code, { error: chk.msg });
+      let b = {};
+      try { b = JSON.parse((await readBody(req, 4096)) || '{}'); } catch (e) { return json(res, 400, { error: 'JSON invalide' }); }
+      const r = await machineOp(req, b);
+      return json(res, r.code, r.code === 200 ? { ok: true, name: r.name, temp: r.temp } : { error: r.error });
     }
     if (p === '/api/pin' && req.method === 'POST') {
       const chk = pinOk(req);

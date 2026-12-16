@@ -218,8 +218,8 @@ curl -fs -H "x-agent-token: $T" http://127.0.0.1:8098/metrics >/dev/null || { ec
 IP=$(ip route get "$DASH" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1 || true)
 echo
 echo "TOUT EST BON sur $(hostname)."
-echo "Ajoute cette valeur a MACHINES dans le .env du dashboard (separe par une virgule s'il y en a deja) :"
+echo "Copie cette ligne en entier et garde-la secrete / Copy this whole line and keep it secret :"
 echo
 echo "MACHINES='${IP:-ADRESSE_DE_CETTE_MACHINE}|$T'"
 echo
-echo "Puis relance la stack : docker compose up -d --force-recreate dashboard"
+echo "Colle-la dans le dashboard : Instances > + Machine / Paste it in the dashboard: Instances > + Machine"

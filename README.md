@@ -122,11 +122,15 @@ Override `DOCKER_URL` only if you already run another socket proxy.
 
 #### 6. Other devices (optional — Raspberry Pi, mini PCs, servers)
 
-On each Debian, Ubuntu, Proxmox or Raspberry Pi OS machine, run the read-only agent installer with the dashboard server's IP:
+**To see temperatures, every physical computer needs the read-only agent, including your Proxmox server**: the Proxmox API does not expose temperatures. VMs and containers have no sensors. Windows is not supported yet.
+
+In the dashboard, open *Instances → + Machine*: it gives you the command to run on the machine, then you paste back the line it prints. No restart needed.
+
+Or by hand, on Debian, Ubuntu, Proxmox or Raspberry Pi OS (as root or with `sudo`):
 ```bash
-sudo bash agent/install-agent-machine.sh YOUR_DASHBOARD_SERVER_IP
+bash agent/install-agent-machine.sh YOUR_DASHBOARD_SERVER_IP
 ```
-It prints the value to add to `.env`. Separate several machines with a comma:
+Add the line it prints to `.env`. Separate several machines with a comma:
 ```
 MACHINES='192.168.1.20|token1,192.168.1.21|token2'
 ```
@@ -297,11 +301,15 @@ Change `DOCKER_URL` seulement si tu as déjà un autre socket proxy.
 
 #### 6. Autres appareils (optionnel — Raspberry Pi, mini PC, serveurs)
 
-Sur chaque machine Debian, Ubuntu, Proxmox ou Raspberry Pi OS, lance l'installateur de l'agent en lecture seule avec l'IP du serveur du dashboard :
+**Pour voir les températures, chaque ordinateur physique a besoin de l'agent en lecture seule, y compris ton serveur Proxmox** : l'API de Proxmox ne donne pas les températures. Les VM et conteneurs n'ont pas de capteurs. Windows n'est pas encore pris en charge.
+
+Dans le dashboard, ouvre *Instances → + Machine* : il te donne la commande à lancer sur la machine, puis tu recolles la ligne qu'elle affiche. Aucun redémarrage.
+
+Ou à la main, sur Debian, Ubuntu, Proxmox ou Raspberry Pi OS (en root ou avec `sudo`) :
 ```bash
-sudo bash agent/install-agent-machine.sh IP_DU_SERVEUR_DASHBOARD
+bash agent/install-agent-machine.sh IP_DU_SERVEUR_DASHBOARD
 ```
-Il affiche la valeur à ajouter au `.env`. Sépare plusieurs machines par une virgule :
+Ajoute la ligne affichée au `.env`. Sépare plusieurs machines par une virgule :
 ```
 MACHINES='192.168.1.20|jeton1,192.168.1.21|jeton2'
 ```

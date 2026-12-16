@@ -360,6 +360,8 @@ nav#side{display:flex;flex-direction:column}
 .sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:left .15s,background .15s}.sw.on{background:var(--cyan);border-color:var(--cyan)}.sw.on i{left:21px;background:var(--bg)}
 .sw:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .pinform{display:grid;gap:8px;padding-top:4px}.pinform input{width:100%;box-sizing:border-box}.pinform .btn{justify-self:start}.pinerr{font-size:12px;color:var(--red)}.pinerr:empty{display:none}
+.cm .box.am.mach{max-width:640px}.mtxt{font-size:12.5px;line-height:1.5;color:var(--dim);margin:0 0 10px}.setline+.mtxt{margin-top:10px}.mcode{font-size:12px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0 0 10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(127,140,160,.1)}.mip input{width:170px;box-sizing:border-box}
+.setline .sl span span{display:inline}
 .updst{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;color:var(--green);border:1px solid currentColor}.updst.new{color:var(--amber)}.updst.err{color:var(--red)}
 .updn{white-space:pre-wrap;font-size:12px;line-height:1.6;color:var(--dim);margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);max-height:170px;overflow:auto;font-family:inherit}
 @media(max-width:720px){.setgrid{grid-template-columns:1fr;padding:12px}.thms{grid-template-columns:repeat(3,1fr)}.setline{flex-wrap:wrap}}
@@ -1164,7 +1166,7 @@ function devRow(o) {
     h('td', { text: '-', style: 'color:var(--dim)' }),
     h('td', null, [h('span', { class: 'otag', text: o.os })]), nm,
     h('td', null, [h('span', { class: 'ptype vm', text: o.type })]),
-    h('td', { text: o.temp != null ? o.temp + ' °C' : '-' }),
+    h('td', null, [o.temp != null ? document.createTextNode(o.temp + ' °C') : o.askTemp ? h('button', { class: 'hosts', text: en() ? 'Enable' : 'Activer', title: en() ? 'Show the temperature of this server' : 'Afficher la température de ce serveur', onclick: function () { openMachine(true); } }) : document.createTextNode('-')]),
     h('td', null, o.up ? [h('b', { text: Math.round(o.cpu) + '%' }), h('span', { class: 'sub2', text: o.cpus + (en() ? ' cores' : ' cœurs') }), bar(o.cpu, o.cpu > 85)] : dash()),
     h('td', null, o.up ? [h('b', { text: Math.round(o.max ? o.mem / o.max * 100 : 0) + '%' }), h('span', { class: 'sub2', text: fmtB(o.max) }), bar(o.max ? o.mem / o.max * 100 : 0, o.max && o.mem / o.max > .95)] : dash()),
     h('td', null, [o.drives]), ipCell(o.ip),
@@ -1178,7 +1180,7 @@ function instAll(guests) {
   nodes.forEach(function (n) {
     var m = machOf(n.name);
     var mine = guests.filter(function (g) { return g.node === n.name; }), dg = dockerGuest(guests);
-    tb.appendChild(devRow({ sub: mine.length ? h('span', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + plur(mine.length, 'machine', 'machines') }) : null, name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
+    tb.appendChild(devRow({ sub: mine.length ? h('span', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + plur(mine.length, 'machine', 'machines') }) : null, name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, askTemp: !m && S.cfg && S.cfg.machEditable, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
     Array.prototype.slice.call(instTable(mine).querySelectorAll('tbody > tr')).forEach(function (tr, i) { tr.classList.add('kid'); if (i === mine.length - 1) tr.classList.add('lastk'); if (dg && mine[i] === dg && S.containers.length) tr.children[2].appendChild(contBtn(S.containers.length, '')); tb.appendChild(tr); });
   });
   soloMachines().forEach(function (m) { tb.appendChild(machRow(m)); });
@@ -1261,6 +1263,7 @@ function renderInstances() {
     h('div', { class: 'ti' }, [h('div', { class: 'ico', text: '☰' }), h('div', null, [h('h1', { text: 'Instances' }), h('div', { class: 'sb', text: nodes.concat(soloMachines()).map(function (n) { return n.name; }).join('  |  ') })])]),
     stat
   ]);
+  if (S.cfg.machEditable) head.appendChild(h('button', { class: 'btn', text: '+ Machine', title: en() ? 'Add a physical computer' : 'Ajouter un ordinateur physique', onclick: function () { openMachine(); } }));
   if (S.cfg.pveAdmin) head.appendChild(h('button', { class: 'btn big', text: '+ Déployer', onclick: deployMenu }));
   box.appendChild(head);
   box.appendChild(instAll(guests));
@@ -2185,6 +2188,59 @@ function pinForm(has) {
   });
   return f;
 }
+/* ---------- machines suivies (agent de lecture) ---------- */
+function machCall(body) {
+  return getPin().then(function (pin) {
+    if (pin === null) return null;
+    return api('/api/machines', { method: 'POST', headers: { 'x-pin': pin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); throw e; });
+  });
+}
+function machReload() { return loadOverview().then(function () { try { renderInstances(); renderRings(); } catch (e) {} }, function () {}); }
+function openMachine(pve) {
+  var E = LANG === 'en', box = $('cm-box'); clear(box); box.className = 'box am set mach'; $('cm').style.display = 'flex';
+  var close = function () { $('cm').style.display = 'none'; box.className = 'box'; };
+  box.appendChild(h('div', { class: 'amh' }, [
+    h('div', { class: 'amico', text: '+' }),
+    h('div', { class: 'amt' }, [h('b', { text: E ? 'Add a machine' : 'Ajouter une machine' }), h('div', { class: 'sb', text: E ? 'Temperature, disks, CPU and memory of a physical computer' : 'Température, disques, processeur et mémoire d\'un ordinateur physique' })]),
+    h('button', { class: 'amx', text: '\u2715', onclick: close, 'aria-label': E ? 'Close' : 'Fermer' })
+  ]));
+  var host = /^\d+(\.\d+){3}$/.test(location.hostname) && !/^127\./.test(location.hostname) ? location.hostname : '', isPve = pve !== false;
+  try { host = host || localStorage.getItem('nx_daship') || ''; } catch (e) {}
+  var ip = h('input', { type: 'text', value: host, placeholder: '192.168.1.10', inputmode: 'decimal', 'aria-label': E ? 'Dashboard server address' : 'Adresse du serveur du dashboard' });
+  var code = h('pre', { class: 'mcode' }), cp = h('button', { class: 'btn', text: E ? 'Copy the command' : 'Copier la commande' });
+  var where = h('p', { class: 'mtxt' });
+  var b1 = h('button', { text: 'Proxmox' }), b2 = h('button', { text: E ? 'Other Linux' : 'Autre Linux' });
+  function draw() {
+    var v = ip.value.trim(), okIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(v);
+    b1.className = isPve ? 'on' : ''; b2.className = isPve ? '' : 'on';
+    where.textContent = isPve ? (E ? 'In Proxmox, click your server on the left, then Shell.' : 'Dans Proxmox, clique sur ton serveur à gauche, puis Shell.') : (E ? 'In a terminal on the machine (Debian, Ubuntu or Raspberry Pi OS).' : 'Dans un terminal sur la machine (Debian, Ubuntu ou Raspberry Pi OS).');
+    code.textContent = 'curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-agent-machine.sh && ' + (isPve ? '' : 'sudo ') + 'bash install-agent-machine.sh ' + (okIp ? v : (E ? 'DASHBOARD_IP' : 'IP_DU_DASHBOARD'));
+    cp.disabled = !okIp; if (okIp) try { localStorage.setItem('nx_daship', v); } catch (e) {}
+  }
+  b1.onclick = function () { isPve = true; draw(); }; b2.onclick = function () { isPve = false; draw(); }; ip.oninput = draw;
+  cp.onclick = function () { copyText(code.textContent); toast(E ? 'Command copied' : 'Commande copiée'); };
+  var line = h('input', { type: 'password', autocomplete: 'off', placeholder: "MACHINES='...'", 'aria-label': E ? 'Line shown by the script' : 'Ligne affichée par le script' });
+  var err = h('div', { class: 'pinerr', role: 'alert' }), ok = h('button', { class: 'btn', type: 'submit', text: E ? 'Test and add' : 'Tester et ajouter' });
+  var f = h('form', { class: 'pinform' }, [line, err, ok]);
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault(); err.textContent = ''; ok.disabled = true; ok.textContent = E ? 'Testing\u2026' : 'Test\u2026';
+    var back = function () { ok.disabled = false; ok.textContent = E ? 'Test and add' : 'Tester et ajouter'; };
+    machCall({ op: 'add', line: line.value }).then(function (j) {
+      back(); if (!j) return;
+      toast(j.name + (E ? ' added' : ' ajoutée') + (j.temp != null ? ' : ' + j.temp + ' °C' : '')); close(); machReload();
+    }).catch(function (e) { back(); err.textContent = e.message; });
+  });
+  var step = function (n, t, kids) { return h('section', { class: 'setcard wide' }, [h('h3', { text: n + '. ' + t })].concat(kids)); };
+  box.appendChild(h('div', { class: 'ampane setgrid' }, [
+    step(1, E ? 'Run this command on the machine' : 'Lance cette commande sur la machine', [
+      h('div', { class: 'setline' }, [h('div', { class: 'sl' }, [h('b', { text: 'Type' })]), h('div', { class: 'langseg' }, [b1, b2])]),
+      h('div', { class: 'setline' }, [h('div', { class: 'sl' }, [h('b', { text: E ? 'Dashboard server address' : 'Adresse du serveur du dashboard' }), h('span', { text: E ? 'Only this address can read the machine.' : 'Seule cette adresse pourra lire la machine.' })]), h('div', { class: 'mip' }, [ip])]),
+      where, code, cp]),
+    step(2, E ? 'Paste the line it shows' : 'Colle la ligne qu\'elle affiche', [h('p', { class: 'mtxt', text: E ? 'Copy the whole line that starts with MACHINES=. It contains a secret code: keep it out of screenshots.' : 'Copie en entier la ligne qui commence par MACHINES=. Elle contient un code secret : ne la mets pas dans une capture.' }), f])
+  ]));
+  draw();
+}
 function openSettings() {
   var E = LANG === 'en', box = $('cm-box'); clear(box); box.className = 'box am set'; $('cm').style.display = 'flex';
   var close = function () { $('cm').style.display = 'none'; box.className = 'box'; };
@@ -2262,6 +2318,18 @@ function openSettings() {
     acc.push(form);
   }
   card(E ? 'Language and access' : 'Langue et accès', acc);
+
+  // Machines suivies
+  var ml = (S.machines || []).map(function (m) {
+    return line(m.name, [m.ip, m.up ? (m.temp != null ? m.temp + ' °C' : (E ? 'no temperature sensor' : 'pas de capteur de température')) : (E ? 'offline' : 'hors ligne')].join('  |  '), m.ui ? h('button', { class: 'btn danger', text: E ? 'Remove' : 'Retirer', onclick: function () {
+      ask(E ? 'Remove ' + m.name + '?' : 'Retirer ' + m.name + ' ?', E ? 'The dashboard will stop reading it. The agent stays installed on the machine.' : 'Le dashboard arrêtera de la lire. L\'agent reste installé sur la machine.', { danger: true }).then(function (y) {
+        if (y) machCall({ op: 'remove', ip: m.ip }).then(function (j) { if (j) machReload().then(openSettings); }).catch(function (e) { toast(e.message, true); });
+      });
+    } }) : null);
+  });
+  if (!ml.length) ml.push(line(E ? 'No machine yet' : 'Aucune machine', E ? 'Add your server to see its temperature.' : 'Ajoute ton serveur pour voir sa température.', null));
+  if (S.cfg && S.cfg.machEditable) ml.push(h('div', { class: 'setline' }, [h('button', { class: 'btn', text: E ? '+ Add a machine' : '+ Ajouter une machine', onclick: function () { openMachine(); } })]));
+  card(E ? 'Monitored machines' : 'Machines suivies', ml, true);
 
   pane.appendChild(updatePane());
   box.appendChild(pane);
