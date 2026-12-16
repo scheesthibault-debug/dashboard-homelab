@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -157,13 +157,44 @@ const failures = new Map(); // ip -> {n, t}
 function clientIp(req) {
   return (req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '?').toString();
 }
+/* PIN : celui du .env, ou celui choisi dans les Réglages (gardé haché dans DATA_DIR/pin.json).
+   PIN oublié : changer ACTION_PIN dans le .env et relancer, le PIN des Réglages est alors oublié. */
+const PIN_FILE = DATA_DIR ? path.join(DATA_DIR, 'pin.json') : '';
+const pinHash = (v, salt) => crypto.scryptSync(String(v), salt, 32).toString('hex');
+let PIN_SAVED = null, pinVu = '';
+try {
+  if (PIN_FILE && fs.existsSync(PIN_FILE)) {
+    const j = JSON.parse(fs.readFileSync(PIN_FILE, 'utf8'));
+    if (/^[0-9a-f]{64}$/.test(j.hash) && /^[0-9a-f]{32}$/.test(j.salt) && safeEqual(j.env, pinHash(ACTION_PIN, j.salt))) PIN_SAVED = j;
+    else { fs.unlinkSync(PIN_FILE); console.log('PIN des Réglages oublié : ACTION_PIN a changé dans le .env'); }
+  }
+} catch (e) { console.error('pin.json illisible, PIN du .env utilisé:', e.message); }
+const pinSet = () => !!(PIN_SAVED || ACTION_PIN);
+const pinCourt = () => !PIN_SAVED && ACTION_PIN.length < 8;
+function pinMatch(v) {
+  if (!PIN_SAVED) return safeEqual(v, ACTION_PIN);
+  const e = crypto.createHash('sha256').update(PIN_SAVED.salt + String(v)).digest('hex');
+  if (pinVu && safeEqual(e, pinVu)) return true;   // évite de recalculer scrypt à chaque action
+  if (!v || String(v).length > 200 || !safeEqual(pinHash(v, PIN_SAVED.salt), PIN_SAVED.hash)) return false;
+  pinVu = e; return true;
+}
+function pinChange(neuf) {
+  neuf = String(neuf || '');
+  if (!PIN_FILE) return { code: 503, error: 'DATA_DIR manquant : change ACTION_PIN dans le .env' };
+  if (!/^[\x21-\x7e]{8,64}$/.test(neuf)) return { code: 400, error: 'Le PIN doit avoir 8 à 64 caractères, sans espace ni accent' };
+  if (pinSet() && pinMatch(neuf)) return { code: 400, error: 'Choisis un PIN différent de l\'actuel' };
+  const salt = crypto.randomBytes(16).toString('hex'), j = { salt, hash: pinHash(neuf, salt), env: pinHash(ACTION_PIN, salt) };
+  try { fs.writeFileSync(PIN_FILE + '.tmp', JSON.stringify(j), { mode: 0o600 }); fs.renameSync(PIN_FILE + '.tmp', PIN_FILE); } catch (e) { return { code: 500, error: 'Impossible d\'enregistrer le PIN : ' + e.message }; }
+  PIN_SAVED = j; pinVu = '';
+  return { code: 200 };
+}
 function pinOk(req) {
-  if (!ACTION_PIN) return { ok: true };
+  if (!pinSet()) return { ok: true };
   const ip = clientIp(req);
   const f = failures.get(ip);
   if (f && f.n >= 5 && Date.now() - f.t < 60000) return { ok: false, code: 429, msg: 'Trop d\'essais, réessaie dans une minute' };
   const given = req.headers['x-pin'] || '';
-  if (safeEqual(given, ACTION_PIN)) {
+  if (pinMatch(given)) {
     failures.delete(ip);
     return { ok: true };
   }
@@ -946,8 +977,8 @@ async function runDoctor(req) {
   const add = (level, fr, en, pourquoi, why, etapes, steps) => out.push({ level, fr, en, pourquoi, why, etapes, steps });
   const ok = (fr, en) => bons.push({ fr, en });
   // accès au dashboard
-  if (!ACTION_PIN) add('crit', 'Aucun PIN ne protège les actions', 'No PIN protects the actions', 'Toute personne qui ouvre le dashboard peut arrêter tes machines.', 'Anyone who opens the dashboard can stop your machines.', ['Ajoute ACTION_PIN=un-code-long dans le .env', 'Relance la stack'], ['Add ACTION_PIN=a-long-code to .env', 'Restart the stack']);
-  else if (ACTION_PIN.length < 8) add('warn', 'Le PIN est court', 'The PIN is short', 'Un code de moins de 8 caractères se devine plus facilement.', 'A code under 8 characters is easier to guess.', ['Remplace ACTION_PIN dans le .env par un code de 8 caractères ou plus', 'Relance la stack'], ['Replace ACTION_PIN in .env with 8 or more characters', 'Restart the stack']);
+  if (!pinSet()) add('crit', 'Aucun PIN ne protège les actions', 'No PIN protects the actions', 'Toute personne qui ouvre le dashboard peut arrêter tes machines.', 'Anyone who opens the dashboard can stop your machines.', ['Ouvre Réglages > Langue et accès', 'Choisis un PIN de 8 caractères ou plus'], ['Open Settings > Language and access', 'Choose a PIN of 8 or more characters']);
+  else if (pinCourt()) add('warn', 'Le PIN est court', 'The PIN is short', 'Un code de moins de 8 caractères se devine plus facilement.', 'A code under 8 characters is easier to guess.', ['Ouvre Réglages > Langue et accès > Modifier', 'Choisis un PIN de 8 caractères ou plus'], ['Open Settings > Language and access > Change', 'Choose a PIN of 8 or more characters']);
   else ok('Les actions sont protégées par un PIN', 'Actions are protected by a PIN');
   if (req.headers['cf-access-authenticated-user-email']) ok('Une connexion est demandée avant le dashboard', 'A login is required before the dashboard');
   else add('info', 'Aucune connexion détectée devant le dashboard', 'No login detected in front of the dashboard', 'Ceux qui ont son adresse voient tes machines. C\'est acceptable sur un réseau privé.', 'Anyone with its address can see your machines. Acceptable on a private network.', ['Garde-le sur ton réseau privé ou derrière un VPN', 'S\'il est accessible d\'Internet, mets Cloudflare Access ou Authentik devant'], ['Keep it on your private network or behind a VPN', 'If it is reachable from the Internet, put Cloudflare Access or Authentik in front']);
@@ -1351,7 +1382,7 @@ const server = http.createServer(async (req, res) => {
         title: CONFIG.title, services: TILES.services.map(publicTile).concat(auto), groups: TILES.groups || [], tilesEditable: TILES_EDITABLE,
         autodiscover: TILES.autodiscover !== false, autoCount: auto.length,
         aiModes: aiModesAll().map((m) => ({ id: m.id, label: m.label, web: !!m.web, model: m.model || '' })),
-        bgImage: bgExists(), pinRequired: !!ACTION_PIN, ssoUser: PVE_UI_USER && PVE_UI_PASS ? PVE_UI_USER : '', pveAdmin: PVE_ADMIN, protectedVmids: Array.from(PROT_VMIDS), adguard: !!(ADGUARD_URL && ADGUARD_USER), crowdsec: !!(CROWDSEC_URL && CROWDSEC_KEY), proxmox: !!(PVE_URL && PVE_TOKEN_ID && PVE_TOKEN_SECRET),
+        bgImage: bgExists(), pinRequired: pinSet(), pinEditable: !!PIN_FILE, ssoUser: PVE_UI_USER && PVE_UI_PASS ? PVE_UI_USER : '', pveAdmin: PVE_ADMIN, protectedVmids: Array.from(PROT_VMIDS), adguard: !!(ADGUARD_URL && ADGUARD_USER), crowdsec: !!(CROWDSEC_URL && CROWDSEC_KEY), proxmox: !!(PVE_URL && PVE_TOKEN_ID && PVE_TOKEN_SECRET),
         ai: !!OLLAMA_URL, web: !!SEARXNG_URL,
         user: req.headers['cf-access-authenticated-user-email'] || null,
       });
@@ -1490,6 +1521,15 @@ const server = http.createServer(async (req, res) => {
       if (!chk.ok) return json(res, chk.code, { error: chk.msg });
       return json(res, 200, await runDoctor(req));
     }
+    if (p === '/api/pin' && req.method === 'POST') {
+      const chk = pinOk(req);
+      if (!chk.ok) return json(res, chk.code, { error: chk.code === 401 ? 'Le PIN actuel est incorrect' : chk.msg });
+      let b = {};
+      try { b = JSON.parse((await readBody(req, 4096)) || '{}'); } catch (e) { return json(res, 400, { error: 'JSON invalide' }); }
+      const r = pinChange(b.pin);
+      if (r.code === 200) audit(req, 'pin', 'dashboard', 'PIN modifié');
+      return json(res, r.code, r.code === 200 ? { ok: true } : { error: r.error });
+    }
     if (p === '/api/pin-check' && req.method === 'POST') {
       const chk = pinOk(req);
       return chk.ok ? json(res, 200, { ok: true }) : json(res, chk.code, { error: chk.msg });
@@ -1511,7 +1551,7 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 server.listen(PORT, () => {
-  console.log('Dashboard Monitoring Home Lab sur le port ' + PORT + ' | PIN ' + (ACTION_PIN ? 'actif' : 'ABSENT') + ' | Proxmox ' + (PVE_URL ? 'oui' : 'non') + ' | Ollama ' + (OLLAMA_URL ? 'oui' : 'non'));
+  console.log('Dashboard Monitoring Home Lab sur le port ' + PORT + ' | PIN ' + (pinSet() ? 'actif' : 'ABSENT') + ' | Proxmox ' + (PVE_URL ? 'oui' : 'non') + ' | Ollama ' + (OLLAMA_URL ? 'oui' : 'non'));
   refreshContainers();
   refreshServices();
   setInterval(refreshContainers, 15000);

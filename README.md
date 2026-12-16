@@ -148,6 +148,7 @@ To turn the button off, set `UPDATE_REPO=` (empty) in `.env`.
 ### Usage tips
 
 - **Add a tile:** *+ Add* on the Services page, or use *Add to services* after deploying an app from the library.
+- **PIN:** change it in *Settings → Language and access*. It is stored hashed. Forgot it? Change `ACTION_PIN` in `.env` and restart: the new value takes over.
 - **Protected machines:** add a VM/LXC id to `protectedVmids` in `config.json` to require typing its name before stopping it.
 - **Stop that hangs:** the ⏻ stop button forces a clean stop (it overrules a stuck shutdown task on LXCs), so a container that ignores a graceful shutdown still stops.
 - **Language:** toggle FR/EN from the top bar; the clock uses your browser's regional format automatically.
@@ -322,6 +323,7 @@ Pour désactiver le bouton, mets `UPDATE_REPO=` (vide) dans le `.env`.
 ### Astuces d'utilisation
 
 - **Ajouter une tuile :** *+ Ajouter* sur la page Services, ou *Ajouter aux services* après avoir déployé une app depuis la bibliothèque.
+- **PIN :** change-le dans *Réglages → Langue et accès*. Il est enregistré haché. Oublié ? Change `ACTION_PIN` dans le `.env` et relance : la nouvelle valeur prend le dessus.
 - **Machines protégées :** ajoute l'id d'une VM/LXC dans `protectedVmids` (`config.json`) pour exiger de taper son nom avant de l'arrêter.
 - **Arrêt qui bloque :** le bouton ⏻ force un arrêt net (il débloque une tâche d'arrêt coincée sur les LXC), donc un conteneur qui ignore l'arrêt gracieux s'arrête quand même.
 - **Langue :** bascule FR/EN depuis la barre du haut ; l'horloge prend automatiquement le format de ta région.

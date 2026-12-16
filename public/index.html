@@ -334,14 +334,36 @@ html.has-bg[data-theme=clair] body{background-image:linear-gradient(rgba(238,243
 .themes button[data-bg]{font-size:12px;line-height:1;background:rgba(10,20,36,.9)}
 nav#side{display:flex;flex-direction:column}
 #set-gear{margin-top:auto}
-.setrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
 .setlbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7f95a8;margin:14px 0 2px}
-.setdots{display:flex;gap:7px}
-.setdots button{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);padding:0;cursor:pointer}
-.setdots button.on{border-color:var(--text);box-shadow:0 0 10px var(--cyan)}
 .langseg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .langseg button{padding:6px 16px;background:transparent;border:0;color:var(--dim);cursor:pointer;font:inherit;font-size:12px}
 .langseg button.on{background:var(--cyan);color:#04121f;font-weight:600}
+.cm .box.am.set{max-width:820px;background:linear-gradient(var(--panel2),var(--panel2)),linear-gradient(var(--panel2),var(--panel2)),var(--bg);border-color:var(--line2)}
+.set .amh{border-color:var(--line)}.set .amt b{color:var(--text)}.set .amt .sb{color:var(--dim);font-size:12px}.set .amico{background:rgba(var(--c1),.14);color:var(--cyan);border:1px solid rgba(var(--c1),.35)}
+.set .amx{border-color:var(--line2);background:none;cursor:pointer}.set .amx:hover{color:var(--text)}
+[data-theme=clair] .set .langseg button.on{color:#fff}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-height:min(78vh,760px);overflow:auto}
+.setcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(var(--c1),.035);min-width:0}.setcard.wide{grid-column:1/-1}
+.setcard h3{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.setline{display:flex;align-items:center;gap:14px;padding:10px 0}.setline+.setline{border-top:1px solid var(--line)}.setcard>h3+.setline{padding-top:0}.setcard>.setline:last-child{padding-bottom:0}
+.setline .sl{flex:1;min-width:0}.setline .sl b{display:block;font-size:13px;font-weight:600;color:var(--text)}.setline .sl span{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.4}
+.setacts{display:flex;gap:8px;flex-wrap:wrap}.set .btn{border-radius:9px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.thms{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.set .thm{display:block;width:100%;min-width:0;background:none;border:0;padding:0;cursor:pointer;font:inherit;text-align:center}
+.thm .pv{display:flex;gap:4px;height:62px;padding:6px;border-radius:10px;border:1px solid var(--line2);transition:transform .15s,box-shadow .15s}
+.thm:hover .pv{transform:translateY(-2px)}.thm:focus-visible .pv,.thm.on .pv{box-shadow:0 0 0 2px var(--cyan)}
+.thm .pn{width:30%;border-radius:4px;padding:6px 4px;display:flex;flex-direction:column;gap:4px}.thm .pc{flex:1;display:flex;flex-direction:column;gap:4px}.thm .pc>span{flex:1;border-radius:4px;display:flex;align-items:center;padding:0 6px}
+.thm i{display:block;height:3px;border-radius:2px}
+.thm .tn{display:block;margin-top:7px;font-size:12px;color:var(--dim)}.thm.on .tn{color:var(--text);font-weight:600}
+.bgth{width:64px;height:42px;border-radius:9px;border:1px dashed var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}.bgth.has{border-style:solid;background:var(--bgimg) center/cover}
+.sw{width:42px;height:24px;border-radius:12px;border:1px solid var(--line2);background:rgba(127,140,160,.22);padding:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:left .15s,background .15s}.sw.on{background:var(--cyan);border-color:var(--cyan)}.sw.on i{left:21px;background:var(--bg)}
+.sw:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.pinform{display:grid;gap:8px;padding-top:4px}.pinform input{width:100%;box-sizing:border-box}.pinform .btn{justify-self:start}.pinerr{font-size:12px;color:var(--red)}.pinerr:empty{display:none}
+.updst{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;color:var(--green);border:1px solid currentColor}.updst.new{color:var(--amber)}.updst.err{color:var(--red)}
+.updn{white-space:pre-wrap;font-size:12px;line-height:1.6;color:var(--dim);margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);max-height:170px;overflow:auto;font-family:inherit}
+@media(max-width:720px){.setgrid{grid-template-columns:1fr;padding:12px}.thms{grid-template-columns:repeat(3,1fr)}.setline{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.thm .pv,.sw,.sw i{transition:none}}
 
 .wmapwrap{background:radial-gradient(ellipse at center,rgba(var(--c1),.07),transparent 70%);border:1px solid var(--soft);border-radius:10px;padding:6px;margin-top:8px;overflow:hidden}
 .wmap{width:100%;height:auto;display:block}
@@ -1074,14 +1096,15 @@ function loadUpdate(force) {
   return api('/api/update' + (force ? '?fresh=1' : '')).then(function (u) { S.upd = u; var g = $('set-gear'); if (g) { var b = g.querySelector('.updb'); if (u.available && !b) g.appendChild(h('span', { class: 'updb badge', style: 'display:inline-block', text: '1' })); if (!u.available && b) b.remove(); } return u; }).catch(function () { return null; });
 }
 function updatePane() {
-  var E = en(), box = h('div'), note = h('div', { class: 'note' }), row = h('div', { class: 'setrow' });
+  var E = en(), box = h('section', { class: 'setcard wide' }), note = h('span'), row = h('div', { class: 'setacts' });
   function draw() {
     var u = S.upd || {}; clear(box); clear(row);
-    box.appendChild(h('div', { class: 'setlbl', text: E ? 'Update' : 'Mise à jour' }));
-    note.textContent = 'Version ' + (u.current || '?') + (u.available ? (E ? '. New version: ' : '. Nouvelle version : ') + u.latest : u.error ? '. ' + u.error : u.enabled === false ? (E ? '. Updates are turned off.' : '. Les mises à jour sont désactivées.') : u.none ? (E ? '. No release published yet.' : '. Aucune version publiée pour l\'instant.') : (E ? '. You are up to date.' : '. Tu es à jour.') + (u.latest ? (E ? ' Latest release on GitHub: ' : ' Dernière version sur GitHub : ') + u.latest + '.' : ''));
-    if (u.checkedAt) note.textContent += (E ? ' Checked at ' : ' Vérifié à ') + new Date(u.checkedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '.';
-    box.appendChild(note);
-    if (u.available && u.notes) box.appendChild(h('pre', { class: 'libout', style: 'max-height:180px;white-space:pre-wrap', text: u.notes }));
+    box.appendChild(h('h3', { text: E ? 'Update' : 'Mise à jour' }));
+    var t = u.checkedAt ? (E ? 'Checked at ' : 'Vérifié à ') + new Date(u.checkedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '.' : '';
+    var st = u.available ? (E ? 'Version ' : 'La version ') + u.latest + (E ? ' is ready to install.' : ' est prête à installer.') : u.error ? (E ? 'Could not check: ' : 'Vérification impossible : ') + u.error + '.' : u.enabled === false ? (E ? 'Updates are turned off.' : 'Les mises à jour sont désactivées.') : u.none ? (E ? 'No release published yet.' : 'Aucune version publiée pour l\'instant.') : u.current ? (E ? 'You have the latest version.' : 'Tu as la dernière version.') : (E ? 'Checking...' : 'Vérification...');
+    note.textContent = st + (t ? ' ' + t : '');
+    box.appendChild(h('div', { class: 'setline' }, [h('span', { class: 'updst' + (u.available ? ' new' : u.error ? ' err' : ''), text: u.available ? '\u2191' : u.error ? '!' : '\u2713' }), h('div', { class: 'sl' }, [h('b', { text: 'Version ' + (u.current || '?') }), note]), row]));
+    if (u.available && u.notes) box.appendChild(h('pre', { class: 'updn', text: u.notes.replace(/\*\*/g, '') }));
     if (u.available) {
       var armed = false, go = h('button', { class: 'btn big', text: (E ? 'Update to ' : 'Mettre à jour vers la ') + u.latest });
       go.onclick = function () {
@@ -1107,7 +1130,6 @@ function updatePane() {
       ck.onclick = function () { ck.disabled = true; loadUpdate(true).then(draw); };
       row.appendChild(ck);
     }
-    box.appendChild(row);
   }
   draw(); if (!S.upd) loadUpdate(false).then(draw);
   return box;
@@ -2145,88 +2167,102 @@ if (LANG === 'en') {
 }
 
 /* ---------- menu réglages ---------- */
+function pinForm(has) {
+  var E = LANG === 'en';
+  var inp = function (ph, ac) { return h('input', { type: 'password', placeholder: ph, 'aria-label': ph, autocomplete: ac, maxlength: '64' }); };
+  var old = inp(E ? 'Current PIN' : 'PIN actuel', 'current-password'), a = inp(E ? 'New PIN (8 or more)' : 'Nouveau PIN (8 ou plus)', 'new-password'), b = inp(E ? 'Repeat the new PIN' : 'Répète le nouveau PIN', 'new-password');
+  var err = h('div', { class: 'pinerr', role: 'alert' }), ok = h('button', { class: 'btn', type: 'submit', text: has ? (E ? 'Change the PIN' : 'Changer le PIN') : (E ? 'Create the PIN' : 'Créer le PIN') });
+  var f = h('form', { class: 'pinform', style: 'display:none' }, [has ? old : null, a, b, err, ok]);
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault(); err.textContent = '';
+    if (!/^[\x21-\x7e]{8,64}$/.test(a.value)) { err.textContent = E ? 'Use 8 to 64 characters, without spaces or accents.' : 'Mets 8 à 64 caractères, sans espace ni accent.'; return; }
+    if (a.value !== b.value) { err.textContent = E ? 'The two new PINs do not match.' : 'Les deux nouveaux PIN sont différents.'; return; }
+    if (has && !/^[\x20-\xff]+$/.test(old.value)) { err.textContent = E ? 'Enter the current PIN.' : 'Entre le PIN actuel.'; return; }
+    ok.disabled = true;
+    api('/api/pin', { method: 'POST', headers: { 'x-pin': has ? old.value : '', 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: a.value }) }).then(function () {
+      sessionStorage.setItem('nx_pin', a.value); S.cfg.pinRequired = true; toast(E ? 'PIN saved' : 'PIN enregistré'); openSettings();
+    }).catch(function (e) { err.textContent = e.message; ok.disabled = false; });
+  });
+  return f;
+}
 function openSettings() {
-  var box = $('cm-box'); clear(box); box.className = 'box am'; $('cm').style.display = 'flex';
+  var E = LANG === 'en', box = $('cm-box'); clear(box); box.className = 'box am set'; $('cm').style.display = 'flex';
   var close = function () { $('cm').style.display = 'none'; box.className = 'box'; };
   box.appendChild(h('div', { class: 'amh' }, [
     h('div', { class: 'amico', text: '\u2699' }),
-    h('div', { class: 'amt' }, [h('b', { text: T('Réglages') })]),
-    h('button', { class: 'amx', text: '\u2715', onclick: close, 'aria-label': 'Fermer' })
+    h('div', { class: 'amt' }, [h('b', { text: E ? 'Settings' : 'Réglages' }), h('div', { class: 'sb', text: E ? 'Look, display, access and updates' : 'Apparence, affichage, accès et mises à jour' })]),
+    h('button', { class: 'amx', text: '\u2715', onclick: close, 'aria-label': E ? 'Close' : 'Fermer' })
   ]));
-  var pane = h('div', { class: 'ampane' });
-  // Apparence
-  pane.appendChild(h('div', { class: 'setlbl', text: LANG === 'en' ? 'Appearance' : 'Apparence' }));
-  var dots = h('div', { class: 'setdots' });
-  [['neon','Néon','linear-gradient(135deg,#19e3ff,#ff3df2)'],['verre','Verre','linear-gradient(135deg,#d64c62,#286e96)'],['pro','Pro','linear-gradient(135deg,#4c7dff,#070b16)'],['matrix','Matrix','linear-gradient(135deg,#39ff6a,#020a04)'],['ambre','Ambre','linear-gradient(135deg,#ffb02e,#ff5a36)'],['clair','Clair','linear-gradient(135deg,#ffffff,#0a6fd6)']].forEach(function (t) {
-    var dd = h('button', { 'data-t': t[0], title: t[1], style: 'background:' + t[2] });
-    dd.onclick = function () { setTheme(t[0]); };
-    dots.appendChild(dd);
+  var pane = h('div', { class: 'ampane setgrid' });
+  var card = function (title, kids, wide) { var c = h('section', { class: 'setcard' + (wide ? ' wide' : '') }, [h('h3', { text: title })].concat(kids)); pane.appendChild(c); return c; };
+  var line = function (title, desc, ctl) { return h('div', { class: 'setline' }, [h('div', { class: 'sl' }, [h('b', { text: title }), desc ? h('span', { text: desc }) : null]), ctl]); };
+  var toggle = function (on, label, fn) { var b = h('button', { class: 'sw' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(on), 'aria-label': label }, [h('i')]); b.onclick = function () { fn(b); }; return b; };
+
+  // Apparence : aperçus de thèmes
+  var cur = document.documentElement.getAttribute('data-theme') || 'neon', grid = h('div', { class: 'thms' });
+  [['neon', E ? 'Neon' : 'Néon', '#04060c', '#0a1120', '#19e3ff', '#ff3df2'], ['verre', E ? 'Glass' : 'Verre', 'linear-gradient(135deg,#1d4f6e,#0b1220 55%,#7a3345)', 'rgba(255,255,255,.13)', '#8fd3ff', '#ff8a9b'], ['pro', 'Pro', '#070b16', '#111a2e', '#4c7dff', '#8aa8ff'], ['matrix', 'Matrix', '#020a04', '#06200f', '#39ff6a', '#c6ff3d'], ['ambre', E ? 'Amber' : 'Ambre', '#0c0703', '#261608', '#ffb02e', '#ff5a36'], ['clair', E ? 'Light' : 'Clair', '#eef3f8', '#ffffff', '#0a6fd6', '#c2188f']].forEach(function (t) {
+    var bar1 = function (w, c) { return h('i', { style: 'width:' + w + ';background:' + c }); };
+    var b = h('button', { 'data-t': t[0], class: 'thm' + (t[0] === cur ? ' on' : ''), 'aria-label': t[1] }, [
+      h('span', { class: 'pv', style: 'background:' + t[2] }, [h('span', { class: 'pn', style: 'background:' + t[3] }, [bar1('70%', t[4]), bar1('45%', t[4]), bar1('55%', t[4])]), h('span', { class: 'pc' }, [h('span', { style: 'background:' + t[3] }, [bar1('80%', t[4])]), h('span', { style: 'background:' + t[3] }, [bar1('50%', t[5])])])]),
+      h('span', { class: 'tn', text: t[1] })]);
+    b.onclick = function () { setTheme(t[0]); };
+    grid.appendChild(b);
   });
-  pane.appendChild(dots);
-  document.querySelectorAll('#cm-box [data-t]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === (document.documentElement.getAttribute('data-theme') || 'neon')); });
-  var hasBg = document.documentElement.classList.contains('has-bg');
-  var bgRow = h('div', { class: 'setrow' });
+  // image de fond
+  var hasBg = document.documentElement.classList.contains('has-bg'), acts = h('div', { class: 'setacts' });
   var fileInp = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
-  var fileBtn = h('button', { class: 'btn', text: LANG === 'en' ? 'Choose an image\u2026' : 'Choisir une image\u2026' });
+  var fileTxt = E ? 'Choose a file' : 'Choisir un fichier', fileBtn = h('button', { class: 'btn', text: fileTxt });
   fileBtn.onclick = function () { fileInp.click(); };
   fileInp.onchange = function () {
     var f = fileInp.files && fileInp.files[0]; if (!f) return;
-    if (f.size > 6 * 1024 * 1024) { toast(LANG === 'en' ? 'Image too large (max 6 MB)' : 'Image trop grosse (max 6 Mo)', true); return; }
+    if (f.size > 6 * 1024 * 1024) { toast(E ? 'Image too large (max 6 MB)' : 'Image trop grosse (max 6 Mo)', true); return; }
     var rd = new FileReader();
     rd.onload = function () {
-      fileBtn.disabled = true; fileBtn.textContent = LANG === 'en' ? 'Uploading\u2026' : 'Envoi\u2026';
+      fileBtn.disabled = true; fileBtn.textContent = E ? 'Uploading\u2026' : 'Envoi\u2026';
       getPin().then(function (pin) {
-        if (pin === null) { fileBtn.disabled = false; fileBtn.textContent = LANG === 'en' ? 'Choose an image\u2026' : 'Choisir une image\u2026'; return; }
+        if (pin === null) { fileBtn.disabled = false; fileBtn.textContent = fileTxt; return; }
         return api('/api/bg', { method: 'POST', headers: { 'x-pin': pin, 'Content-Type': 'application/json' }, body: JSON.stringify({ data: rd.result }) })
-          .then(function () { if (S.cfg) S.cfg.bgImage = true; applyBg('/api/bg?t=' + Date.now()); toast(LANG === 'en' ? 'Background set' : 'Image appliqu\u00e9e'); close(); })
-          .catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); fileBtn.disabled = false; fileBtn.textContent = LANG === 'en' ? 'Choose an image\u2026' : 'Choisir une image\u2026'; });
+          .then(function () { if (S.cfg) S.cfg.bgImage = true; applyBg('/api/bg?t=' + Date.now()); toast(E ? 'Background set' : 'Image appliquée'); openSettings(); })
+          .catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); fileBtn.disabled = false; fileBtn.textContent = fileTxt; });
       });
     };
     rd.readAsDataURL(f);
   };
-  bgRow.appendChild(fileBtn); bgRow.appendChild(fileInp);
-  var urlBtn = h('button', { class: 'btn', text: LANG === 'en' ? 'From a URL' : 'Depuis une adresse' });
-  urlBtn.onclick = function () { ask(LANG === 'en' ? 'Background image' : 'Image de fond', LANG === 'en' ? 'Paste an https image URL:' : 'Colle l\'adresse https d\'une image :', { input: true, type: 'text' }).then(function (v) { if (v) { applyBg(v); close(); } }); };
-  bgRow.appendChild(urlBtn);
-  if (hasBg) { var rmB = h('button', { class: 'btn danger', text: LANG === 'en' ? 'Remove' : 'Retirer' }); rmB.onclick = function () { getPin().then(function (pin) { api('/api/bg', { method: 'POST', headers: { 'x-pin': pin || '', 'Content-Type': 'application/json' }, body: JSON.stringify({ data: '' }) }).catch(function () {}); }); if (S.cfg) S.cfg.bgImage = false; applyBg(''); close(); }; bgRow.appendChild(rmB); }
-  pane.appendChild(bgRow);
-  // Affichage (IP)
-  pane.appendChild(h('div', { class: 'setlbl', text: LANG === 'en' ? 'Display' : 'Affichage' }));
-  var ipBtn = h('button', { class: 'btn', text: '' });
-  function ipLbl() { var hid = window.nxIp && window.nxIp.hidden(); ipBtn.textContent = hid ? (LANG === 'en' ? 'Show IP addresses' : 'Afficher les adresses IP') : (LANG === 'en' ? 'Hide IP addresses' : 'Masquer les adresses IP'); }
-  ipLbl();
-  ipBtn.onclick = function () { if (window.nxIp) { window.nxIp.toggle(); ipLbl(); } };
-  pane.appendChild(h('div', { class: 'setrow' }, [ipBtn]));
-  // Découverte automatique (Docker + Proxmox)
+  var urlBtn = h('button', { class: 'btn', text: E ? 'From a URL' : 'Depuis une adresse' });
+  urlBtn.onclick = function () { ask(E ? 'Background image' : 'Image de fond', E ? 'Paste an https image URL:' : 'Colle l\'adresse https d\'une image :', { input: true, type: 'text' }).then(function (v) { if (v) { applyBg(v); openSettings(); } }); };
+  acts.appendChild(fileBtn); acts.appendChild(fileInp); acts.appendChild(urlBtn);
+  if (hasBg) acts.appendChild(h('button', { class: 'btn danger', text: E ? 'Remove' : 'Retirer', onclick: function () { getPin().then(function (pin) { api('/api/bg', { method: 'POST', headers: { 'x-pin': pin || '', 'Content-Type': 'application/json' }, body: JSON.stringify({ data: '' }) }).catch(function () {}); }); if (S.cfg) S.cfg.bgImage = false; applyBg(''); openSettings(); } }));
+  var bgLine = line(E ? 'Background image' : 'Image de fond', hasBg ? (E ? 'An image is applied.' : 'Une image est appliquée.') : (E ? 'None. Maximum 6 MB.' : 'Aucune. 6 Mo maximum.'), acts);
+  bgLine.insertBefore(h('span', { class: 'bgth' + (hasBg ? ' has' : ''), text: hasBg ? '' : '\u25A7' }), bgLine.firstChild);
+  card(E ? 'Appearance' : 'Apparence', [grid, bgLine], true);
+
+  // Affichage
+  var dis = [line(E ? 'Hide IP addresses' : 'Masquer les adresses IP', E ? 'Handy before a screenshot.' : 'Pratique avant une capture d\'écran.', toggle(!!(window.nxIp && window.nxIp.hidden()), E ? 'Hide IP addresses' : 'Masquer les adresses IP', function (b) { if (!window.nxIp) return; window.nxIp.toggle(); var on = window.nxIp.hidden(); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }))];
   if (S.cfg && S.cfg.tilesEditable) {
-    var adOn = !(S.cfg && S.cfg.autodiscover === false);
-    var adBtn = h('button', { class: 'btn' + (adOn ? ' on' : ''), text: (adOn ? (LANG === 'en' ? 'Auto-discovery: ON' : 'Découverte auto : ON') : (LANG === 'en' ? 'Auto-discovery: OFF' : 'Découverte auto : OFF')) });
-    adBtn.onclick = function () { tilesCall({ op: 'autodiscover', on: !adOn }, adOn ? (LANG === 'en' ? 'Auto-discovery off' : 'Découverte désactivée') : (LANG === 'en' ? 'Auto-discovery on' : 'Découverte activée')).then(function (ok) { if (ok) openSettings(); }); };
-    pane.appendChild(h('div', { class: 'setrow' }, [adBtn]));
-    pane.appendChild(h('div', { class: 'note', style: 'margin:4px 0 0', text: LANG === 'en' ? 'Shows your Docker containers and Proxmox VMs/LXC as tiles automatically.' : 'Affiche automatiquement tes conteneurs Docker et VM/LXC Proxmox en tuiles.' }));
+    var adOn = S.cfg.autodiscover !== false;
+    dis.push(line(E ? 'Automatic discovery' : 'Découverte automatique', E ? 'Adds your containers, VMs and LXCs as tiles.' : 'Ajoute tes conteneurs, VM et LXC en tuiles.', toggle(adOn, E ? 'Automatic discovery' : 'Découverte automatique', function () { tilesCall({ op: 'autodiscover', on: !adOn }, adOn ? (E ? 'Auto-discovery off' : 'Découverte désactivée') : (E ? 'Auto-discovery on' : 'Découverte activée')).then(function (ok) { if (ok) openSettings(); }); })));
   }
-  // Langue
-  pane.appendChild(h('div', { class: 'setlbl', text: LANG === 'en' ? 'Language' : 'Langue' }));
-  var seg = h('div', { class: 'langseg' });
-  var frB = h('button', { text: 'Français', class: LANG === 'fr' ? 'on' : '' });
-  var enB = h('button', { text: 'English', class: LANG === 'en' ? 'on' : '' });
-  frB.onclick = function () { chooseLang('fr'); };
-  enB.onclick = function () { chooseLang('en'); };
-  seg.appendChild(frB); seg.appendChild(enB);
-  pane.appendChild(h('div', { class: 'setrow' }, [seg]));
-  // Session
-  pane.appendChild(h('div', { class: 'setlbl', text: LANG === 'en' ? 'Session' : 'Session' }));
+  card(E ? 'Display' : 'Affichage', dis);
+
+  // Langue et accès
+  var seg = h('div', { class: 'langseg' }, [h('button', { text: 'Français', class: E ? '' : 'on', onclick: function () { chooseLang('fr'); } }), h('button', { text: 'English', class: E ? 'on' : '', onclick: function () { chooseLang('en'); } })]);
+  var acc = [line(E ? 'Language' : 'Langue', '', seg)];
   if (S.cfg && S.cfg.pinRequired) {
     var locked = !sessionStorage.getItem('nx_pin');
-    var sBtn = h('button', { class: locked ? 'btn big' : 'btn danger', text: locked ? (LANG === 'en' ? 'Unlock actions (enter PIN)' : 'Déverrouiller les actions (PIN)') : (LANG === 'en' ? 'Log out (forget PIN)' : 'Se déconnecter (oublier le PIN)') });
-    sBtn.onclick = function () {
-      if (locked) { getPin().then(function (p) { if (p) { openSettings(); } }); }
-      else { sessionStorage.removeItem('nx_pin'); toast(LANG === 'en' ? 'Logged out' : 'Déconnecté'); openSettings(); }
-    };
-    pane.appendChild(h('div', { class: 'setrow' }, [sBtn]));
-  } else {
-    pane.appendChild(h('div', { class: 'note', text: LANG === 'en' ? 'No login required on this private network.' : 'Aucune connexion requise sur ce réseau privé.' }));
+    acc.push(line(locked ? (E ? 'Actions locked' : 'Actions verrouillées') : (E ? 'Actions unlocked' : 'Actions déverrouillées'), locked ? (E ? 'The PIN will be requested.' : 'Le PIN sera demandé.') : (E ? 'Until you close this tab.' : 'Jusqu\'à la fermeture de l\'onglet.'),
+      h('button', { class: 'btn' + (locked ? '' : ' danger'), text: locked ? (E ? 'Enter PIN' : 'Entrer le PIN') : (E ? 'Lock' : 'Verrouiller'), onclick: function () {
+        if (locked) getPin().then(function (p) { if (p) openSettings(); });
+        else { sessionStorage.removeItem('nx_pin'); toast(E ? 'Actions locked' : 'Actions verrouillées'); openSettings(); }
+      } })));
   }
+  if (S.cfg && (S.cfg.pinEditable || !S.cfg.pinRequired)) {
+    var has = S.cfg.pinRequired, form = pinForm(has);
+    acc.push(line(has ? 'PIN' : (E ? 'No PIN set' : 'Aucun PIN'), has ? (E ? 'Protects every action.' : 'Protège toutes les actions.') : S.cfg.pinEditable ? (E ? 'Anyone can act on your machines.' : 'N\'importe qui peut agir sur tes machines.') : (E ? 'Add ACTION_PIN in .env.' : 'Ajoute ACTION_PIN dans le .env.'),
+      S.cfg.pinEditable ? h('button', { class: 'btn', text: has ? (E ? 'Change' : 'Modifier') : (E ? 'Create a PIN' : 'Créer un PIN'), onclick: function () { form.style.display = form.style.display === 'none' ? 'grid' : 'none'; if (form.style.display !== 'none') form.querySelector('input').focus(); } }) : null));
+    acc.push(form);
+  }
+  card(E ? 'Language and access' : 'Langue et accès', acc);
+
   pane.appendChild(updatePane());
   box.appendChild(pane);
 }
