@@ -28,6 +28,7 @@ This dashboard gives you a single pane of glass over a home lab: your services a
 - **Overview** — services as customizable tiles (automatic logo, IP/port, optional IP masking)
 - **Proxmox** — node / VM / LXC status, start · stop · restart, consoles, snapshots, backups, clone, host & guest updates
 - **Docker** — containers via a read-only socket proxy
+- **Devices** — Raspberry Pi, mini PCs and other Linux machines next to your Proxmox nodes: CPU, RAM, temperature, disks, SSD health and Docker containers, with resources grouped per device
 - **Security** — AdGuard Home (DNS stats, blocked domains) and a **world attack map** powered by CrowdSec: geolocated attacker IPs on a zoomable map
 - **App library** — ~750 [community-scripts](https://community-scripts.org) + a Docker apps tab, bilingual FR/EN descriptions, one-click *Deploy* with a progress bar
 - **Add to services** — detect a freshly installed app's port + logo and add it as a tile
@@ -118,6 +119,20 @@ DOCKER_URL=http://docker-proxy:2375
 ```
 Override `DOCKER_URL` only if you already run another socket proxy.
 
+#### 6. Other devices (optional — Raspberry Pi, mini PCs, servers)
+
+On each Debian, Ubuntu, Proxmox or Raspberry Pi OS machine, run the read-only agent installer with the dashboard server's IP:
+```bash
+sudo bash agent/install-agent-machine.sh YOUR_DASHBOARD_SERVER_IP
+```
+It prints the value to add to `.env`. Separate several machines with a comma:
+```
+MACHINES='192.168.1.20|token1,192.168.1.21|token2'
+```
+Then run `docker compose up -d --force-recreate dashboard`.
+
+The agent (port 8098) runs no remote commands and only answers the dashboard server's IP. On a Raspberry Pi running Ollama, the installer also opens Ollama to that IP only: set `OLLAMA_URL=http://YOUR_PI_IP:11434` to use it in the AI page.
+
 ### Usage tips
 
 - **Add a tile:** *+ Add* on the Services page, or use *Add to services* after deploying an app from the library.
@@ -175,6 +190,7 @@ Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliq
 - **Vue d'ensemble** — services en tuiles personnalisables (logo auto, IP/port, masquage des IP en option)
 - **Proxmox** — état des nœuds / VM / LXC, démarrer · arrêter · redémarrer, consoles, snapshots, sauvegardes, clone, mises à jour hôte & invités
 - **Docker** — conteneurs via un socket-proxy en lecture seule
+- **Appareils** — Raspberry Pi, mini PC et autres machines Linux à côté de tes nœuds Proxmox : CPU, RAM, température, disques, état des SSD et conteneurs Docker, avec les ressources regroupées par appareil
 - **Sécurité** — AdGuard Home (stats DNS, domaines bloqués) et une **carte d'attaques mondiale** via CrowdSec : IP des attaquants géolocalisées sur une carte avec zoom
 - **Bibliothèque d'apps** — ~750 scripts [community-scripts](https://community-scripts.org) + un onglet apps Docker, descriptions bilingues FR/EN, bouton *Déployer* en un clic avec barre de progression
 - **Ajouter aux services** — détecte le port + logo d'une app fraîchement installée et l'ajoute en tuile
@@ -264,6 +280,20 @@ Par défaut :
 DOCKER_URL=http://docker-proxy:2375
 ```
 Change `DOCKER_URL` seulement si tu as déjà un autre socket proxy.
+
+#### 6. Autres appareils (optionnel — Raspberry Pi, mini PC, serveurs)
+
+Sur chaque machine Debian, Ubuntu, Proxmox ou Raspberry Pi OS, lance l'installateur de l'agent en lecture seule avec l'IP du serveur du dashboard :
+```bash
+sudo bash agent/install-agent-machine.sh IP_DU_SERVEUR_DASHBOARD
+```
+Il affiche la valeur à ajouter au `.env`. Sépare plusieurs machines par une virgule :
+```
+MACHINES='192.168.1.20|jeton1,192.168.1.21|jeton2'
+```
+Puis lance `docker compose up -d --force-recreate dashboard`.
+
+L'agent (port 8098) n'exécute aucune commande à distance et ne répond qu'à l'IP du serveur du dashboard. Sur un Raspberry Pi avec Ollama, l'installateur ouvre aussi Ollama à cette seule IP : mets `OLLAMA_URL=http://IP_DU_PI:11434` pour l'utiliser dans la page IA.
 
 ### Astuces d'utilisation
 

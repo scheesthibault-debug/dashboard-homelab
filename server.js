@@ -424,6 +424,27 @@ async function getProxmox() {
   }
 }
 
+/* ---------- Machines (agents en lecture seule) ---------- */
+const MACHINES = (process.env.MACHINES || '').split(',').map((x) => x.trim().split('|')).filter((x) => x.length === 2 && x[0] && x[1]).map((x) => ({ ip: x[0], token: x[1], at: 0, data: null, busy: null }));
+function getMachine(m) {
+  if (m.data && Date.now() - m.at < 8000) return Promise.resolve(m.data);
+  if (!m.busy) m.busy = (async () => {
+    let data;
+    try {
+      const r = await fetchT('http://' + m.ip + ':8098/metrics', { headers: { 'x-agent-token': m.token } }, 4000);
+      if (!r.ok) throw new Error(r.status === 401 ? 'jeton refusé' : 'HTTP ' + r.status);
+      data = Object.assign({}, await r.json(), { up: true, ip: m.ip });
+    } catch (e) {
+      const old = m.data || {};
+      data = { up: false, ip: m.ip, name: old.name || m.ip, os: old.os || '', model: old.model || '', error: e.name === 'AbortError' ? 'pas de réponse' : 'injoignable' + (/jeton|HTTP/.test(e.message) ? ' (' + e.message + ')' : '') };
+    }
+    m.at = Date.now(); m.data = data; m.busy = null;
+    return data;
+  })();
+  return m.busy;
+}
+const getMachines = () => Promise.all(MACHINES.map(getMachine));
+
 /* ---------- Gestion Proxmox (jeton d'écriture séparé) ---------- */
 const AUDIT = [];
 function audit(req, action, target, detail) {
@@ -808,6 +829,15 @@ async function buildAlerts() {
       if (s.maxdisk && s.disk / s.maxdisk > 0.85) alerts.push({ level: 'warn', source: 'Proxmox', text: 'Stockage ' + s.name + ' rempli à ' + Math.round((s.disk / s.maxdisk) * 100) + ' %.' });
     }
   }
+  for (const m of await getMachines()) {
+    if (!m.up) { alerts.push({ level: 'crit', source: m.name, text: 'La machine ' + m.name + ' (' + m.ip + ') ne répond pas : ' + m.error + '.' }); continue; }
+    if (m.temp >= 80) alerts.push({ level: 'warn', source: m.name, text: m.name + ' chauffe : ' + m.temp + ' °C. Vérifie les ventilateurs.' });
+    for (const x of m.drives || []) {
+      if (x.ok === false) alerts.push({ level: 'crit', source: m.name, text: 'Le disque ' + x.dev + ' de ' + m.name + ' ne répond plus.' });
+      else if (x.temp >= 70) alerts.push({ level: 'warn', source: m.name, text: 'Le disque ' + x.dev + ' de ' + m.name + ' chauffe : ' + x.temp + ' °C.' });
+    }
+    for (const x of m.disks || []) if (x.total && x.used / x.total > 0.85) alerts.push({ level: 'warn', source: m.name, text: 'Disque ' + x.mount + ' de ' + m.name + ' rempli à ' + Math.round((x.used / x.total) * 100) + ' %.' });
+  }
   if (containersCache.error) alerts.push({ level: 'crit', source: 'Docker', text: containersCache.error });
   return alerts;
 }
@@ -855,7 +885,7 @@ async function aiChat(req, res) {
     if (ctx) sys.push('Résultats de recherche web (cite les numéros entre crochets) :\n' + ctx);
     else if (!SEARXNG_URL) sys.push('La recherche web n\'est pas configurée : dis-le clairement si la question exige des infos récentes.');
   }
-  const payload = { model, stream: true, messages: (sys.length ? [{ role: 'system', content: sys.join('\n\n') }] : []).concat(msgs) };
+  const payload = { model, stream: true, think: false, messages: (sys.length ? [{ role: 'system', content: sys.join('\n\n') }] : []).concat(msgs) };
   const ctl = new AbortController();
   req.on('close', () => ctl.abort());
   try {
@@ -1158,7 +1188,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/containers' && req.method === 'GET') return json(res, 200, containersCache);
     if (p === '/api/proxmox' && req.method === 'GET') return json(res, 200, await getProxmox());
     if (p === '/api/overview' && req.method === 'GET') {
-      return json(res, 200, { alerts: await buildAlerts(), services: servicesCache, containers: containersCache });
+      return json(res, 200, { alerts: await buildAlerts(), services: servicesCache, containers: containersCache, machines: await getMachines(), pveHost: PVE_HOST });
     }
     let lm = p.match(/^\/api\/logs\/([a-f0-9]{12,64})$/);
     if (lm && req.method === 'GET') {
@@ -1312,6 +1342,7 @@ server.listen(PORT, () => {
   setInterval(async () => {
     const h = containersCache.host;
     if (h) pushH('docker', h.cpuPct, h.memPct);
+    for (const m of await getMachines()) if (m.up) pushH('m:' + m.ip, m.cpuPct || 0, m.maxmem ? (m.mem / m.maxmem) * 100 : 0);
     const pve = await getProxmox();
     if (pve && pve.nodes) pve.nodes.forEach((n) => pushH('node:' + n.name, n.cpu * 100, n.maxmem ? (n.mem / n.maxmem) * 100 : 0));
   }, 10000);

@@ -395,7 +395,7 @@ nav#side{display:flex;flex-direction:column}
     <section class="view on" id="v-overview">
       <div class="panel" id="inst-p"></div>
       <div class="grid kpis" id="kpis"></div>
-      <div class="panel"><h2 data-fr="Ressources">Ressources</h2><div class="rings" id="rings"></div></div>
+      <div class="panel"><h2 data-fr="Ressources par appareil">Ressources par appareil</h2><div class="rings" id="rings"></div></div>
       <div class="panel"><h2 data-fr="Historique (environ 1 h)">Historique (environ 1 h)</h2><div class="sparks" id="sparks"></div></div>
       <div class="panel"><h2 data-fr="Alertes">Alertes</h2><div id="alerts"></div></div>
       <div class="panel" id="ov-pve" style="display:none"><h2>Proxmox</h2><div class="node" id="ov-nodes"></div></div>
@@ -564,25 +564,6 @@ function renderKpis() {
   var nA = S.alerts.filter(function (a) { return a.level !== 'info'; }).length;
   box.appendChild(kpi('Alertes', String(nA), nA ? 'à examiner' : 'rien à signaler', nA ? 'bad' : 'ok'));
   var nb = $('nb-alerts'); nb.style.display = nA ? 'inline-block' : 'none'; nb.textContent = nA;
-}
-function renderRings() {
-  var box = $('rings'), sp = $('sparks'); clear(box); clear(sp);
-  var n = S.pve && S.pve.nodes && S.pve.nodes[0];
-  if (n) {
-    var mp = n.maxmem ? (n.mem / n.maxmem) * 100 : 0;
-    box.appendChild(ring(n.cpu * 100, 'CPU ' + n.name, n.maxcpu + (LANG === 'en' ? ' cores' : ' cœurs')));
-    box.appendChild(ring(mp, 'RAM ' + n.name, fmtB(n.mem) + ' / ' + fmtB(n.maxmem) + (LANG === 'en' ? ' (cache incl.)' : ' (cache inclus)')));
-    var stg = (S.pve.storage || []).filter(function (x) { return x.maxdisk; })[0];
-    if (stg) box.appendChild(ring((stg.disk / stg.maxdisk) * 100, 'Disque ' + stg.name, fmtB(stg.disk) + ' / ' + fmtB(stg.maxdisk)));
-  }
-  if (S.host) {
-    box.appendChild(ring(S.host.cpuPct, 'CPU Docker', S.host.cpus + (LANG === 'en' ? ' cores (VM)' : ' cœurs (VM)')));
-    box.appendChild(ring(S.host.memPct, 'RAM Docker', fmtB(S.host.memUsed) + ' / ' + fmtB(S.host.memTotal)));
-  }
-  if (!box.firstChild) box.appendChild(h('div', { class: 'empty', text: 'En attente des données...' }));
-  if (n && S.hist['node:' + n.name]) { sp.appendChild(spark('CPU ' + n.name, S.hist['node:' + n.name], 1)); sp.appendChild(spark('RAM ' + n.name, S.hist['node:' + n.name], 2)); }
-  if (S.hist.docker) { sp.appendChild(spark('CPU Docker', S.hist.docker, 1)); sp.appendChild(spark('RAM Docker', S.hist.docker, 2)); }
-  if (!sp.firstChild) sp.appendChild(h('div', { class: 'empty', text: 'L\'historique se remplit au fil des minutes.' }));
 }
 function renderAlerts() {
   var box = $('alerts'); clear(box);
@@ -802,7 +783,18 @@ function renderContainers() {
     if (S.filter === 'stopped') return c.state !== 'running' && c.state !== 'paused';
     return true;
   });
-  if (!list.length) { box.appendChild(h('div', { class: 'empty', text: 'Aucun conteneur.' })); return; }
+  var pc = [];
+  (S.machines || []).forEach(function (m) { (m.up && m.containers || []).forEach(function (c) {
+    if (q && c.name.toLowerCase().indexOf(q) < 0 && m.name.toLowerCase().indexOf(q) < 0) return;
+    if (S.filter === 'running' && c.state !== 'running' && c.state !== 'paused') return;
+    if (S.filter === 'stopped' && (c.state === 'running' || c.state === 'paused')) return;
+    pc.push(c);
+    var bad = /unhealthy/.test(c.status) || c.state === 'restarting';
+    box.appendChild(h('div', { class: 'crow' }, [
+      h('div', null, [h('div', { class: 'n' }, [h('span', { class: 'dot ' + (bad ? 'down' : c.state === 'running' ? 'up' : c.state === 'paused' ? 'paused' : '') }), ' ' + c.name, h('span', { class: 'tag', text: m.name })]), h('div', { class: 'p', text: m.name + '  |  ' + c.image })]),
+      h('div', { class: 'res' }, [h('div', { class: 'st', text: c.status })]), h('div', { class: 'acts' })]));
+  }); });
+  if (!list.length) { if (!pc.length) box.appendChild(h('div', { class: 'empty', text: 'Aucun conteneur.' })); return; }
   list.forEach(function (c) {
     var cls = c.state === 'running' ? 'up' : c.state === 'paused' ? 'paused' : c.state === 'restarting' ? 'down' : '';
     var name = h('div', { class: 'n' }, [h('span', { class: 'dot ' + cls }), ' ' + c.name]);
@@ -882,7 +874,7 @@ function renderPve() {
 }
 
 /* ---------- données ---------- */
-function loadOverview() { return api('/api/overview').then(function (j) { S.alerts = j.alerts || []; S.cerr = j.containers.error; S.containers = j.containers.items || []; S.host = j.containers.host; applySvc(j.services.items); }).catch(function () {}); }
+function loadOverview() { return api('/api/overview').then(function (j) { S.machines = j.machines || []; S.pveHost = j.pveHost; S.alerts = j.alerts || []; S.cerr = j.containers.error; S.containers = j.containers.items || []; S.host = j.containers.host; applySvc(j.services.items); }).catch(function () {}); }
 function applySvc(items) { S.svcStatus = {}; (items || []).forEach(function (x) { S.svcStatus[x.id] = x; }); }
 function loadContainers() { return api('/api/containers').then(function (j) { S.containers = j.items || []; S.cerr = j.error; render(); }).catch(function (e) { S.cerr = e.message; render(); }); }
 function loadPve() { if (!S.cfg || !S.cfg.proxmox) return Promise.resolve(); return api('/api/proxmox').then(function (j) { S.pve = j; }).catch(function (e) { S.pve = { error: e.message }; }); }
@@ -1039,6 +1031,87 @@ function instTable(list) {
   return h('div', { class: 'twrap' }, [t]);
 }
 
+/* ---------- appareils : serveurs Proxmox + machines avec agent ---------- */
+document.head.appendChild(h('style', { text: '.devs{display:grid;gap:14px}.dev{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dev .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.dev .dh b{font-size:14px;letter-spacing:.06em}.dev .dh .sub2{margin-left:auto}.dev .sparks{margin-top:14px}.itab tr.hostr td{background:rgba(var(--c1),.06)}.itab tr.kid td:nth-child(3){padding-left:24px}' }));
+function en() { return LANG === 'en'; }
+function upTxt(s) { var d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + (en() ? ' d ' : ' j ') + hh + ' h' : hh ? hh + ' h ' + m + ' min' : m + ' min'; }
+function machType(m) { return /raspberry/i.test(m.model || '') ? 'PI' : 'PC'; }
+function machOf(name) { return (S.machines || []).filter(function (m) { return m.name === name; })[0] || null; }
+function soloMachines() { var ns = ((S.pve && S.pve.nodes) || []).map(function (n) { return n.name; }); return (S.machines || []).filter(function (m) { return ns.indexOf(m.name) < 0; }); }
+function driveTags(m) {
+  var dk = h('div', { class: 'nets' });
+  ((m && m.up && m.drives) || []).forEach(function (x) { var s = h('b', { text: x.dev + (x.ok === false ? ' HS' : x.temp != null ? ' ' + x.temp + ' °C' : '') }); s.title = (x.model || '') + ' ' + fmtB(x.size); if (x.ok === false) s.style.color = 'var(--red)'; dk.appendChild(s); });
+  if (!dk.firstChild) dk.appendChild(h('span', { text: '-' }));
+  return dk;
+}
+function devRow(o) {
+  var dash = function () { return [document.createTextNode('-')]; };
+  var nm = h('td', null, [h('b', { text: o.name })]); if (o.title) nm.title = o.title;
+  return h('tr', { class: 'hostr' }, [
+    h('td', { text: '-', style: 'color:var(--dim)' }),
+    h('td', null, [h('span', { class: 'otag', text: o.os })]), nm,
+    h('td', null, [h('span', { class: 'ptype vm', text: o.type })]),
+    h('td', { text: o.temp != null ? o.temp + ' °C' : '-' }),
+    h('td', null, o.up ? [h('b', { text: Math.round(o.cpu) + '%' }), h('span', { class: 'sub2', text: o.cpus + (en() ? ' cores' : ' cœurs') }), bar(o.cpu, o.cpu > 85)] : dash()),
+    h('td', null, o.up ? [h('b', { text: Math.round(o.max ? o.mem / o.max * 100 : 0) + '%' }), h('span', { class: 'sub2', text: fmtB(o.max) }), bar(o.max ? o.mem / o.max * 100 : 0, o.max && o.mem / o.max > .95)] : dash()),
+    h('td', null, [o.drives]), ipCell(o.ip),
+    h('td', null, [h('span', { class: 'stt ' + (o.up ? 'up' : 'dn') }, [h('span', { class: 'dot ' + (o.up ? 'up' : '') }), ' ' + (o.up ? 'RUNNING' : 'OFFLINE')])]),
+    h('td', null, [h('span', { class: 'sub2', text: o.up ? upTxt(o.uptime || 0) : (o.error || '') })])
+  ]);
+}
+function machRow(m) { return devRow({ name: m.name, title: (m.model || '') + ' - ' + (m.osName || ''), os: OSB[m.os] || (m.os === 'raspbian' ? 'DEB' : 'LIN'), type: machType(m), temp: m.temp, up: m.up, cpu: m.cpuPct || 0, cpus: m.cpus, mem: m.mem, max: m.maxmem, drives: driveTags(m), ip: m.ip, uptime: m.uptime, error: m.error }); }
+function instAll(guests) {
+  var base = instTable([]), tb = base.querySelector('tbody'), nodes = (S.pve && S.pve.nodes) || [];
+  nodes.forEach(function (n) {
+    var m = machOf(n.name);
+    tb.appendChild(devRow({ name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
+    Array.prototype.slice.call(instTable(guests.filter(function (g) { return g.node === n.name; })).querySelectorAll('tbody > tr')).forEach(function (tr) { tr.classList.add('kid'); tb.appendChild(tr); });
+  });
+  soloMachines().forEach(function (m) { tb.appendChild(machRow(m)); });
+  return base;
+}
+function tempRing(t, label) { var r = ring(t, label, t >= 80 ? (en() ? 'too hot' : 'trop chaud') : 'normal'); r.querySelector('.rv').textContent = Math.round(t) + '°'; return r; }
+function devCard(name, type, up, ip, info, rings, sparks) {
+  var c = h('div', { class: 'dev' }, [h('div', { class: 'dh' }, [h('span', { class: 'dot ' + (up ? 'up' : 'down') }), h('b', { text: name }), h('span', { class: 'ptype vm', text: type }), h('span', { class: 'sub2', text: [ip, info].filter(Boolean).join('  |  ') })])]);
+  if (rings.length) c.appendChild(h('div', { class: 'rings' }, rings));
+  if (sparks.length) c.appendChild(h('div', { class: 'sparks' }, sparks));
+  return c;
+}
+function agentRings(m) {
+  var r = []; if (!m || !m.up) return r;
+  if (m.temp != null) r.push(tempRing(m.temp, en() ? 'Temp.' : 'Température'));
+  return r;
+}
+function diskRings(m) { return ((m && m.up && m.disks) || []).map(function (d) { return ring(d.total ? d.used / d.total * 100 : 0, (en() ? 'Disk ' : 'Disque ') + d.mount, fmtB(d.used) + ' / ' + fmtB(d.total)); }); }
+function renderRings() {
+  var box = $('rings'), sp = $('sparks'); clear(box); clear(sp);
+  box.className = 'devs';
+  if (sp.parentNode && sp.parentNode.classList.contains('panel')) sp.parentNode.style.display = 'none';
+  var nodes = (S.pve && S.pve.nodes) || [], H = S.hist || {}, co = en() ? ' cores' : ' cœurs', docked = false;
+  nodes.forEach(function (n) {
+    var m = machOf(n.name), up = n.status === 'online', rs = [], ss = [];
+    rs.push(ring(n.cpu * 100, 'CPU', n.maxcpu + co));
+    rs.push(ring(n.maxmem ? n.mem / n.maxmem * 100 : 0, 'RAM', fmtB(n.mem) + ' / ' + fmtB(n.maxmem)));
+    rs = rs.concat(agentRings(m));
+    (S.pve.storage || []).filter(function (x) { return x.maxdisk && (!x.node || x.node === n.name); }).sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (x) { rs.push(ring(x.disk / x.maxdisk * 100, (en() ? 'Disk ' : 'Disque ') + x.name, fmtB(x.disk) + ' / ' + fmtB(x.maxdisk))); });
+    var k = H['node:' + n.name];
+    if (k) { ss.push(spark('CPU', k, 1)); ss.push(spark('RAM', k, 2)); }
+    if (S.host && nodes.length === 1) {
+      docked = true;
+      rs.push(ring(S.host.cpuPct, 'CPU Docker', S.host.cpus + co + ' (VM)')); rs.push(ring(S.host.memPct, 'RAM Docker', fmtB(S.host.memUsed) + ' / ' + fmtB(S.host.memTotal)));
+      if (H.docker) { ss.push(spark('CPU Docker', H.docker, 1)); ss.push(spark('RAM Docker', H.docker, 2)); }
+    }
+    box.appendChild(devCard(n.name, en() ? 'SERVER' : 'SERVEUR', up, (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), up ? upTxt(n.uptime || 0) : '', rs, ss));
+  });
+  if (S.host && !docked) box.appendChild(devCard('Docker', 'VM', true, '', '', [ring(S.host.cpuPct, 'CPU', S.host.cpus + co), ring(S.host.memPct, 'RAM', fmtB(S.host.memUsed) + ' / ' + fmtB(S.host.memTotal))], H.docker ? [spark('CPU', H.docker, 1), spark('RAM', H.docker, 2)] : []));
+  soloMachines().forEach(function (m) {
+    var rs = [], k = H['m:' + m.ip];
+    if (m.up) { rs.push(ring(m.cpuPct || 0, 'CPU', m.cpus + co)); rs.push(ring(m.maxmem ? m.mem / m.maxmem * 100 : 0, 'RAM', fmtB(m.mem) + ' / ' + fmtB(m.maxmem))); rs = rs.concat(agentRings(m), diskRings(m)); }
+    box.appendChild(devCard(m.name, machType(m), m.up, m.ip, m.up ? upTxt(m.uptime || 0) : (m.error || ''), rs, m.up && k ? [spark('CPU', k, 1), spark('RAM', k, 2)] : []));
+  });
+  if (!box.firstChild) box.appendChild(h('div', { class: 'empty', text: 'En attente des données...' }));
+}
+
 /* ---------- masquage d'IP par ligne ---------- */
 var IPMASK = (function () { try { return new Set(JSON.parse(localStorage.getItem('nx_ipmask') || '[]')); } catch (e) { return new Set(); } })();
 function ipSaveMask() { try { localStorage.setItem('nx_ipmask', JSON.stringify(Array.from(IPMASK))); } catch (e) {} }
@@ -1065,18 +1138,18 @@ function renderInstances() {
   var cp = cpuT ? (cpuU / cpuT) * 100 : 0, mp = memT ? (memU / memT) * 100 : 0;
   var stat = h('div', { class: 'istat' }, [
     h('div', null, [h('div', { class: 'k', text: 'Cluster état' }), h('div', { class: 'v' }, [h('span', { class: 'dot ' + (on === nodes.length ? 'up' : '') }), ' ' + on + ' / ' + nodes.length + ' nœuds'])]),
+    h('div', null, [h('div', { class: 'k', text: LANG === 'en' ? 'Devices' : 'Appareils' }), h('div', { class: 'v', text: (on + soloMachines().filter(function (m) { return m.up; }).length) + ' / ' + (nodes.length + soloMachines().length) })]),
     h('div', null, [h('div', { class: 'k', text: 'Instances' }), h('div', { class: 'v', text: live + ' / ' + guests.length + ' en marche' })]),
     h('div', { class: 'm' }, [h('div', { class: 'k', text: 'CPU  ' + Math.round(cp) + '%' }), bar(cp, cp > 85)]),
     h('div', { class: 'm' }, [h('div', { class: 'k', text: 'RAM  ' + Math.round(mp) + '%' }), bar(mp, mp > 95)])
   ]);
   var head = h('div', { class: 'ihead' }, [
-    h('div', { class: 'ti' }, [h('div', { class: 'ico', text: '☰' }), h('div', null, [h('h1', { text: 'Instances' }), h('div', { class: 'sb', text: nodes.map(function (n) { return n.name; }).join('  |  ') })])]),
+    h('div', { class: 'ti' }, [h('div', { class: 'ico', text: '☰' }), h('div', null, [h('h1', { text: 'Instances' }), h('div', { class: 'sb', text: nodes.concat(soloMachines()).map(function (n) { return n.name; }).join('  |  ') })])]),
     stat
   ]);
   if (S.cfg.pveAdmin) head.appendChild(h('button', { class: 'btn big', text: '+ Déployer', onclick: deployMenu }));
   box.appendChild(head);
-  if (!guests.length) box.appendChild(h('div', { class: 'empty', text: 'Aucune machine.' }));
-  else box.appendChild(instTable(guests));
+  box.appendChild(instAll(guests));
   loadInfo(false);
 }
 function hostUpdateUI() {
@@ -1962,7 +2035,7 @@ function applyBg(url) {
 (function () { var sb = ''; try { sb = localStorage.getItem('nx_bgimg') || ''; } catch (e) {} if (sb) applyBg(sb); })();
 
 /* ---------- langue ---------- */
-var I18N = {"Terminé":"Done","Stockage du disque":"Disk storage","à examiner":"to review","rien à signaler":"nothing to report","actifs":"active","✎ Éditer":"✎ Edit","Terminer":"Finish","Démarrage du script":"Starting the script","Vérification du stockage":"Checking storage","Préparation du modèle":"Preparing the template","Création":"Creating","Démarrage":"Starting","Réseau connecté":"Network connected","Personnalisation":"Customizing","Mise à jour du système":"System update","Dépendances":"Dependencies","Installation de l'application":"Installing the app","Configuration":"Configuration","Nettoyage":"Cleanup","Presque terminé":"Almost done","Accueil":"Home","Services":"Services","Docker":"Docker","Sécurité":"Security","Proxmox":"Proxmox","Bibliothèque":"Library","Console":"Console","IA":"AI","Comptes":"Accounts","Réglages":"Settings","Ressources":"Resources","Historique (environ 1 h)":"History (about 1 h)","Alertes":"Alerts","Journal des actions":"Action log","Nœuds":"Nodes","Stockage":"Storage","Instances":"Instances","Machines virtuelles et conteneurs LXC":"Virtual machines and LXC containers","Cluster état":"Cluster status","Infrastructure":"Infrastructure","Mes applications":"My applications","Applications locales et publiques":"Local and public applications","Publiques":"Public","Locales":"Local","En ligne":"Online","En marche":"Running","Actifs":"Active","Arrêtés":"Stopped","Erreurs":"Errors","Avert.":"Warn.","Éditer":"Edit","Ajouter":"Add","Ajouter une tuile":"Add a tile","Ajouter aux services":"Add to services","Actions":"Actions","Nom":"Name","Type":"Type","Nœud":"Node","Nœud / Host":"Node / Host","Connectivité":"Connectivity","Adresse IP":"IP address","Statut":"Status","Cartes":"Cards","Tableau":"Table","Redémarrer":"Restart","Arrêter":"Stop","Forcer l'arrêt":"Force stop","Démarrer":"Start","Mettre à jour":"Update","Snapshot":"Snapshot","Sauvegarder":"Back up","Cloner":"Clone","Supprimer":"Delete","Supprimer le groupe":"Delete the group","Console Proxmox":"Proxmox Console","Importer une sauvegarde":"Import a backup","+ Conteneur LXC":"+ LXC container","+ Machine virtuelle":"+ Virtual machine","PROTÉGÉE":"PROTECTED","PROTÉGÉ":"PROTECTED","Déployer":"Deploy","Conteneur LXC":"LXC container","Machine virtuelle":"Virtual machine","Créer":"Create","Cœurs":"Cores","RAM (Mo)":"RAM (MB)","Disque (Go)":"Disk (GB)","Pont réseau":"Network bridge","Déploiement automatique":"Automatic deployment","Réglages par défaut du script (aucune question)":"Script default settings (no questions)","Lancer la mise à jour":"Start the update","Mettre à jour Proxmox":"Update Proxmox","Confirmer":"Confirm","Réessayer":"Retry","Progression":"Progress","Progression du déploiement":"Deployment progress","Déployé":"Deployed","À jour":"Up to date","Groupe":"Group","Logo":"Logo","Cible réseau":"Network target","Machine source (VM / LXC)":"Source machine (VM / LXC)","IP détectée":"Detected IP","Image ISO (optionnel)":"ISO image (optional)","Aucune ISO":"No ISO","Applications prêtes à installer sur Proxmox":"Apps ready to install on Proxmox","Affichées":"Shown","Conteneurs":"Containers","Outils PVE":"PVE tools","Addons":"Add-ons","Tout":"All","Tous":"All","Mettre à jour la bibliothèque":"Update the library","Ajoute les nouveaux scripts publiés depuis GitHub":"Adds new scripts published on GitHub","Copier la commande":"Copy the command","Ouvrir le Shell Proxmox":"Open the Proxmox Shell","Lire le script":"Read the script","Site officiel":"Official site","Commande à coller dans le Shell Proxmox":"Command to paste in the Proxmox Shell","Ressources par défaut : ":"Default resources: ","Chargement de la bibliothèque...":"Loading library...","Rechercher (nextcloud, base de données, domotique...)":"Search (nextcloud, database, home automation...)","DNS (dernières 24 h)":"DNS (last 24 h)","Requêtes":"Requests","Sites dangereux":"Dangerous sites","Bloqué":"Blocked","bloqués (navigation sécurisée)":"blocked (safe browsing)","Derniers blocages":"Latest blocks","réponse moy. ":"avg. response ","Aucun blocage récent.":"No recent blocks.","Aucun conteneur.":"No containers.","Aucun modèle":"No template","Aucun modèle installé":"No template installed","Aucune action pour le moment.":"No actions yet.","Aucune machine.":"No machines.","Rien pour le moment.":"Nothing yet.","Chargement des instances...":"Loading instances...","Chargement des options Proxmox...":"Loading Proxmox options...","En attente des données...":"Waiting for data...","Recherche des sauvegardes...":"Searching backups...","L'historique se remplit au fil des minutes.":"History fills in over the minutes.","Tout est calme.":"All quiet.","Proxmox non configuré.":"Proxmox not configured.","Afficher le journal":"Show the log","Demander à l'IA":"Ask the AI","Expliquer les erreurs (IA)":"Explain errors (AI)","Envoyer":"Send","Effacer":"Clear","Actualiser":"Refresh","⟳ Rafraîchir":"⟳ Refresh","⛶ Plein écran":"⛶ Fullscreen","Adresse publique : ":"Public address: ","nom (nextcloud) ou adresse https de l'image":"name (nextcloud) or https image URL","💾  Enregistrer les modifications":"💾  Save changes","8 caractères minimum":"8 characters minimum","laisser vide pour garder le nom d'origine":"leave empty to keep the original name","Ouvrir par l'adresse locale":"Open via local address","Fermer":"Close","Annuler":"Cancel","OK":"OK","Pas encore branché : c'est la prochaine étape.":"Not connected yet: that's the next step.","EN COURS":"IN PROGRESS","TERMINÉ":"DONE","ERREUR":"ERROR"};
+var I18N = {"Ressources par appareil":"Resources by device","Terminé":"Done","Stockage du disque":"Disk storage","à examiner":"to review","rien à signaler":"nothing to report","actifs":"active","✎ Éditer":"✎ Edit","Terminer":"Finish","Démarrage du script":"Starting the script","Vérification du stockage":"Checking storage","Préparation du modèle":"Preparing the template","Création":"Creating","Démarrage":"Starting","Réseau connecté":"Network connected","Personnalisation":"Customizing","Mise à jour du système":"System update","Dépendances":"Dependencies","Installation de l'application":"Installing the app","Configuration":"Configuration","Nettoyage":"Cleanup","Presque terminé":"Almost done","Accueil":"Home","Services":"Services","Docker":"Docker","Sécurité":"Security","Proxmox":"Proxmox","Bibliothèque":"Library","Console":"Console","IA":"AI","Comptes":"Accounts","Réglages":"Settings","Ressources":"Resources","Historique (environ 1 h)":"History (about 1 h)","Alertes":"Alerts","Journal des actions":"Action log","Nœuds":"Nodes","Stockage":"Storage","Instances":"Instances","Machines virtuelles et conteneurs LXC":"Virtual machines and LXC containers","Cluster état":"Cluster status","Infrastructure":"Infrastructure","Mes applications":"My applications","Applications locales et publiques":"Local and public applications","Publiques":"Public","Locales":"Local","En ligne":"Online","En marche":"Running","Actifs":"Active","Arrêtés":"Stopped","Erreurs":"Errors","Avert.":"Warn.","Éditer":"Edit","Ajouter":"Add","Ajouter une tuile":"Add a tile","Ajouter aux services":"Add to services","Actions":"Actions","Nom":"Name","Type":"Type","Nœud":"Node","Nœud / Host":"Node / Host","Connectivité":"Connectivity","Adresse IP":"IP address","Statut":"Status","Cartes":"Cards","Tableau":"Table","Redémarrer":"Restart","Arrêter":"Stop","Forcer l'arrêt":"Force stop","Démarrer":"Start","Mettre à jour":"Update","Snapshot":"Snapshot","Sauvegarder":"Back up","Cloner":"Clone","Supprimer":"Delete","Supprimer le groupe":"Delete the group","Console Proxmox":"Proxmox Console","Importer une sauvegarde":"Import a backup","+ Conteneur LXC":"+ LXC container","+ Machine virtuelle":"+ Virtual machine","PROTÉGÉE":"PROTECTED","PROTÉGÉ":"PROTECTED","Déployer":"Deploy","Conteneur LXC":"LXC container","Machine virtuelle":"Virtual machine","Créer":"Create","Cœurs":"Cores","RAM (Mo)":"RAM (MB)","Disque (Go)":"Disk (GB)","Pont réseau":"Network bridge","Déploiement automatique":"Automatic deployment","Réglages par défaut du script (aucune question)":"Script default settings (no questions)","Lancer la mise à jour":"Start the update","Mettre à jour Proxmox":"Update Proxmox","Confirmer":"Confirm","Réessayer":"Retry","Progression":"Progress","Progression du déploiement":"Deployment progress","Déployé":"Deployed","À jour":"Up to date","Groupe":"Group","Logo":"Logo","Cible réseau":"Network target","Machine source (VM / LXC)":"Source machine (VM / LXC)","IP détectée":"Detected IP","Image ISO (optionnel)":"ISO image (optional)","Aucune ISO":"No ISO","Applications prêtes à installer sur Proxmox":"Apps ready to install on Proxmox","Affichées":"Shown","Conteneurs":"Containers","Outils PVE":"PVE tools","Addons":"Add-ons","Tout":"All","Tous":"All","Mettre à jour la bibliothèque":"Update the library","Ajoute les nouveaux scripts publiés depuis GitHub":"Adds new scripts published on GitHub","Copier la commande":"Copy the command","Ouvrir le Shell Proxmox":"Open the Proxmox Shell","Lire le script":"Read the script","Site officiel":"Official site","Commande à coller dans le Shell Proxmox":"Command to paste in the Proxmox Shell","Ressources par défaut : ":"Default resources: ","Chargement de la bibliothèque...":"Loading library...","Rechercher (nextcloud, base de données, domotique...)":"Search (nextcloud, database, home automation...)","DNS (dernières 24 h)":"DNS (last 24 h)","Requêtes":"Requests","Sites dangereux":"Dangerous sites","Bloqué":"Blocked","bloqués (navigation sécurisée)":"blocked (safe browsing)","Derniers blocages":"Latest blocks","réponse moy. ":"avg. response ","Aucun blocage récent.":"No recent blocks.","Aucun conteneur.":"No containers.","Aucun modèle":"No template","Aucun modèle installé":"No template installed","Aucune action pour le moment.":"No actions yet.","Aucune machine.":"No machines.","Rien pour le moment.":"Nothing yet.","Chargement des instances...":"Loading instances...","Chargement des options Proxmox...":"Loading Proxmox options...","En attente des données...":"Waiting for data...","Recherche des sauvegardes...":"Searching backups...","L'historique se remplit au fil des minutes.":"History fills in over the minutes.","Tout est calme.":"All quiet.","Proxmox non configuré.":"Proxmox not configured.","Afficher le journal":"Show the log","Demander à l'IA":"Ask the AI","Expliquer les erreurs (IA)":"Explain errors (AI)","Envoyer":"Send","Effacer":"Clear","Actualiser":"Refresh","⟳ Rafraîchir":"⟳ Refresh","⛶ Plein écran":"⛶ Fullscreen","Adresse publique : ":"Public address: ","nom (nextcloud) ou adresse https de l'image":"name (nextcloud) or https image URL","💾  Enregistrer les modifications":"💾  Save changes","8 caractères minimum":"8 characters minimum","laisser vide pour garder le nom d'origine":"leave empty to keep the original name","Ouvrir par l'adresse locale":"Open via local address","Fermer":"Close","Annuler":"Cancel","OK":"OK","Pas encore branché : c'est la prochaine étape.":"Not connected yet: that's the next step.","EN COURS":"IN PROGRESS","TERMINÉ":"DONE","ERREUR":"ERROR"};
 var LANG = 'fr'; try { LANG = localStorage.getItem('nx_lang') || 'fr'; } catch (e) {}
 function T(fr) { return LANG === 'en' && I18N[fr] !== undefined ? I18N[fr] : fr; }
 function i18nEl(el) {
