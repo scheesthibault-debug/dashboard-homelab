@@ -25,6 +25,41 @@ const tls = require('tls');
 const net = require('net');
 const { Readable } = require('stream');
 
+/* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
+const VERSION = '1.2.0';
+const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
+const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+const CODE_RELANCE = 75;
+if (!process.env.DASH_CHILD) {
+  const { fork } = require('child_process');
+  const maj = process.env.DATA_DIR ? path.join(process.env.DATA_DIR, 'app') : '';
+  let enfant = null, fin = false;
+  const choisir = () => {
+    try {
+      const m = /const VERSION = '(\d+\.\d+\.\d+)'/.exec(fs.readFileSync(path.join(maj, 'server.js'), 'utf8'));
+      if (maj && m && verCmp(m[1], VERSION) > 0) return path.join(maj, 'server.js');
+    } catch (e) { /* pas de mise à jour installée */ }
+    return __filename;
+  };
+  const lancer = () => {
+    const f = choisir(), t0 = Date.now();
+    enfant = fork(f, [], { env: Object.assign({}, process.env, { DASH_CHILD: '1', DASH_BASE: __dirname }) });
+    enfant.on('exit', (code) => {
+      if (fin) return process.exit(0);
+      if (code === CODE_RELANCE) return lancer();
+      if (f !== __filename && Date.now() - t0 < 30000) {
+        console.error('La mise à jour plante : retour à la version précédente');
+        try { fs.rmSync(maj + '.bad', { recursive: true, force: true }); fs.renameSync(maj, maj + '.bad'); if (fs.existsSync(maj + '.prev')) fs.renameSync(maj + '.prev', maj); } catch (e) { return process.exit(1); }
+        return lancer();
+      }
+      process.exit(code || 1);
+    });
+  };
+  for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { fin = true; if (enfant) enfant.kill(s); setTimeout(() => process.exit(0), 5000).unref(); });
+  lancer();
+  return;
+}
+
 const PORT = parseInt(process.env.PORT || '7600', 10);
 const DOCKER_URL = (process.env.DOCKER_URL || 'http://docker-proxy:2375').replace(/\/$/, '');
 const PVE_URL = (process.env.PVE_URL || '').replace(/\/$/, '');
@@ -43,7 +78,7 @@ const CROWDSEC_KEY = process.env.CROWDSEC_KEY || '';
 const ACTION_PIN = process.env.ACTION_PIN || '';
 const PVE_UI_USER = process.env.PVE_UI_USER || '';
 const PVE_UI_PASS = process.env.PVE_UI_PASS || '';
-const CONFIG_FILE = process.env.CONFIG_FILE || path.join(__dirname, 'config.json');
+const CONFIG_FILE = process.env.CONFIG_FILE || path.join(process.env.DASH_BASE || __dirname, 'config.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 let CONFIG = { title: 'Dashboard Monitoring Home Lab', services: [], protected: [], aiModes: [] };
@@ -842,6 +877,64 @@ async function buildAlerts() {
   return alerts;
 }
 
+/* ---------- Mise à jour depuis les Releases GitHub ---------- */
+const UPDATE_REPO = process.env.UPDATE_REPO === undefined ? 'scheesthibault-debug/dashboard-homelab' : process.env.UPDATE_REPO;
+const UPDATE_OK = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(UPDATE_REPO) && !!DATA_DIR;
+let updCache = { at: 0, data: null }, updBusy = false;
+// Le certificat est toujours vérifié ici, même si NODE_TLS_REJECT_UNAUTHORIZED=0 sert pour Proxmox.
+function ghGet(host, p, max) {
+  return new Promise((resolve, reject) => {
+    const rq = https.get({ host, path: p, servername: host, rejectUnauthorized: true, headers: { 'User-Agent': 'dashboard-homelab', Accept: '*/*' } }, (r) => {
+      if (r.statusCode !== 200) { r.resume(); return reject(Object.assign(new Error('GitHub a répondu ' + r.statusCode), { status: r.statusCode })); }
+      const b = []; let n = 0;
+      r.on('data', (c) => { n += c.length; if (n > max) { rq.destroy(new Error('Fichier trop gros')); return; } b.push(c); });
+      r.on('end', () => resolve(Buffer.concat(b)));
+    });
+    rq.setTimeout(20000, () => rq.destroy(new Error('GitHub ne répond pas')));
+    rq.on('error', reject);
+  });
+}
+async function checkUpdate(force) {
+  const base = { current: VERSION, enabled: UPDATE_OK, available: false };
+  if (!UPDATE_OK) return base;
+  if (updCache.data && Date.now() - updCache.at < (force ? 60000 : 6 * 3600000)) return updCache.data;
+  let data;
+  try {
+    const j = JSON.parse((await ghGet('api.github.com', '/repos/' + UPDATE_REPO + '/releases/latest', 2e6)).toString('utf8'));
+    const tag = String(j.tag_name || '');
+    data = Object.assign(base, { latest: tag.replace(/^v/, ''), tag, notes: String(j.body || '').slice(0, 4000), available: /^v\d+\.\d+\.\d+$/.test(tag) && verCmp(tag, VERSION) > 0 });
+  } catch (e) { data = Object.assign(base, e.status === 404 ? {} : { error: e.message }); }
+  updCache = { at: Date.now(), data };
+  return data;
+}
+async function installUpdate(req) {
+  if (updBusy) return { code: 409, error: 'Une mise à jour est déjà en cours' };
+  updBusy = true;
+  const tmp = path.join(DATA_DIR, 'app.new'), dest = path.join(DATA_DIR, 'app');
+  try {
+    const u = await checkUpdate(true);
+    if (!u.available) return { code: 409, error: u.error || 'Aucune nouvelle version' };
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.mkdirSync(path.join(tmp, 'public'), { recursive: true });
+    for (const f of ['server.js', 'public/index.html', 'catalog.json']) fs.writeFileSync(path.join(tmp, f), await ghGet('raw.githubusercontent.com', '/' + UPDATE_REPO + '/' + u.tag + '/' + f, 15e6));
+    const src = fs.readFileSync(path.join(tmp, 'server.js'), 'utf8');
+    if (src.indexOf("const VERSION = '" + u.latest + "'") < 0) throw new Error('La version téléchargée ne correspond pas à ' + u.tag);
+    if (!/<\/html>\s*$/i.test(fs.readFileSync(path.join(tmp, 'public/index.html'), 'utf8'))) throw new Error('Page incomplète');
+    JSON.parse(fs.readFileSync(path.join(tmp, 'catalog.json'), 'utf8'));
+    const ck = require('child_process').spawnSync(process.execPath, ['--check', path.join(tmp, 'server.js')], { timeout: 20000 });
+    if (ck.status !== 0) throw new Error('Le fichier téléchargé est invalide');
+    fs.rmSync(dest + '.prev', { recursive: true, force: true });
+    if (fs.existsSync(dest)) fs.renameSync(dest, dest + '.prev');
+    fs.renameSync(tmp, dest);
+    audit(req, 'update', u.tag, VERSION + ' -> ' + u.latest);
+    setTimeout(() => process.exit(CODE_RELANCE), 800);
+    return { code: 200, version: u.latest };
+  } catch (e) {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return { code: 502, error: e.message };
+  } finally { updBusy = false; }
+}
+
 /* ---------- IA (Ollama) ---------- */
 async function aiModels() {
   if (!OLLAMA_URL) return { enabled: false, models: [] };
@@ -1111,7 +1204,14 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (isPveProxyPath(p)) return proxyPve(req, res, url);
-    if (p === '/api/health') return json(res, 200, { ok: true });
+    if (p === '/api/health') return json(res, 200, { ok: true, version: VERSION });
+    if (p === '/api/update' && req.method === 'GET') return json(res, 200, await checkUpdate(url.searchParams.get('fresh') === '1'));
+    if (p === '/api/update' && req.method === 'POST') {
+      const chk = pinOk(req);
+      if (!chk.ok) return json(res, chk.code, { error: chk.msg });
+      const r = await installUpdate(req);
+      return json(res, r.code, r.code === 200 ? { ok: true, version: r.version } : { error: r.error });
+    }
     if (p === '/api/library' && req.method === 'GET') return json(res, 200, { items: libItems(), raw: LIB_RAW, dirs: LIB_DIRS, agent: !!(AGENT_URL && AGENT_TOKEN) });
     if (p === '/api/docker-compose' && req.method === 'GET') {
       const f = (url.searchParams.get('f') || '').trim();

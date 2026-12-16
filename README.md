@@ -133,6 +133,17 @@ Then run `docker compose up -d --force-recreate dashboard`.
 
 The agent (port 8098) runs no remote commands and only answers the dashboard server's IP. On a Raspberry Pi running Ollama, the installer also opens Ollama to that IP only: set `OLLAMA_URL=http://YOUR_PI_IP:11434` to use it in the AI page.
 
+### Updating
+
+From version 1.2.0, open **Settings → Update**: a red badge appears when a new release is out. The button (protected by your PIN) downloads the release from GitHub, checks it and restarts the dashboard. Your tiles and settings are kept, and the previous version comes back by itself if the new one crashes at startup.
+
+From an older version, or when a release note mentions `compose.yaml` changes:
+```bash
+git pull
+docker compose up -d --force-recreate
+```
+To turn the button off, set `UPDATE_REPO=` (empty) in `.env`.
+
 ### Usage tips
 
 - **Add a tile:** *+ Add* on the Services page, or use *Add to services* after deploying an app from the library.
@@ -294,6 +305,17 @@ MACHINES='192.168.1.20|jeton1,192.168.1.21|jeton2'
 Puis lance `docker compose up -d --force-recreate dashboard`.
 
 L'agent (port 8098) n'exécute aucune commande à distance et ne répond qu'à l'IP du serveur du dashboard. Sur un Raspberry Pi avec Ollama, l'installateur ouvre aussi Ollama à cette seule IP : mets `OLLAMA_URL=http://IP_DU_PI:11434` pour l'utiliser dans la page IA.
+
+### Mise à jour
+
+À partir de la version 1.2.0, ouvre **Réglages → Mise à jour** : une pastille rouge apparaît quand une nouvelle version est sortie. Le bouton (protégé par ton PIN) télécharge la version depuis GitHub, la vérifie et redémarre le dashboard. Tes tuiles et tes réglages sont gardés, et la version précédente revient toute seule si la nouvelle plante au démarrage.
+
+Depuis une version plus ancienne, ou quand les notes parlent de changements dans `compose.yaml` :
+```bash
+git pull
+docker compose up -d --force-recreate
+```
+Pour désactiver le bouton, mets `UPDATE_REPO=` (vide) dans le `.env`.
 
 ### Astuces d'utilisation
 

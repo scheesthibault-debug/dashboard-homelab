@@ -1031,8 +1031,60 @@ function instTable(list) {
   return h('div', { class: 'twrap' }, [t]);
 }
 
+/* ---------- mise à jour du dashboard ---------- */
+function loadUpdate(force) {
+  return api('/api/update' + (force ? '?fresh=1' : '')).then(function (u) { S.upd = u; var g = $('set-gear'); if (g) { var b = g.querySelector('.updb'); if (u.available && !b) g.appendChild(h('span', { class: 'updb badge', style: 'display:inline-block', text: '1' })); if (!u.available && b) b.remove(); } return u; }).catch(function () { return null; });
+}
+function updatePane() {
+  var E = en(), box = h('div'), note = h('div', { class: 'note' }), row = h('div', { class: 'setrow' });
+  function draw() {
+    var u = S.upd || {}; clear(box); clear(row);
+    box.appendChild(h('div', { class: 'setlbl', text: E ? 'Update' : 'Mise à jour' }));
+    note.textContent = 'Version ' + (u.current || '?') + (u.available ? (E ? '. New version: ' : '. Nouvelle version : ') + u.latest : u.error ? '. ' + u.error : u.enabled === false ? (E ? '. Updates are turned off.' : '. Les mises à jour sont désactivées.') : (E ? '. You are up to date.' : '. Tu es à jour.'));
+    box.appendChild(note);
+    if (u.available && u.notes) box.appendChild(h('pre', { class: 'libout', style: 'max-height:180px;white-space:pre-wrap', text: u.notes }));
+    if (u.available) {
+      var armed = false, go = h('button', { class: 'btn big', text: (E ? 'Update to ' : 'Mettre à jour vers la ') + u.latest });
+      go.onclick = function () {
+        if (!armed) { armed = true; go.textContent = E ? 'Confirm: the dashboard will restart' : 'Confirmer : le dashboard va redémarrer'; return; }
+        getPin().then(function (pin) {
+          if (pin === null) { draw(); return; }
+          go.disabled = true; go.textContent = E ? 'Downloading...' : 'Téléchargement...';
+          api('/api/update', { method: 'POST', headers: { 'x-pin': pin } }).then(function (r) {
+            go.textContent = E ? 'Restarting...' : 'Redémarrage...';
+            var n = 0, t = setInterval(function () {
+              n++;
+              fetch('/api/health', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) {
+                if (j.version === r.version) { clearInterval(t); location.reload(); }
+                else if (n > 25) { clearInterval(t); note.textContent = E ? 'The new version did not start: the previous one was restored.' : 'La nouvelle version n\'a pas démarré : l\'ancienne a été remise.'; go.remove(); }
+              }).catch(function () { if (n > 40) { clearInterval(t); note.textContent = E ? 'The dashboard is not responding. Check its logs.' : 'Le dashboard ne répond pas. Regarde ses logs.'; } });
+            }, 1500);
+          }).catch(function (e) { toast(e.message, true); draw(); });
+        });
+      };
+      row.appendChild(go);
+    } else if (u.enabled !== false) {
+      var ck = h('button', { class: 'btn', text: E ? 'Check for updates' : 'Chercher une mise à jour' });
+      ck.onclick = function () { ck.disabled = true; loadUpdate(true).then(draw); };
+      row.appendChild(ck);
+    }
+    box.appendChild(row);
+  }
+  draw(); if (!S.upd) loadUpdate(false).then(draw);
+  return box;
+}
+
 /* ---------- appareils : serveurs Proxmox + machines avec agent ---------- */
-document.head.appendChild(h('style', { text: '.devs{display:grid;gap:14px}.dev{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dev .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.dev .dh b{font-size:14px;letter-spacing:.06em}.dev .dh .sub2{margin-left:auto}.dev .sparks{margin-top:14px}.itab tr.hostr td{background:rgba(var(--c1),.06)}.itab tr.kid td:nth-child(3){padding-left:24px}' }));
+document.head.appendChild(h('style', { text: '.devs{display:grid;gap:14px}.dev{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dev .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.dev .dh b{font-size:14px;letter-spacing:.06em}.dev .dh .sub2{margin-left:auto}.dev .sparks{margin-top:14px}.itab tr.hostr td{background:rgba(var(--c1),.06)}.itab tr.hostr td{border-top:2px solid var(--line2)}.itab tr.hostr td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}.itab tr.kid td:nth-child(3){padding-left:34px;position:relative}.itab tr.kid td:nth-child(3):before{content:"";position:absolute;left:14px;top:0;height:50%;width:12px;border-left:2px solid var(--line2);border-bottom:2px solid var(--line2)}.itab tr.kid:not(.lastk) td:nth-child(3):after{content:"";position:absolute;left:14px;top:50%;bottom:-1px;border-left:2px solid var(--line2)}.itab .hosts{display:block;font-size:10px;color:var(--dim);margin-top:3px}.itab button.hosts{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:10px;text-decoration:underline dotted}' }));
+function plur(n, a, b) { return n + ' ' + (n > 1 ? b : a); }
+function contTxt(n) { return en() ? plur(n, 'Docker container', 'Docker containers') : plur(n, 'conteneur Docker', 'conteneurs Docker'); }
+function contBtn(n, q) { return h('button', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + contTxt(n), title: en() ? 'See on the Docker page' : 'Voir dans la page Docker', onclick: function () { S.q = q; $('c-search').value = q; show('containers'); } }); }
+// VM qui fait tourner Docker : même nombre de cœurs et même RAM que l'hôte Docker, sinon on n'affiche rien
+function dockerGuest(guests) {
+  if (!S.host) return null;
+  var c = guests.filter(function (g) { return g.status === 'running' && g.maxcpu === S.host.cpus && g.maxmem >= S.host.memTotal * .99 && g.maxmem <= S.host.memTotal * 1.1; });
+  return c.length === 1 ? c[0] : null;
+}
 function en() { return LANG === 'en'; }
 function upTxt(s) { var d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + (en() ? ' d ' : ' j ') + hh + ' h' : hh ? hh + ' h ' + m + ' min' : m + ' min'; }
 function machType(m) { return /raspberry/i.test(m.model || '') ? 'PI' : 'PC'; }
@@ -1046,7 +1098,7 @@ function driveTags(m) {
 }
 function devRow(o) {
   var dash = function () { return [document.createTextNode('-')]; };
-  var nm = h('td', null, [h('b', { text: o.name })]); if (o.title) nm.title = o.title;
+  var nm = h('td', null, [h('b', { text: o.name }), o.sub || null]); if (o.title) nm.title = o.title;
   return h('tr', { class: 'hostr' }, [
     h('td', { text: '-', style: 'color:var(--dim)' }),
     h('td', null, [h('span', { class: 'otag', text: o.os })]), nm,
@@ -1059,13 +1111,14 @@ function devRow(o) {
     h('td', null, [h('span', { class: 'sub2', text: o.up ? upTxt(o.uptime || 0) : (o.error || '') })])
   ]);
 }
-function machRow(m) { return devRow({ name: m.name, title: (m.model || '') + ' - ' + (m.osName || ''), os: OSB[m.os] || (m.os === 'raspbian' ? 'DEB' : 'LIN'), type: machType(m), temp: m.temp, up: m.up, cpu: m.cpuPct || 0, cpus: m.cpus, mem: m.mem, max: m.maxmem, drives: driveTags(m), ip: m.ip, uptime: m.uptime, error: m.error }); }
+function machRow(m) { return devRow({ name: m.name, title: (m.model || '') + ' - ' + (m.osName || ''), os: OSB[m.os] || (m.os === 'raspbian' ? 'DEB' : 'LIN'), type: machType(m), temp: m.temp, up: m.up, cpu: m.cpuPct || 0, cpus: m.cpus, mem: m.mem, max: m.maxmem, drives: driveTags(m), ip: m.ip, uptime: m.uptime, error: m.error, sub: m.up && (m.containers || []).length ? contBtn(m.containers.length, m.name) : null }); }
 function instAll(guests) {
   var base = instTable([]), tb = base.querySelector('tbody'), nodes = (S.pve && S.pve.nodes) || [];
   nodes.forEach(function (n) {
     var m = machOf(n.name);
-    tb.appendChild(devRow({ name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
-    Array.prototype.slice.call(instTable(guests.filter(function (g) { return g.node === n.name; })).querySelectorAll('tbody > tr')).forEach(function (tr) { tr.classList.add('kid'); tb.appendChild(tr); });
+    var mine = guests.filter(function (g) { return g.node === n.name; }), dg = dockerGuest(guests);
+    tb.appendChild(devRow({ sub: mine.length ? h('span', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + plur(mine.length, 'machine', 'machines') }) : null, name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
+    Array.prototype.slice.call(instTable(mine).querySelectorAll('tbody > tr')).forEach(function (tr, i) { tr.classList.add('kid'); if (i === mine.length - 1) tr.classList.add('lastk'); if (dg && mine[i] === dg && S.containers.length) tr.children[2].appendChild(contBtn(S.containers.length, '')); tb.appendChild(tr); });
   });
   soloMachines().forEach(function (m) { tb.appendChild(machRow(m)); });
   return base;
@@ -2135,6 +2188,7 @@ function openSettings() {
   } else {
     pane.appendChild(h('div', { class: 'note', text: LANG === 'en' ? 'No login required on this private network.' : 'Aucune connexion requise sur ce réseau privé.' }));
   }
+  pane.appendChild(updatePane());
   box.appendChild(pane);
 }
 (function () { var g = document.getElementById('set-gear'); if (g) g.addEventListener('click', openSettings); })();
@@ -2154,7 +2208,7 @@ api('/api/config').then(function (c) {
   if (c.bgImage) applyBg('/api/bg');
   $('title').textContent = c.title || 'Dashboard Monitoring Home Lab';
   if (c.user) { $('user').style.display = 'inline-block'; $('user').textContent = c.user; }
-  setupAi(); loadModels(); tick(); setInterval(tick, 10000);
+  setupAi(); loadModels(); tick(); setInterval(tick, 10000); loadUpdate(false);
   var v = (location.hash || '').slice(1); show(['overview', 'services', 'containers', 'security', 'proxmox', 'console', 'library', 'ai'].indexOf(v) >= 0 ? v : 'overview');
 }).catch(function (e) { toast('Impossible de charger la configuration : ' + e.message, true); });
 })();

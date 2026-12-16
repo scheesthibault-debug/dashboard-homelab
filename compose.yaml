@@ -65,6 +65,7 @@ services:
       - HOST_AGENT_URL=${HOST_AGENT_URL:-}
       - HOST_AGENT_TOKEN=${HOST_AGENT_TOKEN:-}
       - MACHINES=${MACHINES:-}
+      - UPDATE_REPO=${UPDATE_REPO-scheesthibault-debug/dashboard-homelab}
       - ADGUARD_URL=${ADGUARD_URL:-}
       - ADGUARD_USER=${ADGUARD_USER:-}
       - ADGUARD_PASS=${ADGUARD_PASS:-}
