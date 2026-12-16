@@ -1040,7 +1040,8 @@ function updatePane() {
   function draw() {
     var u = S.upd || {}; clear(box); clear(row);
     box.appendChild(h('div', { class: 'setlbl', text: E ? 'Update' : 'Mise à jour' }));
-    note.textContent = 'Version ' + (u.current || '?') + (u.available ? (E ? '. New version: ' : '. Nouvelle version : ') + u.latest : u.error ? '. ' + u.error : u.enabled === false ? (E ? '. Updates are turned off.' : '. Les mises à jour sont désactivées.') : (E ? '. You are up to date.' : '. Tu es à jour.'));
+    note.textContent = 'Version ' + (u.current || '?') + (u.available ? (E ? '. New version: ' : '. Nouvelle version : ') + u.latest : u.error ? '. ' + u.error : u.enabled === false ? (E ? '. Updates are turned off.' : '. Les mises à jour sont désactivées.') : u.none ? (E ? '. No release published yet.' : '. Aucune version publiée pour l\'instant.') : (E ? '. You are up to date.' : '. Tu es à jour.') + (u.latest ? (E ? ' Latest release on GitHub: ' : ' Dernière version sur GitHub : ') + u.latest + '.' : ''));
+    if (u.checkedAt) note.textContent += (E ? ' Checked at ' : ' Vérifié à ') + new Date(u.checkedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '.';
     box.appendChild(note);
     if (u.available && u.notes) box.appendChild(h('pre', { class: 'libout', style: 'max-height:180px;white-space:pre-wrap', text: u.notes }));
     if (u.available) {
