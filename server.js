@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.6.3';
+const VERSION = '1.6.4';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -845,6 +845,13 @@ async function geolocate(ips) {
   }
   return out;
 }
+async function fwBlocks() { // paquets bloqués, lus par les agents des machines
+  const ms = MACHINES.map((m) => m.data).filter((d) => d && d.up && d.fw);
+  if (!ms.length) return null;
+  const last = [].concat(...ms.map((d) => (d.fw.last || []).map((x) => Object.assign({ host: d.name }, x)))).sort((a, b) => b.t - a.t).slice(0, 30);
+  const geo = await geolocate(Array.from(new Set(last.map((x) => x.src))).filter((v) => isPublicIp(v)));
+  return { n15: ms.reduce((a, d) => a + (d.fw.n15 || 0), 0), last: last.map((x) => Object.assign(x, { cc: geo[x.src] ? geo[x.src].cc : '' })) };
+}
 async function getCrowdsec() {
   if (!CROWDSEC_URL || !CROWDSEC_KEY) return { enabled: false };
   try {
@@ -869,7 +876,7 @@ async function getCrowdsec() {
     }
     const top = Object.keys(byCountry).map((k) => ({ name: k, count: byCountry[k] })).sort((a, b) => b.count - a.count).slice(0, 8);
     const types = Object.keys(byType).map((k) => ({ name: k, count: byType[k] })).sort((a, b) => b.count - a.count).slice(0, 6);
-    return { enabled: true, total: dec.length, local: nLocal, types: types, mapped: attacks.filter((a) => a.lat != null).length, attacks: attacks, topCountries: top };
+    return { enabled: true, fw: await fwBlocks().catch(() => null), total: dec.length, local: nLocal, types: types, mapped: attacks.filter((a) => a.lat != null).length, attacks: attacks, topCountries: top };
   } catch (e) {
     return { enabled: true, error: 'CrowdSec injoignable : ' + e.message };
   }

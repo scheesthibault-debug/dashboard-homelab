@@ -4,6 +4,11 @@
 
 ## 🇬🇧 English
 
+### 1.6.4
+- Rack screen: **live firewall blocks** (time, country, address, port) when the CrowdSec firewall log is turned on.
+- Fan speed and **pending updates** (with security ones) for each machine, read only: nothing is installed.
+- Run `install-agent-machine.sh` again on each machine to get these.
+
 ### 1.6.3
 - Rack screen: new **Bans** page with the addresses your server banned most recently (country, attack type, how long ago) and the attack types.
 - The mouse pointer is hidden on the rack screen.
@@ -50,6 +55,11 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.4
+- Écran de rack : **blocages du pare-feu en direct** (heure, pays, adresse, port) quand le journal du pare-feu CrowdSec est activé.
+- Vitesse du ventilateur et **mises à jour en attente** (dont celles de sécurité) pour chaque machine, en lecture seule : rien n'est installé.
+- Relance `install-agent-machine.sh` sur chaque machine pour les avoir.
 
 ### 1.6.3
 - Écran de rack : nouvelle page **Blocages** avec les adresses que ton serveur a bannies le plus récemment (pays, type d'attaque, depuis combien de temps) et les types d'attaque.

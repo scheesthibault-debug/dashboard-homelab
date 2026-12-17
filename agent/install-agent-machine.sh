@@ -123,6 +123,42 @@ def containers():
         out.append({'name': c.get('Names', ''), 'image': c.get('Image', ''), 'state': c.get('State', ''), 'status': c.get('Status', '')})
     return out[:100]
 
+def etat(nom):
+    p = '/run/rpi-docker/' + nom
+    try: return open(p).read(), os.stat(p).st_mtime
+    except OSError: return None, 0
+
+def firewall():  # paquets bloqués par le pare-feu CrowdSec (si son journal est activé)
+    t, mt = etat('blocs.txt')
+    if t is None or time.time() - mt > 120: return None
+    out = []
+    for l in t.split('\n'):
+        p = l.split(' ', 1)
+        if len(p) < 2: continue
+        kv = dict(x.split('=', 1) for x in p[1].split() if '=' in x)
+        if not kv.get('SRC'): continue
+        try: out.append({'t': int(float(p[0])), 'src': kv['SRC'][:45], 'dpt': int(kv['DPT']) if kv.get('DPT', '').isdigit() else None, 'proto': kv.get('PROTO', '')[:8]})
+        except ValueError: pass
+    return {'n15': len(out), 'last': out[-40:][::-1]}
+
+def updates():  # mises à jour en attente, vérifiées toutes les heures, sans rien installer
+    t, mt = etat('maj.txt')
+    if t is None: return None
+    l = [x for x in t.split('\n') if x.startswith('Inst ')]
+    return {'n': len(l), 'sec': sum(1 for x in l if 'ecurity' in x), 'at': int(mt)}
+
+def fans():
+    r = []
+    for f in sorted(glob.glob('/sys/class/hwmon/hwmon*/fan*_input')):
+        v = rd(f)
+        if v.isdigit(): r.append({'name': rd(os.path.dirname(f) + '/name'), 'rpm': int(v)})
+    if not r:
+        for c in glob.glob('/sys/class/thermal/cooling_device*'):
+            if 'fan' in rd(c + '/type'):
+                a, b = rd(c + '/cur_state'), rd(c + '/max_state')
+                if a.isdigit() and b.isdigit() and int(b): r.append({'name': rd(c + '/type'), 'pct': round(100 * int(a) / int(b))})
+    return r
+
 def os_info():
     i = dict(l.split('=', 1) for l in rd('/etc/os-release').split('\n') if '=' in l)
     return i.get('ID', '').strip('"'), i.get('PRETTY_NAME', '').strip('"')
@@ -132,7 +168,8 @@ def metrics():
     return {'name': socket.gethostname(), 'model': rd('/proc/device-tree/model') or rd('/sys/class/dmi/id/product_name'), 'os': oid, 'osName': oname,
             'cpuPct': CPU['pct'], 'cpus': os.cpu_count(), 'mem': u, 'maxmem': t,
             'temp': cpu_temp(),
-            'uptime': int(float(rd('/proc/uptime', '0').split()[0])), 'disks': disks(), 'drives': drives(), 'containers': containers()}
+            'uptime': int(float(rd('/proc/uptime', '0').split()[0])), 'disks': disks(), 'drives': drives(), 'containers': containers(),
+            'fans': fans(), 'updates': updates(), 'fw': firewall()}
 
 class H(BaseHTTPRequestHandler):
     timeout = 10
@@ -169,11 +206,20 @@ EOF
 echo "==> Liste des conteneurs (lecture seule)"
 cat > /usr/local/bin/rpi-docker-etat.sh <<'EOF'
 #!/bin/bash
-# Ecrit l'etat des conteneurs toutes les 15 s ; l'agent lit ce fichier et n'a jamais acces a Docker.
+# Ecrit l'etat des conteneurs, les blocages du pare-feu et les mises a jour en attente ; l'agent lit ces fichiers et n'a jamais acces a Docker ni a apt.
 while true; do
   if command -v docker >/dev/null && timeout 10 docker ps -a --format '{{json .}}' > /run/rpi-docker/etat.tmp 2>/dev/null; then
     chmod 644 /run/rpi-docker/etat.tmp; mv /run/rpi-docker/etat.tmp /run/rpi-docker/etat.json
   fi
+  # journal du pare-feu CrowdSec (si deny_log est activé), 15 dernières minutes
+  if grep -qsE '^[[:space:]]*deny_log:[[:space:]]*true' /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml; then
+  journalctl -k -q --since -15min -o short-unix --no-pager 2>/dev/null | grep -i 'crowdsec' | tail -n 300 > /run/rpi-docker/blocs.tmp && chmod 644 /run/rpi-docker/blocs.tmp && mv /run/rpi-docker/blocs.tmp /run/rpi-docker/blocs.txt
+  else rm -f /run/rpi-docker/blocs.txt; fi
+  # mises à jour en attente, une fois par heure (simulation seulement, rien n'est installé)
+  if [ $(( ${N:=0} % 240 )) = 0 ] && command -v apt-get >/dev/null; then
+    nice -n 19 apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null | grep '^Inst ' > /run/rpi-docker/maj.tmp; chmod 644 /run/rpi-docker/maj.tmp; mv /run/rpi-docker/maj.tmp /run/rpi-docker/maj.txt
+  fi
+  N=$((N + 1))
   sleep 15
 done
 EOF

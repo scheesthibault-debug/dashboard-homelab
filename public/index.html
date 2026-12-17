@@ -427,7 +427,7 @@ body.rackon #rack{--u:min(.25vh,.0782vw);display:flex;position:fixed;inset:0;z-i
 .rkapps{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*128),1fr));gap:calc(var(--u)*7);margin-top:calc(var(--u)*10);overflow:auto;scrollbar-width:none;align-content:start}.rkapps .t,#rack .rkapps .t{display:flex;text-align:left;align-items:center;gap:calc(var(--u)*8);min-height:calc(var(--u)*34);padding:0 calc(var(--u)*11);border-radius:calc(var(--u)*9);background:rgba(127,140,160,.13);white-space:nowrap;overflow:hidden}#rack .rkapps button.t{min-height:calc(var(--u)*46);border:1px solid var(--line2)}.rkapps i{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:var(--green);flex:none}#rack .rkapps .off{background:rgba(255,77,109,.2);font-weight:700;order:-1}.rkapps .off i{background:var(--red)}.rkapps .na{order:1}.rkapps .na i{background:var(--dim)}
 .rkal{font-size:calc(var(--u)*18);line-height:1.35;padding:calc(var(--u)*11) calc(var(--u)*15);border-left:calc(var(--u)*6) solid var(--amber);border-radius:calc(var(--u)*6);background:rgba(127,140,160,.13);margin-bottom:calc(var(--u)*9)}.rkal.crit{border-color:var(--red)}.rkal b{display:block;font-size:calc(var(--u)*14);color:var(--dim)}
 .rkok{margin:auto;text-align:center;font-size:calc(var(--u)*34);font-weight:700;letter-spacing:-.01em}.rkok small{display:block;font-size:calc(var(--u)*16);font-weight:500;color:var(--dim);margin-top:calc(var(--u)*8);letter-spacing:0}
-.rkbans{margin-top:calc(var(--u)*8);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0 calc(var(--u)*18);align-content:start}.rkban{display:flex;align-items:center;gap:calc(var(--u)*9);padding:calc(var(--u)*5) 0;border-top:1px solid var(--line);font-size:calc(var(--u)*15);white-space:nowrap;min-width:0}.rkban .cc{flex:none;width:calc(var(--u)*30);text-align:center;border-radius:calc(var(--u)*5);background:rgba(255,77,109,.2);color:var(--red);font-size:calc(var(--u)*12)}.rkban .ip{font-variant-numeric:tabular-nums}.rkban .sc{color:var(--dim);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.rkban i{font-style:normal;color:var(--dim);font-size:calc(var(--u)*12)}
+.rkbans{margin-top:calc(var(--u)*8);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0 calc(var(--u)*18);align-content:start}.rkban{display:flex;align-items:center;gap:calc(var(--u)*9);padding:calc(var(--u)*5) 0;border-top:1px solid var(--line);font-size:calc(var(--u)*15);white-space:nowrap;min-width:0}.rkban .cc{flex:none;width:calc(var(--u)*30);text-align:center;border-radius:calc(var(--u)*5);background:rgba(255,77,109,.2);color:var(--red);font-size:calc(var(--u)*12)}.rkban .ip{font-variant-numeric:tabular-nums}.rkban .sc{color:var(--dim);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.rkban i{font-style:normal;color:var(--dim);font-size:calc(var(--u)*12);font-variant-numeric:tabular-nums}.rkbans.one{grid-template-columns:1fr;margin-top:calc(var(--u)*2)}.rkbans.one .sc{display:none}
 body.rackon.rkkiosk,body.rackon.rkkiosk *{cursor:none!important}
 #rkn{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);pointer-events:none;z-index:60}#rkn.on{display:block}
 #rks2{display:none}#rks2.on{display:block;position:fixed;inset:0;z-index:70;background:#020409;color:#dfeaf6;overflow:hidden;cursor:pointer;touch-action:none;--s:min(46vh,34vw,300px)}body.rkkb #rks2 .mx{opacity:.15}
@@ -2519,13 +2519,21 @@ function rackSpark(key) {
   svg.appendChild(sv('path', { d: d + 'L100 40L0 40Z', class: 'a' })); svg.appendChild(sv('path', { d: d }));
   return h('div', { class: 'rksp' }, [h('div', { class: 'rkcap', text: en() ? 'Recent CPU activity' : 'Activité récente du processeur' }), svg]);
 }
+function rackExtra(d) { // ventilateur et mises à jour d'une machine
+  if (!d || !d.up) return null;
+  var E = en(), p = [], f = (d.fans || []).filter(function (x) { return x.rpm || x.pct; }), u = d.updates, warn = false;
+  if (f.length) p.push((E ? 'Fan ' : 'Ventilo ') + (f[0].rpm != null ? Math.max.apply(null, f.map(function (x) { return x.rpm || 0; })) + (E ? ' rpm' : ' tr/min') : f[0].pct + ' %'));
+  else if (d.fans) p.push(E ? 'Fan stopped' : 'Ventilo à l\'arrêt');
+  if (u) { p.push(u.n ? plur(u.n, E ? 'update' : 'mise à jour', E ? 'updates' : 'mises à jour') + (u.sec ? (E ? ', ' + u.sec + ' security' : ', ' + u.sec + ' de sécurité') : '') : (E ? 'Up to date' : 'À jour')); warn = u.sec > 0; }
+  return p.length ? h('div', { style: 'margin-top:calc(var(--u)*8)' }, p.map(function (t, i) { return h('div', { class: 'rkcap', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' + (warn && i === p.length - 1 && u ? ';color:var(--amber)' : ''), text: t }); })) : null;
+}
 function rackMach() {
   var E = en(), l = [];
   ((S.pve && S.pve.nodes) || []).forEach(function (n) {
     var m = machOf(n.name), g = ((S.pve && S.pve.guests) || []).filter(function (x) { return x.node === n.name; });
-    l.push({ key: 'node:' + n.name, name: n.name, up: n.status === 'online', temp: m && m.up ? m.temp : null, ask: !m, cpu: (n.cpu || 0) * 100, mem: n.mem, max: n.maxmem, upt: n.uptime, foot: g.filter(function (x) { return x.status === 'running'; }).length + ' / ' + g.length + (E ? ' VM and LXC running' : ' VM et LXC en marche') });
+    l.push({ mm: m, key: 'node:' + n.name, name: n.name, up: n.status === 'online', temp: m && m.up ? m.temp : null, ask: !m, cpu: (n.cpu || 0) * 100, mem: n.mem, max: n.maxmem, upt: n.uptime, foot: g.filter(function (x) { return x.status === 'running'; }).length + ' / ' + g.length + (E ? ' VM and LXC running' : ' VM et LXC en marche') });
   });
-  soloMachines().forEach(function (m) { var c = m.containers || []; l.push({ key: 'm:' + m.ip, name: m.name, up: m.up, temp: m.up ? m.temp : null, cpu: m.cpuPct || 0, mem: m.mem, max: m.maxmem, upt: m.uptime, foot: c.length ? c.filter(function (x) { return x.state === 'running'; }).length + ' / ' + c.length + (E ? ' containers running' : ' conteneurs en marche') : (m.osName || '') }); });
+  soloMachines().forEach(function (m) { var c = m.containers || []; l.push({ mm: m, key: 'm:' + m.ip, name: m.name, up: m.up, temp: m.up ? m.temp : null, cpu: m.cpuPct || 0, mem: m.mem, max: m.maxmem, upt: m.uptime, foot: c.length ? c.filter(function (x) { return x.state === 'running'; }).length + ' / ' + c.length + (E ? ' containers running' : ' conteneurs en marche') : (m.osName || '') }); });
   if (!l.length && S.host) l.push({ key: 'docker', name: 'Docker', up: true, temp: null, cpu: S.host.cpuPct, mem: S.host.memUsed, max: S.host.memTotal, upt: 0, foot: '' });
   return l.map(function (m) {
     var t = m.temp != null ? Math.round(m.temp) : null;
@@ -2536,6 +2544,7 @@ function rackMach() {
         : h('div', { class: 'rktemp none', text: m.ask ? (E ? 'Temperature: add this machine in Settings' : 'Température : ajoute cette machine dans les Réglages') : (E ? 'No temperature sensor' : 'Pas de capteur de température') }));
       kids.push(rackBar(E ? 'CPU' : 'Processeur', Math.round(m.cpu) + ' %', m.cpu));
       kids.push(rackBar(E ? 'Memory' : 'Mémoire', rackPair(m.mem, m.max), m.max ? m.mem / m.max * 100 : 0));
+      var x = rackExtra(m.mm); if (x) kids.push(x);
       kids.push(rackSpark(m.key));
     }
     if (m.foot && m.up) kids.push(h('div', { class: 'rkf', text: m.foot }));
@@ -2567,6 +2576,8 @@ function rackSec() {
     side.push(h('div', { class: 'rkbig', text: String(cs.total || 0) }), h('div', { class: 'rkcap', text: E ? 'dangerous addresses on the CrowdSec list' : 'adresses dangereuses dans la liste CrowdSec' }));
     side.push(h('div', { style: 'margin-top:calc(var(--u)*8)' }, (cs.topCountries || []).slice(0, 4).map(function (c) { return h('div', { class: 'rkrow' }, [h('span', { text: c.name || c.country || '?' }), h('b', { text: String(c.count) })]); })));
   } else if (cs.error) side.push(h('div', { class: 'rkcap', text: E ? 'CrowdSec is not responding.' : 'CrowdSec ne répond pas.' }));
+  var upd = (S.machines || []).filter(function (m) { return m.up && m.updates; }), un = upd.reduce(function (a, m) { return a + m.updates.n; }, 0), us = upd.reduce(function (a, m) { return a + m.updates.sec; }, 0);
+  if (upd.length) side.push(h('div', { class: 'rkrow', style: 'margin-top:calc(var(--u)*10);border-top:1px solid var(--line)' + (us ? ';color:var(--amber)' : '') }, [h('span', { text: E ? 'Updates' : 'Mises à jour' }), h('b', { text: un + (us ? (E ? ', ' + us + ' security' : ', ' + us + ' sécu.') : '') })]));
   if (ag) side.push(h('div', { class: 'rkf', style: 'white-space:normal', text: (E ? 'AdGuard, 24 h: ' : 'AdGuard, 24 h : ') + (ag.blocked || 0) + (E ? ' of ' : ' sur ') + (ag.queries || 0) + (E ? ' requests blocked' : ' demandes bloquées') }));
   if (side.length) out.push(h('div', { class: 'rkp rkside', style: out.length ? '' : 'flex:1' }, side));
   return out;
@@ -2574,11 +2585,16 @@ function rackSec() {
 function rackBans() { // dernières adresses bannies et types d'attaque
   var E = en(), cs = (S.sec && S.sec.crowdsec) || {}, at = cs.attacks || [], loc = at.filter(function (a) { return a.local; }), list = (loc.length ? loc : at).slice(0, 14);
   var ago = function (a) { if (!a.local || !a.left) return ''; var m = Math.max(0, Math.round((4 * 3600 - a.left) / 60)); return m < 1 ? (E ? 'now' : 'maintenant') : m < 60 ? m + ' min' : Math.round(m / 60) + ' h'; };
-  var rows = list.map(function (a) { return h('div', { class: 'rkban' }, [h('b', { class: 'cc', text: a.cc || '--' }), h('span', { class: 'ip', text: a.ip }), h('span', { class: 'sc', text: a.scenario || a.type }), h('i', { text: ago(a) })]); });
-  var types = (cs.types || []).map(function (t) { return h('div', { class: 'rkrow' }, [h('span', { text: t.name }), h('b', { text: String(t.count) })]); });
-  return [h('div', { class: 'rkp', style: 'flex:1 1 60%;min-width:0' }, [h('div', { class: 'rkh' }, [h('b', { text: loc.length ? (E ? 'Banned by your server' : 'Bannies par ton serveur') : (E ? 'Banned addresses' : 'Adresses bannies') }), h('span', { text: loc.length ? String(loc.length) : '' })]), h('div', { class: 'rkbans' }, rows.length ? rows : [h('div', { class: 'rkcap', text: E ? 'No ban right now.' : 'Aucun bannissement en ce moment.' })])]),
-    h('div', { class: 'rkp rkside' }, [h('div', { class: 'rkh' }, [h('b', { text: E ? 'Attack types' : 'Types d\'attaque' })]), h('div', { style: 'margin-top:calc(var(--u)*6)' }, types),
-      h('div', { class: 'rkf', style: 'white-space:normal', text: (cs.local || 0) + (E ? ' detected here, ' : ' détectées ici, ') + Math.max(0, (cs.total || 0) - (cs.local || 0)) + (E ? ' from the community list' : ' venues de la liste communautaire') })])];
+  var fw = cs.fw, hm = function (t) { var d = new Date(t * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); };
+  var banRow = function (a) { return h('div', { class: 'rkban' }, [h('b', { class: 'cc', text: a.cc || '--' }), h('span', { class: 'ip', text: a.ip }), h('span', { class: 'sc', text: a.scenario || a.type }), h('i', { text: ago(a) })]); };
+  var types = (cs.types || []).slice(0, fw ? 4 : 6).map(function (t) { return h('div', { class: 'rkrow' }, [h('span', { text: t.name }), h('b', { text: String(t.count) })]); });
+  var left = fw ? [h('div', { class: 'rkh' }, [h('b', { text: E ? 'Firewall, live' : 'Pare-feu, en direct' }), h('span', { text: fw.n15 + (E ? ' blocked / 15 min' : ' bloqués / 15 min') })]),
+      h('div', { class: 'rkbans' }, fw.last.length ? fw.last.slice(0, 16).map(function (x) { return h('div', { class: 'rkban' }, [h('i', { text: hm(x.t) }), h('b', { class: 'cc', text: x.cc || '--' }), h('span', { class: 'ip', text: x.src }), h('span', { class: 'sc', text: (x.dpt != null ? x.dpt + '/' : '') + (x.proto || '').toLowerCase() })]); }) : [h('div', { class: 'rkcap', text: E ? 'Nothing blocked in the last 15 minutes.' : 'Rien de bloqué depuis 15 minutes.' })])]
+    : [h('div', { class: 'rkh' }, [h('b', { text: loc.length ? (E ? 'Banned by your server' : 'Bannies par ton serveur') : (E ? 'Banned addresses' : 'Adresses bannies') }), h('span', { text: loc.length ? String(loc.length) : '' })]), h('div', { class: 'rkbans' }, list.length ? list.map(banRow) : [h('div', { class: 'rkcap', text: E ? 'No ban right now.' : 'Aucun bannissement en ce moment.' })])];
+  var right = [h('div', { class: 'rkh' }, [h('b', { text: E ? 'Attack types' : 'Types d\'attaque' })]), h('div', { style: 'margin-top:calc(var(--u)*6)' }, types)];
+  if (fw && list.length) right.push(h('div', { class: 'rkh', style: 'margin-top:calc(var(--u)*12);font-size:calc(var(--u)*15)' }, [h('b', { text: E ? 'Latest bans' : 'Derniers bannis' })]), h('div', { class: 'rkbans one' }, list.slice(0, 3).map(banRow)));
+  right.push(h('div', { class: 'rkf', style: 'white-space:normal', text: (cs.local || 0) + (E ? ' detected here, ' : ' détectées ici, ') + Math.max(0, (cs.total || 0) - (cs.local || 0)) + (E ? ' from the community list' : ' venues de la liste communautaire') }));
+  return [h('div', { class: 'rkp', style: 'flex:1 1 60%;min-width:0' }, left), h('div', { class: 'rkp rkside' }, right)];
 }
 function rackAlerts() {
   var E = en(), a = S.alerts || [];
