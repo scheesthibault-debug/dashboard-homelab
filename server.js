@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -170,6 +170,7 @@ try {
   }
 } catch (e) { console.error('pin.json illisible, PIN du .env utilisé:', e.message); }
 const pinSet = () => !!(PIN_SAVED || ACTION_PIN);
+const pinPublic = () => !PIN_SAVED && ACTION_PIN === 'choisis-un-pin-long'; // ancien exemple du dépôt
 const pinCourt = () => !PIN_SAVED && ACTION_PIN.length < 8;
 function pinMatch(v) {
   if (!PIN_SAVED) return safeEqual(v, ACTION_PIN);
@@ -910,6 +911,8 @@ async function getSecurity() {
 /* ---------- Alertes ---------- */
 async function buildAlerts() {
   const alerts = [];
+  if (!pinSet()) alerts.push({ level: 'warn', source: 'PIN', text: 'Aucun PIN ne protège les actions : toute personne sur ton réseau peut arrêter tes machines. Crée-en un dans Réglages > Langue et accès.' });
+  else if (pinPublic()) alerts.push({ level: 'crit', source: 'PIN', text: 'Ton PIN est celui de l\'exemple public : tout le monde peut le connaître. Change-le dans Réglages > Langue et accès.' });
   for (const s of TILES.services || []) {
     const st = servicesCache.items.find((x) => x.id === s.id);
     if (st && st.up === false) alerts.push({ level: 'crit', source: 'Service', text: 'Le service ' + s.name + ' ne répond pas (' + (s.check || s.lan || s.url) + ').' });
@@ -1016,6 +1019,7 @@ async function runDoctor(req) {
   const ok = (fr, en) => bons.push({ fr, en });
   // accès au dashboard
   if (!pinSet()) add('crit', 'Aucun PIN ne protège les actions', 'No PIN protects the actions', 'Toute personne qui ouvre le dashboard peut arrêter tes machines.', 'Anyone who opens the dashboard can stop your machines.', ['Ouvre Réglages > Langue et accès', 'Choisis un PIN de 8 caractères ou plus'], ['Open Settings > Language and access', 'Choose a PIN of 8 or more characters']);
+  else if (pinPublic()) add('crit', 'Ton PIN est celui de l\'exemple public', 'Your PIN is the one from the public example', 'Il est écrit sur GitHub : tout le monde peut le connaître.', 'It is written on GitHub: anyone can know it.', ['Ouvre Réglages > Langue et accès > Modifier', 'Choisis un PIN de 8 caractères ou plus'], ['Open Settings > Language and access > Change', 'Choose a PIN of 8 or more characters']);
   else if (pinCourt()) add('warn', 'Le PIN est court', 'The PIN is short', 'Un code de moins de 8 caractères se devine plus facilement.', 'A code under 8 characters is easier to guess.', ['Ouvre Réglages > Langue et accès > Modifier', 'Choisis un PIN de 8 caractères ou plus'], ['Open Settings > Language and access > Change', 'Choose a PIN of 8 or more characters']);
   else ok('Les actions sont protégées par un PIN', 'Actions are protected by a PIN');
   if (req.headers['cf-access-authenticated-user-email']) ok('Une connexion est demandée avant le dashboard', 'A login is required before the dashboard');

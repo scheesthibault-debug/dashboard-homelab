@@ -21,6 +21,9 @@ A self-hosted dashboard to monitor a home lab (Proxmox VE, LXC/VM, Docker, AdGua
 
 ### Overview
 
+![Dashboard overview](docs/overview-en.jpg)
+*Screenshot with made-up data.*
+
 This dashboard gives you a single pane of glass over a home lab: your services as clickable tiles, the live state of your Proxmox nodes/VMs/LXCs, your Docker containers, and a security page with AdGuard DNS stats and a **geolocated CrowdSec attack map**. Everything is driven by a tiny Node.js server with **zero npm dependencies**, shipped with a standard Docker Compose stack.
 
 ### Features
@@ -49,9 +52,11 @@ See **[INSTALL.md](INSTALL.md)** for the full guide. Short version:
 ```bash
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-cp .env.example .env     # then edit .env
+cp .env.example .env     # then set ACTION_PIN in .env
 docker compose up -d
 ```
+
+**Only `ACTION_PIN` is needed to start** (your own code, 8 characters or more). Everything else is optional and can be added later. After changing `.env`, run `docker compose up -d` again.
 
 Open **`http://YOUR_SERVER_IP:7575`**. The dashboard starts **empty** — add your own tiles from the UI (**+ Add**).
 
@@ -104,7 +109,12 @@ CROWDSEC_KEY=the_bouncer_key
 
 #### 4. Host agent (optional — enables *Deploy* / *Update* buttons)
 
-Install `agent/install-agent.sh` on the Proxmox host (systemd service `hl-agent`, port 8099, token auth), then:
+In Proxmox, click your server on the left, open **Shell** and run:
+```bash
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-agent.sh
+bash install-agent.sh
+```
+This agent runs installations as root on your Proxmox server: install it only if you want those buttons, and keep its token secret. It prints two lines to copy into `.env`, then run `docker compose up -d`:
 ```
 HOST_AGENT_URL=http://YOUR_PROXMOX_IP:8099
 HOST_AGENT_TOKEN=your_agent_token
@@ -124,7 +134,7 @@ Override `DOCKER_URL` only if you already run another socket proxy.
 
 **To see temperatures, every physical computer needs the read-only agent, including your Proxmox server**: the Proxmox API does not expose temperatures. VMs and containers have no sensors. Windows is not supported yet.
 
-In the dashboard, open *Instances → + Machine*: it gives you the command to run on the machine, then you paste back the line it prints. No restart needed.
+In the dashboard, open *Settings → Monitored machines → + Add a machine*: it gives you the command to run on the machine, then you paste back the line it prints. No restart needed.
 
 Or by hand, on Debian, Ubuntu, Proxmox or Raspberry Pi OS (as root or with `sudo`):
 ```bash
@@ -155,7 +165,7 @@ To turn the button off, set `UPDATE_REPO=` (empty) in `.env`.
 - **PIN:** change it in *Settings → Language and access*. It is stored hashed. Forgot it? Change `ACTION_PIN` in `.env` and restart: the new value takes over.
 - **Protected machines:** add a VM/LXC id to `protectedVmids` in `config.json` to require typing its name before stopping it.
 - **Stop that hangs:** the ⏻ stop button forces a clean stop (it overrules a stuck shutdown task on LXCs), so a container that ignores a graceful shutdown still stops.
-- **Language:** toggle FR/EN from the top bar; the clock uses your browser's regional format automatically.
+- **Language:** choose it in *Settings → Language and access*; the clock uses your browser's regional format automatically.
 
 ### Troubleshooting
 
@@ -176,7 +186,8 @@ server.js               Native Node.js HTTP server (zero npm dependencies)
 public/index.html       UI (vanilla JavaScript)
 catalog.json            App catalog (FR/EN descriptions)
 config.json             Base config (ships with an empty services list)
-agent/install-agent.sh  Python agent for the Proxmox host (installs + updates)
+agent/install-agent.sh          Python agent for the Proxmox host (installs + updates)
+agent/install-agent-machine.sh  Read-only agent (temperature, disks, CPU, memory)
 ```
 
 ### Tech stack
@@ -199,6 +210,9 @@ Node.js · vanilla JavaScript · Python · Docker · Dockge · Proxmox VE API ·
 - [Stack technique](#stack-technique)
 
 ### Présentation
+
+![Vue d'ensemble du dashboard](docs/apercu-fr.jpg)
+*Capture avec des données fictives.*
 
 Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliquables, l'état en direct de tes nœuds/VM/LXC Proxmox, tes conteneurs Docker, et une page sécurité avec les stats DNS d'AdGuard et une **carte d'attaques CrowdSec géolocalisée**. Le tout repose sur un petit serveur Node.js **sans aucune dépendance npm**, livré avec une stack Docker Compose classique.
 
@@ -228,9 +242,11 @@ Voir **[INSTALL.md](INSTALL.md)** pour le guide complet. Version courte :
 ```bash
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-cp .env.example .env     # puis édite .env
+cp .env.example .env     # puis mets ACTION_PIN dans .env
 docker compose up -d
 ```
+
+**Seul `ACTION_PIN` est nécessaire pour commencer** (ton propre code, 8 caractères ou plus). Tout le reste est facultatif et peut s'ajouter plus tard. Après avoir changé le `.env`, relance `docker compose up -d`.
 
 Ouvre **`http://IP_DE_TON_SERVEUR:7575`**. Le dashboard démarre **vide** — ajoute tes tuiles avec **+ Ajouter**.
 
@@ -283,7 +299,12 @@ CROWDSEC_KEY=la_cle_bouncer
 
 #### 4. Agent hôte (optionnel — active les boutons *Déployer* / *Mettre à jour*)
 
-Installe `agent/install-agent.sh` sur l'hôte Proxmox (service systemd `hl-agent`, port 8099, authentification par token), puis :
+Dans Proxmox, clique sur ton serveur à gauche, ouvre **Shell** et lance :
+```bash
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-agent.sh
+bash install-agent.sh
+```
+Cet agent lance des installations en root sur ton serveur Proxmox : installe-le seulement si tu veux ces boutons, et garde son jeton secret. Il affiche deux lignes à copier dans le `.env`, puis relance `docker compose up -d` :
 ```
 HOST_AGENT_URL=http://IP_DE_TON_PROXMOX:8099
 HOST_AGENT_TOKEN=ton_token_agent
@@ -303,7 +324,7 @@ Change `DOCKER_URL` seulement si tu as déjà un autre socket proxy.
 
 **Pour voir les températures, chaque ordinateur physique a besoin de l'agent en lecture seule, y compris ton serveur Proxmox** : l'API de Proxmox ne donne pas les températures. Les VM et conteneurs n'ont pas de capteurs. Windows n'est pas encore pris en charge.
 
-Dans le dashboard, ouvre *Instances → + Machine* : il te donne la commande à lancer sur la machine, puis tu recolles la ligne qu'elle affiche. Aucun redémarrage.
+Dans le dashboard, ouvre *Réglages → Machines suivies → + Ajouter une machine* : il te donne la commande à lancer sur la machine, puis tu recolles la ligne qu'elle affiche. Aucun redémarrage.
 
 Ou à la main, sur Debian, Ubuntu, Proxmox ou Raspberry Pi OS (en root ou avec `sudo`) :
 ```bash
@@ -334,7 +355,7 @@ Pour désactiver le bouton, mets `UPDATE_REPO=` (vide) dans le `.env`.
 - **PIN :** change-le dans *Réglages → Langue et accès*. Il est enregistré haché. Oublié ? Change `ACTION_PIN` dans le `.env` et relance : la nouvelle valeur prend le dessus.
 - **Machines protégées :** ajoute l'id d'une VM/LXC dans `protectedVmids` (`config.json`) pour exiger de taper son nom avant de l'arrêter.
 - **Arrêt qui bloque :** le bouton ⏻ force un arrêt net (il débloque une tâche d'arrêt coincée sur les LXC), donc un conteneur qui ignore l'arrêt gracieux s'arrête quand même.
-- **Langue :** bascule FR/EN depuis la barre du haut ; l'horloge prend automatiquement le format de ta région.
+- **Langue :** choisis-la dans *Réglages → Langue et accès* ; l'horloge prend automatiquement le format de ta région.
 
 ### Dépannage
 
@@ -355,7 +376,8 @@ server.js               Serveur HTTP Node.js natif (aucune dépendance npm)
 public/index.html       Interface (JavaScript vanilla)
 catalog.json            Catalogue d'applications (descriptions FR/EN)
 config.json             Config de base (livrée avec une liste de services vide)
-agent/install-agent.sh  Agent Python pour l'hôte Proxmox (installations + mises à jour)
+agent/install-agent.sh          Agent Python pour l'hôte Proxmox (installations + mises à jour)
+agent/install-agent-machine.sh  Agent en lecture seule (température, disques, processeur, mémoire)
 ```
 
 ### Stack technique

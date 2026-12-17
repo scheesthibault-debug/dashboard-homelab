@@ -8,7 +8,7 @@
 
 ### What you need
 
-- Docker (+ Docker Compose)
+- A Linux server that stays on, with Docker and Docker Compose ([official install guide](https://docs.docker.com/engine/install/))
 - Optional: [Dockge](https://github.com/louislam/dockge)
 - Optional integrations: Proxmox VE, AdGuard Home, CrowdSec
 
@@ -19,7 +19,7 @@ git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
 
 cp .env.example .env
-# Edit .env (Proxmox tokens, AdGuard, PIN, etc.)
+# Edit .env: set ACTION_PIN to your own code (8+ characters). The rest is optional.
 
 docker compose up -d
 ```
@@ -56,6 +56,8 @@ Optional: set `DOCKER_URL` in `.env` if you prefer another proxy.
 
 ### Update
 
+The easy way: **Settings → Update** in the dashboard. By hand:
+
 ```bash
 cd dashboard-homelab
 git pull
@@ -70,7 +72,7 @@ More detail (tokens, CrowdSec, agent): see [README.md](README.md).
 
 ### Prérequis
 
-- Docker (+ Docker Compose)
+- Un serveur Linux qui reste allumé, avec Docker et Docker Compose ([guide d'installation officiel](https://docs.docker.com/engine/install/))
 - Optionnel : [Dockge](https://github.com/louislam/dockge)
 - Optionnel : Proxmox VE, AdGuard Home, CrowdSec
 
@@ -81,7 +83,7 @@ git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
 
 cp .env.example .env
-# Remplir .env (tokens Proxmox, AdGuard, PIN, etc.)
+# Dans .env : mets ton propre code dans ACTION_PIN (8 caractères ou plus). Le reste est facultatif.
 
 docker compose up -d
 ```
@@ -117,6 +119,8 @@ Aucun réseau externe (ex. réseau n8n partagé) n’est requis.
 Optionnel : définis `DOCKER_URL` dans `.env` si tu veux un autre proxy.
 
 ### Mise à jour
+
+Le plus simple : **Réglages → Mise à jour** dans le dashboard. À la main :
 
 ```bash
 cd dashboard-homelab
