@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 1.6.2
+- Update: the check and the download now try several times and use a second way to reach GitHub, so a short network problem no longer blocks them.
+
 ### 1.6.1
 - **Standby**: turn the screen on or put it to sleep from Settings or by touch. A logo moves on the screen, and the PIN turns it back on. It can also sleep by itself.
 - The local address of the server can be set in Settings, so the screen stays on the home network.
@@ -41,6 +44,9 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.2
+- Mise à jour : la vérification et le téléchargement font plusieurs essais et ont un deuxième chemin vers GitHub. Une petite coupure ne les bloque plus.
 
 ### 1.6.1
 - **Veille** : allumer l'écran ou le mettre en veille depuis les Réglages ou au toucher. Un logo bouge sur l'écran, et le PIN le rallume. Il peut aussi s'endormir tout seul.

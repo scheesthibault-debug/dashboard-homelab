@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -954,27 +954,56 @@ const UPDATE_REPO = process.env.UPDATE_REPO === undefined ? 'scheesthibault-debu
 const UPDATE_OK = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(UPDATE_REPO) && !!DATA_DIR;
 let updCache = { at: 0, data: null }, updBusy = false;
 // Le certificat est toujours vérifié ici, même si NODE_TLS_REJECT_UNAUTHORIZED=0 sert pour Proxmox.
-function ghGet(host, p, max) {
+function ghUne(host, p, max, famille, versTag) {
   return new Promise((resolve, reject) => {
-    const rq = https.get({ host, path: p, servername: host, rejectUnauthorized: true, headers: { 'User-Agent': 'dashboard-homelab', Accept: '*/*' } }, (r) => {
-      if (r.statusCode !== 200) { r.resume(); return reject(Object.assign(new Error('GitHub a répondu ' + r.statusCode), { status: r.statusCode })); }
+    let fini = false;
+    const fin = (f, v) => { if (!fini) { fini = true; clearTimeout(limite); f(v); } };
+    const rq = https.get({ host, path: p, servername: host, family: famille, rejectUnauthorized: true, headers: { 'User-Agent': 'dashboard-homelab', Accept: '*/*' } }, (r) => {
+      if (versTag && r.statusCode >= 300 && r.statusCode < 400) { r.resume(); return fin(resolve, String(r.headers.location || '')); }
+      if (r.statusCode !== 200) { r.resume(); return fin(reject, Object.assign(new Error('GitHub a répondu ' + r.statusCode), { status: r.statusCode })); }
       const b = []; let n = 0;
       r.on('data', (c) => { n += c.length; if (n > max) { rq.destroy(new Error('Fichier trop gros')); return; } b.push(c); });
-      r.on('end', () => resolve(Buffer.concat(b)));
+      r.on('end', () => { if (r.complete === false) return fin(reject, new Error('Téléchargement coupé')); fin(resolve, Buffer.concat(b)); });
+      r.on('error', (e) => fin(reject, e));
     });
-    rq.setTimeout(20000, () => rq.destroy(new Error('GitHub ne répond pas')));
-    rq.on('error', reject);
+    const limite = setTimeout(() => rq.destroy(new Error('GitHub ne répond pas')), versTag || max < 3e6 ? 8000 : 60000);
+    rq.setTimeout(8000, () => rq.destroy(new Error('GitHub ne répond pas')));
+    rq.on('error', (e) => fin(reject, e));
   });
 }
-async function checkUpdate(force) {
+// Plusieurs essais, dont un en IPv4 seulement : une coupure d'un instant ne doit pas bloquer la mise à jour.
+async function ghGet(host, p, max, essais, versTag) {
+  let err;
+  for (let i = 0; i < (essais || 3); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 1000 * i));
+    try { return await ghUne(host, p, max, i % 2 ? 4 : 0, versTag); } catch (e) { err = e; if (e.status && e.status < 500 && e.status !== 429) break; }
+  }
+  throw err;
+}
+async function ghDerniere() {
+  try {
+    const j = JSON.parse((await ghGet('api.github.com', '/repos/' + UPDATE_REPO + '/releases/latest', 2e6, 2)).toString('utf8'));
+    return { tag: String(j.tag_name || ''), notes: String(j.body || '').slice(0, 4000) };
+  } catch (e) {
+    if (e.status === 404) throw e;
+    const u = String(await ghGet('github.com', '/' + UPDATE_REPO + '/releases/latest', 2e6, 2, true).catch(() => { throw e; })); // autre chemin : la page web renvoie vers la dernière version
+    const m = /\/releases\/tag\/([^/?#]+)$/.exec(u); if (!m) throw e;
+    return { tag: decodeURIComponent(m[1]), notes: '' };
+  }
+}
+let updAttente = null;
+function checkUpdate(force) { // une seule vérification à la fois
+  if (!updAttente) updAttente = checkUpdate1(force).finally(() => { updAttente = null; });
+  return updAttente;
+}
+async function checkUpdate1(force) {
   const base = { current: VERSION, enabled: UPDATE_OK, available: false };
   if (!UPDATE_OK) return base;
-  if (updCache.data && Date.now() - updCache.at < (force ? 60000 : 6 * 3600000)) return updCache.data;
+  if (updCache.data && Date.now() - updCache.at < (updCache.data.error ? (force ? 3000 : 60000) : force ? 60000 : 6 * 3600000)) return updCache.data;
   let data;
   try {
-    const j = JSON.parse((await ghGet('api.github.com', '/repos/' + UPDATE_REPO + '/releases/latest', 2e6)).toString('utf8'));
-    const tag = String(j.tag_name || '');
-    data = Object.assign(base, { latest: tag.replace(/^v/i, ''), tag, notes: String(j.body || '').slice(0, 4000), available: /^v\d+\.\d+\.\d+$/i.test(tag) && verCmp(tag, VERSION) > 0 });
+    const { tag, notes } = await ghDerniere();
+    data = Object.assign(base, { latest: tag.replace(/^v/i, ''), tag, notes, available: /^v\d+\.\d+\.\d+$/i.test(tag) && verCmp(tag, VERSION) > 0 });
   } catch (e) { data = Object.assign(base, e.status === 404 ? { none: true } : { error: e.message }); }
   data.checkedAt = Date.now();
   updCache = { at: Date.now(), data };

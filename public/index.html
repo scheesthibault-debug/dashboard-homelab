@@ -1182,7 +1182,7 @@ function updatePane() {
     var u = S.upd || {}; clear(box); clear(row);
     box.appendChild(h('h3', { text: E ? 'Update' : 'Mise à jour' }));
     var t = u.checkedAt ? (E ? 'Checked at ' : 'Vérifié à ') + new Date(u.checkedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '.' : '';
-    var st = u.available ? (E ? 'Version ' : 'La version ') + u.latest + (E ? ' is ready to install.' : ' est prête à installer.') : u.error ? (E ? 'Could not check: ' : 'Vérification impossible : ') + u.error + '.' : u.enabled === false ? (E ? 'Updates are turned off.' : 'Les mises à jour sont désactivées.') : u.none ? (E ? 'No release published yet.' : 'Aucune version publiée pour l\'instant.') : u.current ? (E ? 'You have the latest version.' : 'Tu as la dernière version.') : (E ? 'Checking...' : 'Vérification...');
+    var st = u.available ? (E ? 'Version ' : 'La version ') + u.latest + (E ? ' is ready to install.' : ' est prête à installer.') : u.error ? (E ? 'GitHub cannot be reached right now. I try again by myself every minute.' : 'GitHub est injoignable pour l\'instant. Je réessaie tout seul chaque minute.') : u.enabled === false ? (E ? 'Updates are turned off.' : 'Les mises à jour sont désactivées.') : u.none ? (E ? 'No release published yet.' : 'Aucune version publiée pour l\'instant.') : u.current ? (E ? 'You have the latest version.' : 'Tu as la dernière version.') : (E ? 'Checking...' : 'Vérification...');
     note.textContent = st + (t ? ' ' + t : '');
     box.appendChild(h('div', { class: 'setline' }, [h('span', { class: 'updst' + (u.available ? ' new' : u.error ? ' err' : ''), text: u.available ? '\u2191' : u.error ? '!' : '\u2713' }), h('div', { class: 'sl' }, [h('b', { text: 'Version ' + (u.current || '?') }), note]), row]));
     if (u.available && u.notes) box.appendChild(h('pre', { class: 'updn', text: u.notes.replace(/\*\*/g, '') }));
@@ -1208,7 +1208,8 @@ function updatePane() {
       row.appendChild(go);
     } else if (u.enabled !== false) {
       var ck = h('button', { class: 'btn', text: E ? 'Check for updates' : 'Chercher une mise à jour' });
-      ck.onclick = function () { ck.disabled = true; loadUpdate(true).then(draw); };
+      ck.onclick = function () { ck.disabled = true; ck.textContent = E ? 'Checking...' : 'Vérification...'; loadUpdate(true).then(draw); };
+      if (u.error) { clearTimeout(S.updRe); S.updRe = setTimeout(function () { if (document.body.contains(box)) loadUpdate(true).then(draw); }, 60000); }
       row.appendChild(ck);
       if (u.latest && u.latest === u.current) {
         var rearm = false, re = h('button', { class: 'btn', text: E ? 'Reinstall' : 'Réinstaller', title: E ? 'Download this version again, if it was corrected on GitHub' : 'Retélécharge cette version, si elle a été corrigée sur GitHub' });
