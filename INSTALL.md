@@ -18,6 +18,7 @@ This is how I deploy my dashboard, step by step. **Steps 1 to 3 are enough to ge
 - [8. Security: AdGuard and CrowdSec](#8-security-adguard-and-crowdsec)
 - [9. Use it from your phone or away from home](#9-use-it-from-your-phone-or-away-from-home)
 - [10. Update, back up, remove](#10-update-back-up-remove)
+- [11. Put it on a rack touchscreen (optional)](#11-put-it-on-a-rack-touchscreen-optional)
 
 ### 1. What you need
 
@@ -171,6 +172,27 @@ systemctl disable --now hl-agent                         # install agent, on Pro
 
 More detail and troubleshooting: [README.md](README.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
+### 11. Put it on a rack touchscreen (optional)
+
+![Rack screen](docs/rack-screen-en.jpg)
+
+**In a browser, on any screen:** **Settings → Rack screen → Open**. Pick the style and the time between pages there, then open the address it gives you on the tablet or TV. Tap to change page.
+
+**Actions by touch:** they are off by default. Turn on **Allow actions** to start, stop, restart and install apps from the screen. The PIN is asked for with an on-screen keyboard and is not kept. After 3 minutes without a touch, the screen goes back to the rack view. Anyone in front of the screen can read your machine names, so think about where you put it.
+
+**Plug in the screen:** it needs two cables, HDMI for the picture and USB for touch. Plug both into a Raspberry Pi (a separate one, or one you already have). Some screens also need their own power supply.
+
+**Start by itself at boot:** on that Raspberry Pi (Raspberry Pi OS or Debian, not the Proxmox server):
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-rack-screen.sh
+sudo bash install-rack-screen.sh 'PASTE THE ADDRESS FROM SETTINGS HERE'
+```
+
+Keep the quotes, and use the local address of the dashboard (`http://192.168.1.10:7575/#rack?...`), not one behind a login page. To remove it: `sudo bash install-rack-screen.sh --remove`.
+
+> I have not tested this script on a real touchscreen yet. I checked the view at 1280×400, 1920×480, 1024×600 and 800×480.
+
 ---
 
 ## 🇫🇷 Français
@@ -187,6 +209,7 @@ Voici comment je déploie mon dashboard, étape par étape. **Les étapes 1 à 3
 - [8. Sécurité : AdGuard et CrowdSec](#8-sécurité--adguard-et-crowdsec)
 - [9. L'utiliser sur téléphone ou hors de la maison](#9-lutiliser-sur-téléphone-ou-hors-de-la-maison)
 - [10. Mettre à jour, sauvegarder, enlever](#10-mettre-à-jour-sauvegarder-enlever)
+- [11. Le mettre sur un écran tactile de rack (optionnel)](#11-le-mettre-sur-un-écran-tactile-de-rack-optionnel)
 
 ### 1. Ce qu'il te faut
 
@@ -339,3 +362,24 @@ systemctl disable --now hl-agent                         # agent d'installation,
 ```
 
 Plus de détails et dépannage : [README.md](README.md). Ce qui change à chaque version : [CHANGELOG.md](CHANGELOG.md).
+
+### 11. Le mettre sur un écran tactile de rack (optionnel)
+
+![Écran de rack](docs/ecran-rack-fr.jpg)
+
+**Dans un navigateur, sur n'importe quel écran :** **Réglages → Écran de rack → Ouvrir**. Choisis-y le style et le temps entre les pages, puis ouvre l'adresse affichée sur la tablette ou la télé. Touche pour changer de page.
+
+**Actions au toucher :** elles sont désactivées par défaut. Active **Autoriser les actions** pour démarrer, arrêter, redémarrer et installer des applis depuis l'écran. Le PIN est demandé avec un clavier à l'écran et il n'est pas gardé. Après 3 minutes sans toucher, l'écran revient à la vue rack. Toute personne devant l'écran peut lire le nom de tes machines, alors réfléchis à l'endroit où tu le mets.
+
+**Brancher l'écran :** il faut deux câbles, HDMI pour l'image et USB pour le tactile. Branche les deux sur un Raspberry Pi (un à part, ou celui que tu as déjà). Certains écrans ont aussi besoin de leur propre alimentation.
+
+**Le démarrer tout seul à l'allumage :** sur ce Raspberry Pi (Raspberry Pi OS ou Debian, pas le serveur Proxmox) :
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-rack-screen.sh
+sudo bash install-rack-screen.sh 'COLLE ICI L ADRESSE DES RÉGLAGES'
+```
+
+Garde les guillemets, et utilise l'adresse locale du dashboard (`http://192.168.1.10:7575/#rack?...`), pas une adresse derrière une page de connexion. Pour l'enlever : `sudo bash install-rack-screen.sh --remove`.
+
+> Je n'ai pas encore testé ce script sur un vrai écran tactile. J'ai vérifié la vue en 1280×400, 1920×480, 1024×600 et 800×480.

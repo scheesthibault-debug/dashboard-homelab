@@ -4,6 +4,12 @@
 
 ## 🇬🇧 English
 
+### 1.6.0
+- **Rack screen**: a full-screen view for a small touchscreen on the rack, a tablet or a TV, with machines, disks, apps, security and alerts. By default it is display only.
+- **Allow actions** (off by default): start, stop, restart and install apps by touch, with the PIN and an on-screen keyboard.
+- The same view opens in any browser, from **Settings → Rack screen**.
+- Optional script to turn a Raspberry Pi and its screen into a rack display.
+
 ### 1.5.0
 - I can now choose **which computer** to install on when several Proxmox servers are in a cluster: library, new LXC or VM, restored backup, Proxmox update.
 - Free memory is shown for each server, and servers that are off are blocked.
@@ -28,6 +34,12 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.0
+- **Écran de rack** : une vue plein écran pour un petit écran tactile sur le rack, une tablette ou une télé, avec les machines, disques, applis, sécurité et alertes. Par défaut, elle affiche seulement.
+- **Autoriser les actions** (désactivé par défaut) : démarrer, arrêter, redémarrer et installer des applis au toucher, avec le PIN et un clavier à l'écran.
+- La même vue s'ouvre dans n'importe quel navigateur, depuis **Réglages → Écran de rack**.
+- Script optionnel pour transformer un Raspberry Pi et son écran en affichage de rack.
 
 ### 1.5.0
 - Je peux maintenant choisir **sur quel ordinateur** installer quand plusieurs serveurs Proxmox sont dans un cluster : bibliothèque, nouveau LXC ou VM, sauvegarde restaurée, mise à jour de Proxmox.

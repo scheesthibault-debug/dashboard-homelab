@@ -1,0 +1,90 @@
+#!/bin/bash
+# Affiche le dashboard en plein écran au démarrage, sur un Raspberry Pi ou un mini PC relié à un écran tactile.
+#   sudo bash install-rack-screen.sh 'http://192.168.1.10:7575/#rack?theme=verre&lang=fr&rot=15&kiosk=1'
+# L'adresse se copie dans Réglages > Écran de rack (garde les guillemets).
+# Pour l'enlever : sudo bash install-rack-screen.sh --remove
+# Pour Raspberry Pi OS ou Debian. Sans bureau, le navigateur tourne avec un compte sans droits (rackecran).
+# Avec un bureau, il s'ouvre en plein écran à l'ouverture de la session.
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Lance-le avec sudo."; exit 1; }
+U=rackecran; AUTO=/etc/xdg/autostart/rack-ecran.desktop; SVC=/etc/systemd/system/rack-ecran.service; BIN=/usr/local/bin/rack-ecran
+
+if [ "${1:-}" = "--remove" ]; then
+  systemctl disable --now rack-ecran.service 2>/dev/null || true
+  rm -f "$SVC" "$BIN" "$AUTO"; systemctl daemon-reload
+  systemctl start getty@tty1.service 2>/dev/null || true
+  if id "$U" >/dev/null 2>&1; then userdel -r "$U" 2>/dev/null || echo "Le compte $U est resté : sudo userdel -r $U"; fi
+  echo "Écran de rack enlevé."; exit 0
+fi
+
+URL="${1:-}"
+[[ "$URL" =~ ^https?://[A-Za-z0-9.:-]+/\#rack(\?[A-Za-z0-9=\&]*)?$ ]] || { echo "Donne l'adresse affichée dans Réglages > Écran de rack, entre guillemets."; exit 1; }
+command -v apt-get >/dev/null || { echo "Ce script est pour Raspberry Pi OS Lite ou Debian."; exit 1; }
+[ ! -d /etc/pve ] || { echo "C'est un serveur Proxmox : utilise un Raspberry Pi à part pour l'écran."; exit 1; }
+BUREAU=0
+if systemctl is-enabled display-manager.service >/dev/null 2>&1 || systemctl is-active display-manager.service >/dev/null 2>&1; then BUREAU=1; fi
+. /etc/os-release
+[ "${ID:-}" != "ubuntu" ] || { echo "Ubuntu fournit Chromium autrement : prends Raspberry Pi OS Lite ou Debian."; exit 1; }
+
+echo "==> Installation de l'affichage et du navigateur"
+apt-get update
+apt-get install -y curl fonts-dejavu-core
+[ "$BUREAU" = 1 ] || apt-get install -y cage
+apt-get install -y chromium || apt-get install -y chromium-browser
+CH="$(command -v chromium || command -v chromium-browser)"
+
+if [ "$BUREAU" = 0 ]; then
+id "$U" >/dev/null 2>&1 || useradd -m -s /usr/sbin/nologin "$U"
+for g in video render input; do if getent group "$g" >/dev/null; then usermod -aG "$g" "$U"; fi; done
+fi
+
+cat > "$BIN" <<EOF
+#!/bin/bash
+# attend que le dashboard réponde, sinon le navigateur resterait sur une page d'erreur
+until curl -fsS -m 5 -o /dev/null '${URL%%#*}'; do sleep 5; done
+exec '$CH' --kiosk --ozone-platform-hint=auto --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble --password-store=basic --overscroll-history-navigation=0 --disable-pinch '$URL'
+EOF
+chmod 755 "$BIN"
+
+if [ "$BUREAU" = 1 ]; then
+  cat > "$AUTO" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Dashboard du rack
+Exec=$BIN
+EOF
+  echo "Terminé. Redémarre la machine : le dashboard s'ouvrira en plein écran avec le bureau."
+  exit 0
+fi
+
+cat > "$SVC" <<EOF
+[Unit]
+Description=Dashboard sur l'ecran du rack
+After=systemd-user-sessions.service network-online.target
+Wants=network-online.target systemd-logind.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+[Service]
+User=$U
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+ExecStart=$(command -v cage) -- $BIN
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable rack-ecran.service
+systemctl restart rack-ecran.service
+sleep 4
+if systemctl is-active --quiet rack-ecran.service; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
+else echo "L'affichage n'a pas démarré. Voir : sudo journalctl -u rack-ecran -n 40"; exit 1; fi

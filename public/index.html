@@ -395,6 +395,49 @@ html.has-bg[data-theme=clair] body{background-image:linear-gradient(rgba(238,243
 .mapctrl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:3}
 .mapctrl button{width:32px;height:32px;padding:0;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(10,15,25,.75);backdrop-filter:blur(3px)}
 .maphint{color:var(--dim);font-size:11px;margin-left:auto;align-self:center}
+/* ---------- écran de rack ---------- */
+.cm .setline select{width:auto;max-width:190px}.rkurl{display:block;font-family:var(--mono);font-size:12px;line-height:1.5;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--inp);word-break:break-all;user-select:all}
+#rack{display:none}
+body.rackon{overflow:hidden}body.rackon #app,body.rackon #cm{display:none!important}
+body.rackon #rack{--u:min(.25vh,.0782vw);display:flex;position:fixed;inset:0;z-index:50;gap:calc(var(--u)*14);padding:calc(var(--u)*14);color:var(--text);font-size:calc(var(--u)*15);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;font-variant-numeric:tabular-nums}
+#rack button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rack button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.rkl{width:calc(var(--u)*206);flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*10)}
+.rkc{display:flex;flex-direction:column;padding:0 calc(var(--u)*4)}.rkc b{font-size:calc(var(--u)*46);line-height:1;font-weight:700;letter-spacing:-.02em}.rkc span{font-size:calc(var(--u)*13);color:var(--dim)}
+#rack .rks{display:flex;align-items:center;gap:calc(var(--u)*10);text-align:left;min-height:calc(var(--u)*54);padding:calc(var(--u)*8) calc(var(--u)*13);border-radius:calc(var(--u)*13);background:rgba(var(--c1),.1);font-weight:700;line-height:1.2}
+.rks i{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:var(--green);flex:none}.rks small{display:block;font-weight:500;font-size:calc(var(--u)*12);color:var(--dim)}
+#rack .rks.warn{background:var(--amber);color:#1c1300}#rack .rks.crit{background:var(--red);color:#fff}.rks.warn i{background:#1c1300}.rks.crit i{background:#fff}.rks.warn small{color:#4a3500}.rks.crit small{color:#fff}
+.rkt{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:calc(var(--u)*8);min-height:0}
+#rack .rkt button{border:1px solid var(--line2);border-radius:calc(var(--u)*13);min-height:calc(var(--u)*48);font-weight:600;font-size:calc(var(--u)*14);position:relative;overflow:hidden}
+#rack .rkt button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+#rack .rkt .x{color:var(--dim);grid-column:1/-1;min-height:calc(var(--u)*44)}.rkt button u{position:absolute;left:0;bottom:0;height:calc(var(--u)*4);background:currentColor;opacity:.55;width:0}
+.rkm{flex:1;min-width:0;display:flex;gap:calc(var(--u)*12);overflow:auto;scrollbar-width:none}.rkm::-webkit-scrollbar{display:none}
+.rkp{border:1px solid var(--line);border-radius:calc(var(--u)*16);background:var(--panel);padding:calc(var(--u)*15) calc(var(--u)*18);min-width:0;display:flex;flex-direction:column}
+.rkh{display:flex;align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*19);font-weight:700}.rkh i{width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;background:var(--green);flex:none}.rkh i.off{background:var(--red)}.rkh span{margin-left:auto;font-size:calc(var(--u)*13);font-weight:500;color:var(--dim);white-space:nowrap}.rkh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkmach{flex:1 0 calc(var(--u)*226)}.rksp{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:calc(var(--u)*12)}.rksp svg{flex:1;min-height:calc(var(--u)*24);height:0;width:100%;display:block}.rksp path{vector-effect:non-scaling-stroke;fill:none;stroke:var(--cyan);stroke-width:2}.rksp .a{fill:rgba(var(--c1),.16);stroke:none}.rkmach .rkrow:first-of-type{border-top:0}
+.rktemp{font-size:calc(var(--u)*84);line-height:.95;font-weight:700;letter-spacing:-.04em;margin:calc(var(--u)*10) 0 calc(var(--u)*6)}.rktemp sup{font-size:.42em;vertical-align:top;position:relative;top:.28em;letter-spacing:0;color:var(--dim)}
+.rktemp.hot{color:var(--amber)}.rktemp.bad{color:var(--red)}.rktemp.none{font-size:calc(var(--u)*17);font-weight:500;letter-spacing:0;line-height:1.35;color:var(--dim);min-height:calc(var(--u)*80)}
+.rkb{margin-top:calc(var(--u)*10)}.rkb div{display:flex;justify-content:space-between;gap:calc(var(--u)*8);font-size:calc(var(--u)*14);white-space:nowrap}.rkb div span{color:var(--dim);overflow:hidden;text-overflow:ellipsis}.rkb div b{font-size:calc(var(--u)*16)}
+.rkb p{height:calc(var(--u)*9);border-radius:99px;background:rgba(127,140,160,.22);margin:calc(var(--u)*4) 0 0;overflow:hidden}.rkb p i{display:block;height:100%;border-radius:99px;background:var(--cyan)}.rkb p i.hot{background:var(--amber)}.rkb p i.bad{background:var(--red)}
+.rkf{margin-top:auto;padding-top:calc(var(--u)*8);color:var(--dim);font-size:calc(var(--u)*13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkmap{flex:1 1 60%;padding:0;overflow:hidden;position:relative}.rkmap svg{width:100%;height:100%;display:block}.rkmap circle{fill:var(--red)}
+.rkside{flex:0 0 calc(var(--u)*300);gap:calc(var(--u)*4)}.rkbig{font-size:calc(var(--u)*58);font-weight:700;line-height:1;letter-spacing:-.03em}.rkcap{color:var(--dim);font-size:calc(var(--u)*14);line-height:1.35}
+.rkrow{display:flex;justify-content:space-between;gap:calc(var(--u)*10);padding:calc(var(--u)*5) 0;border-top:1px solid var(--line);font-size:calc(var(--u)*16)}.rkrow:first-child{border:0}.rkrow b{white-space:nowrap}.rkrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkapps{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*128),1fr));gap:calc(var(--u)*7);margin-top:calc(var(--u)*10);overflow:auto;scrollbar-width:none;align-content:start}.rkapps .t,#rack .rkapps .t{display:flex;text-align:left;align-items:center;gap:calc(var(--u)*8);min-height:calc(var(--u)*34);padding:0 calc(var(--u)*11);border-radius:calc(var(--u)*9);background:rgba(127,140,160,.13);white-space:nowrap;overflow:hidden}#rack .rkapps button.t{min-height:calc(var(--u)*46);border:1px solid var(--line2)}.rkapps i{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:var(--green);flex:none}#rack .rkapps .off{background:rgba(255,77,109,.2);font-weight:700;order:-1}.rkapps .off i{background:var(--red)}.rkapps .na{order:1}.rkapps .na i{background:var(--dim)}
+.rkal{font-size:calc(var(--u)*18);line-height:1.35;padding:calc(var(--u)*11) calc(var(--u)*15);border-left:calc(var(--u)*6) solid var(--amber);border-radius:calc(var(--u)*6);background:rgba(127,140,160,.13);margin-bottom:calc(var(--u)*9)}.rkal.crit{border-color:var(--red)}.rkal b{display:block;font-size:calc(var(--u)*14);color:var(--dim)}
+.rkok{margin:auto;text-align:center;font-size:calc(var(--u)*34);font-weight:700;letter-spacing:-.01em}.rkok small{display:block;font-size:calc(var(--u)*16);font-weight:500;color:var(--dim);margin-top:calc(var(--u)*8);letter-spacing:0}
+#rkn{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);pointer-events:none;z-index:60}#rkn.on{display:block}
+#rka,#rkb,#rkv{display:none}#rka,#rkv,#rkb{--u:max(1px,min(.2vh,.0782vw))}
+#rka.on{display:flex;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.7);align-items:center;justify-content:center}#rka .rkp{background:var(--bg);width:min(92vw,520px);gap:14px;padding:20px;border-radius:16px}#rka .rkh{font-size:22px}#rka .rkh span{font-size:14px}.rkbtns{display:flex;gap:12px}.rkbtns button{flex:1}
+#rka button{font:inherit;font-size:18px;font-weight:700;min-height:60px;border-radius:13px;border:1px solid var(--line2);background:none;color:var(--text);cursor:pointer}#rka .rkbtns button{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}#rka .rkbtns .bad{background:var(--red);border-color:var(--red);color:#fff}
+body.rackaway #rkb{display:block;position:fixed;right:14px;top:10px;z-index:101;font:inherit;font-weight:700;font-size:15px;min-height:48px;padding:0 18px;border-radius:13px;border:0;background:var(--cyan);color:var(--bg);cursor:pointer}body.rkkb #rkb{display:none}
+#rkv.on{display:flex;flex-direction:column;gap:5px;position:fixed;left:0;right:0;bottom:0;z-index:110;padding:8px max(8px,calc(50vw - 460px));background:var(--bg);border-top:1px solid var(--line2)}#rkv div{display:flex;gap:5px}#rkv button{flex:1;min-width:0;height:clamp(40px,10.5vh,58px);font:inherit;font-size:19px;font-weight:600;border:0;border-radius:9px;background:rgba(127,140,160,.22);color:var(--text);cursor:pointer;touch-action:manipulation}#rkv button:active,#rkv .on{background:var(--cyan);color:var(--bg)}
+body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.5vh,58px) + 32px);overflow:auto}body.rkkb #cm{bottom:calc(4*clamp(40px,10.5vh,58px) + 32px)}body.rkkb.rackaway main{padding-bottom:300px}body.rackon #toast{bottom:18px}
+@media (max-height:520px){body.rkkb #modal .box{padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;max-width:760px}body.rkkb #modal h3,body.rkkb #m-text{grid-column:1/-1;margin:0}body.rkkb #modal input,body.rkkb #modal .row{margin:0}}
+#modal .box .btn{touch-action:manipulation}body.rackon #modal .box{background:var(--bg)}body.rackon #modal .btn{min-height:48px;padding:0 20px;font-size:16px}body.rackon #modal input{font-size:20px;min-height:48px}
+@media (max-aspect-ratio:22/10){body.rackon #rack{--u:min(.17vh,.1vw);flex-direction:column}.rkl{width:auto;flex-direction:row;align-items:stretch}.rkc{justify-content:center}.rkt{display:flex}#rack .rkt button{flex:1;padding:0 calc(var(--u)*8)}.rkm{align-items:stretch}}
+@media (max-aspect-ratio:1/1){body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
+@media (prefers-reduced-motion:no-preference){.rkmap .p{animation:rkp 3s ease-out infinite}@keyframes rkp{0%{opacity:.5}100%{opacity:.08}}}
 </style>
 </head>
 <body>
@@ -484,6 +527,7 @@ html.has-bg[data-theme=clair] body{background-image:linear-gradient(rgba(238,243
     </section>
   </main>
 </div>
+<div id="rack"></div><div id="rkn"></div><div id="rka"></div><button id="rkb"></button><div id="rkv"></div>
 <div id="toast"></div>
 <div class="cm" id="cm"><div class="box" id="cm-box"></div></div>
 <div id="modal"><div class="box"><h3 id="m-title"></h3><div id="m-text"></div><input id="m-input" type="password" style="display:none" autocomplete="off"><div class="row"><button class="btn" id="m-no">Annuler</button><button class="btn danger" id="m-yes">OK</button></div></div></div>
@@ -555,7 +599,7 @@ function getPin() {
   if (!S.cfg || !S.cfg.pinRequired) return Promise.resolve('');
   var p = sessionStorage.getItem('nx_pin');
   if (p) return Promise.resolve(p);
-  return ask('PIN requis', 'Entre le PIN pour exécuter des actions.', { input: true }).then(function (v) {
+  return ask(en() ? 'PIN required' : 'PIN requis', en() ? 'Enter the PIN to run actions.' : 'Entre le PIN pour exécuter des actions.', { input: true }).then(function (v) {
     if (!v) return null;
     return api('/api/pin-check', { method: 'POST', headers: { 'x-pin': v } }).then(function () { sessionStorage.setItem('nx_pin', v); return v; }).catch(function (e) { toast(e.message, true); return null; });
   });
@@ -574,6 +618,7 @@ function show(view) {
 
 /* ---------- rendu ---------- */
 function render() {
+  if (RACK.on) { renderRack(); return; }
   renderInstances(); renderKpis(); renderRings(); renderAlerts(); renderOvPve(); renderServices(); renderContainers(); renderPve(); renderSec(); renderConsole();
 }
 function kpi(label, val, sub, cls, pct) {
@@ -866,16 +911,17 @@ function renderContainers() {
   });
 }
 var VERB = { start: 'Démarrer', stop: 'Arrêter', restart: 'Redémarrer', pause: 'Mettre en pause', unpause: 'Reprendre' };
+function verb(a) { return en() ? { start: 'Start', stop: 'Stop', restart: 'Restart', pause: 'Pause', unpause: 'Resume' }[a] : VERB[a]; }
 function doAct(c, action) {
   var needConfirm = action === 'stop' || action === 'restart' || action === 'pause';
-  var step = needConfirm ? ask(VERB[action] + ' ?', VERB[action] + ' le conteneur « ' + c.name + ' » ?', { danger: action === 'stop' }) : Promise.resolve(true);
+  var step = needConfirm ? ask(verb(action) + (en() ? '?' : ' ?'), en() ? verb(action) + ' the container "' + c.name + '"?' : VERB[action] + ' le conteneur « ' + c.name + ' » ?', { danger: action === 'stop' }) : Promise.resolve(true);
   step.then(function (ok) {
     if (!ok) return;
     return getPin().then(function (pin) {
       if (pin === null) return;
-      toast(VERB[action] + ' : ' + c.name + '...');
+      toast(verb(action) + (en() ? ': ' : ' : ') + c.name + '...');
       return api('/api/containers/' + c.id + '/' + action, { method: 'POST', headers: { 'x-pin': pin } })
-        .then(function () { toast('OK : ' + VERB[action].toLowerCase() + ' ' + c.name); return loadContainers(); })
+        .then(function () { toast((en() ? 'OK: ' : 'OK : ') + verb(action).toLowerCase() + ' ' + c.name); return loadContainers(); })
         .catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); });
     });
   });
@@ -921,7 +967,7 @@ function renderPve() {
 }
 
 /* ---------- données ---------- */
-function loadOverview() { return api('/api/overview').then(function (j) { S.machines = j.machines || []; S.pveHost = j.pveHost; S.alerts = j.alerts || []; S.cerr = j.containers.error; S.containers = j.containers.items || []; S.host = j.containers.host; applySvc(j.services.items); }).catch(function () {}); }
+function loadOverview() { return api('/api/overview').then(function (j) { S.machines = j.machines || []; S.pveHost = j.pveHost; S.alerts = j.alerts || []; S.cerr = j.containers.error; S.containers = j.containers.items || []; S.host = j.containers.host; applySvc(j.services.items); RK.err = false; }).catch(function () { RK.err = true; }); }
 function applySvc(items) { S.svcStatus = {}; (items || []).forEach(function (x) { S.svcStatus[x.id] = x; }); }
 function loadContainers() { return api('/api/containers').then(function (j) { S.containers = j.items || []; S.cerr = j.error; render(); }).catch(function (e) { S.cerr = e.message; render(); }); }
 function loadPve() { if (!S.cfg || !S.cfg.proxmox) return Promise.resolve(); return api('/api/proxmox').then(function (j) { S.pve = j; }).catch(function (e) { S.pve = { error: e.message }; }); }
@@ -1818,7 +1864,7 @@ function pveAct(g, act) {
   var step;
   if (act === 'start') step = Promise.resolve(true);
   else if ((act === 'shutdown' || act === 'stop') && (S.cfg.protectedVmids || []).indexOf(Number(g.id)) >= 0) step = ask('Arrêter « ' + g.name + ' » ?', 'Machine protégée. Si le dashboard tourne dessus, il sera coupé : tu pourras la rallumer depuis Proxmox. Tape son nom exact pour confirmer :', { input: true, type: 'text', danger: true }).then(function (v) { if (!v) return false; body.confirm = v; return true; });
-  else if (act === 'reboot' || act === 'shutdown' || act === 'stop') step = ask(label + ' ?', (act === 'reboot' ? 'Redémarrer' : 'Arrêter') + ' « ' + g.name + ' » ?', { danger: act !== 'reboot' });
+  else if (act === 'reboot' || act === 'shutdown' || act === 'stop') step = ask(en() ? (act === 'reboot' ? 'Restart ' : 'Stop ') + g.id + '?' : label + ' ?', en() ? (act === 'reboot' ? 'Restart' : 'Stop') + ' "' + g.name + '"?' : (act === 'reboot' ? 'Redémarrer' : 'Arrêter') + ' « ' + g.name + ' » ?', { danger: act !== 'reboot' });
   else if (act === 'snapshot') step = ask('Snapshot de « ' + g.name + ' »', 'Nom du snapshot (laisse vide pour un nom automatique) :', { input: true, type: 'text' }).then(function (v) { if (v === null) return false; body.name = v; return true; });
   else if (act === 'clone') step = ask('Cloner « ' + g.name + ' »', 'Nom de la copie (lettres, chiffres, tirets) :', { input: true, type: 'text' }).then(function (v) { if (!v) return false; body.name = v; return true; });
   else if (act === 'delete') step = ask('Supprimer « ' + g.name + ' » ?', ((S.cfg.protectedVmids || []).indexOf(Number(g.id)) >= 0 ? 'ATTENTION, machine protégée : fais une sauvegarde avant. ' : '') + 'Définitif : la machine et ses disques seront détruits. Tape son nom exact pour confirmer :', { input: true, type: 'text', danger: true }).then(function (v) { if (!v) return false; body.confirm = v; return true; });
@@ -2200,6 +2246,11 @@ function applyBg(url) {
 /* ---------- langue ---------- */
 var I18N = {"Conteneur":"Container","Outil PVE":"PVE tool","Ressources par appareil":"Resources by device","Terminé":"Done","Stockage du disque":"Disk storage","à examiner":"to review","rien à signaler":"nothing to report","actifs":"active","✎ Éditer":"✎ Edit","Terminer":"Finish","Démarrage du script":"Starting the script","Vérification du stockage":"Checking storage","Préparation du modèle":"Preparing the template","Création":"Creating","Démarrage":"Starting","Réseau connecté":"Network connected","Personnalisation":"Customizing","Mise à jour du système":"System update","Dépendances":"Dependencies","Installation de l'application":"Installing the app","Configuration":"Configuration","Nettoyage":"Cleanup","Presque terminé":"Almost done","Accueil":"Home","Services":"Services","Docker":"Docker","Sécurité":"Security","Proxmox":"Proxmox","Bibliothèque":"Library","Console":"Console","IA":"AI","Comptes":"Accounts","Réglages":"Settings","Ressources":"Resources","Historique (environ 1 h)":"History (about 1 h)","Alertes":"Alerts","Journal des actions":"Action log","Nœuds":"Nodes","Stockage":"Storage","Instances":"Instances","Machines virtuelles et conteneurs LXC":"Virtual machines and LXC containers","Cluster état":"Cluster status","Infrastructure":"Infrastructure","Mes applications":"My applications","Applications locales et publiques":"Local and public applications","Publiques":"Public","Locales":"Local","En ligne":"Online","En marche":"Running","Actifs":"Active","Arrêtés":"Stopped","Erreurs":"Errors","Avert.":"Warn.","Éditer":"Edit","Ajouter":"Add","Ajouter une tuile":"Add a tile","Ajouter aux services":"Add to services","Actions":"Actions","Nom":"Name","Type":"Type","Nœud":"Node","Nœud / Host":"Node / Host","Connectivité":"Connectivity","Adresse IP":"IP address","Statut":"Status","Cartes":"Cards","Tableau":"Table","Redémarrer":"Restart","Arrêter":"Stop","Forcer l'arrêt":"Force stop","Démarrer":"Start","Mettre à jour":"Update","Snapshot":"Snapshot","Sauvegarder":"Back up","Cloner":"Clone","Supprimer":"Delete","Supprimer le groupe":"Delete the group","Console Proxmox":"Proxmox Console","Importer une sauvegarde":"Import a backup","+ Conteneur LXC":"+ LXC container","+ Machine virtuelle":"+ Virtual machine","PROTÉGÉE":"PROTECTED","PROTÉGÉ":"PROTECTED","Déployer":"Deploy","Conteneur LXC":"LXC container","Machine virtuelle":"Virtual machine","Créer":"Create","Cœurs":"Cores","RAM (Mo)":"RAM (MB)","Disque (Go)":"Disk (GB)","Pont réseau":"Network bridge","Déploiement automatique":"Automatic deployment","Réglages par défaut du script (aucune question)":"Script default settings (no questions)","Lancer la mise à jour":"Start the update","Mettre à jour Proxmox":"Update Proxmox","Confirmer":"Confirm","Réessayer":"Retry","Progression":"Progress","Progression du déploiement":"Deployment progress","Déployé":"Deployed","À jour":"Up to date","Groupe":"Group","Logo":"Logo","Cible réseau":"Network target","Machine source (VM / LXC)":"Source machine (VM / LXC)","IP détectée":"Detected IP","Image ISO (optionnel)":"ISO image (optional)","Aucune ISO":"No ISO","Applications prêtes à installer sur Proxmox":"Apps ready to install on Proxmox","Affichées":"Shown","Conteneurs":"Containers","Outils PVE":"PVE tools","Addons":"Add-ons","Tout":"All","Tous":"All","Mettre à jour la bibliothèque":"Update the library","Ajoute les nouveaux scripts publiés depuis GitHub":"Adds new scripts published on GitHub","Copier la commande":"Copy the command","Ouvrir le Shell Proxmox":"Open the Proxmox Shell","Lire le script":"Read the script","Site officiel":"Official site","Commande à coller dans le Shell Proxmox":"Command to paste in the Proxmox Shell","Ressources par défaut : ":"Default resources: ","Chargement de la bibliothèque...":"Loading library...","Rechercher (nextcloud, base de données, domotique...)":"Search (nextcloud, database, home automation...)","DNS (dernières 24 h)":"DNS (last 24 h)","Requêtes":"Requests","Sites dangereux":"Dangerous sites","Bloqué":"Blocked","bloqués (navigation sécurisée)":"blocked (safe browsing)","Derniers blocages":"Latest blocks","réponse moy. ":"avg. response ","Aucun blocage récent.":"No recent blocks.","Aucun conteneur.":"No containers.","Aucun modèle":"No template","Aucun modèle installé":"No template installed","Aucune action pour le moment.":"No actions yet.","Aucune machine.":"No machines.","Rien pour le moment.":"Nothing yet.","Chargement des instances...":"Loading instances...","Chargement des options Proxmox...":"Loading Proxmox options...","En attente des données...":"Waiting for data...","Recherche des sauvegardes...":"Searching backups...","L'historique se remplit au fil des minutes.":"History fills in over the minutes.","Tout est calme.":"All quiet.","Proxmox non configuré.":"Proxmox not configured.","Afficher le journal":"Show the log","Demander à l'IA":"Ask the AI","Expliquer les erreurs (IA)":"Explain errors (AI)","Envoyer":"Send","Effacer":"Clear","Actualiser":"Refresh","⟳ Rafraîchir":"⟳ Refresh","⛶ Plein écran":"⛶ Fullscreen","Adresse publique : ":"Public address: ","nom (nextcloud) ou adresse https de l'image":"name (nextcloud) or https image URL","💾  Enregistrer les modifications":"💾  Save changes","8 caractères minimum":"8 characters minimum","laisser vide pour garder le nom d'origine":"leave empty to keep the original name","Ouvrir par l'adresse locale":"Open via local address","Fermer":"Close","Annuler":"Cancel","OK":"OK","Pas encore branché : c'est la prochaine étape.":"Not connected yet: that's the next step.","EN COURS":"IN PROGRESS","TERMINÉ":"DONE","ERREUR":"ERROR","+ Déployer": "+ Deploy", "+ Ajouter": "+ Add", "Masquer ou afficher cette adresse": "Show or hide this address", "Masquer cette adresse": "Hide this address", "Arrête d'abord la machine": "Stop the machine first", "répondent": "responding", "Voir les logs": "View logs", "Interface de gestion native Proxmox VE": "Native Proxmox VE management interface", "Pour une connexion automatique, crée un utilisateur Proxmox dédié et renseigne PVE_UI_USER / PVE_UI_PASS dans le .env.": "For automatic sign-in, create a dedicated Proxmox user and set PVE_UI_USER / PVE_UI_PASS in .env.", "Analyse sécurité": "Security analysis", "Helpdesk TI": "IT helpdesk", "Rechercher un conteneur...": "Search for a container...", "Écris ton message... (Entrée pour envoyer, Maj+Entrée = nouvelle ligne)": "Type your message... (Enter to send, Shift+Enter = new line)", "Expliquer": "Explain", "en marche": "running", "arrêtée": "stopped","Ce script s'exécute en administrateur sur ton Proxmox. Lis-le avant si tu veux, puis colle la commande (clic droit dans le Shell) et réponds aux questions : « Default » garde les réglages conseillés.": "This script runs as administrator on your Proxmox. Read it first if you like, then paste the command (right-click in the Shell) and answer the questions: \"Default\" keeps the recommended settings."};
 var LANG = 'fr'; try { LANG = localStorage.getItem('nx_lang') || 'fr'; } catch (e) {}
+var RACK = (function () { // réglages de l'écran de rack, lus dans l'adresse
+  var m = /^#rack(?:\?(.*))?$/.exec(location.hash || ''), q = new URLSearchParams((m && m[1]) || ''), rot = parseInt(q.get('rot') || '15', 10), th = q.get('theme') || '', l = q.get('lang') || '';
+  return { on: !!m, rot: rot > 0 ? Math.max(5, Math.min(600, rot)) : 0, night: q.get('night') === '1', kiosk: q.get('kiosk') === '1', act: q.get('act') === '1', hash: location.hash, theme: ['neon', 'verre', 'pro', 'matrix', 'ambre', 'clair'].indexOf(th) >= 0 ? th : '', lang: l === 'en' || l === 'fr' ? l : '' };
+})();
+if (RACK.on && RACK.lang) LANG = RACK.lang;
 function T(fr) { return LANG === 'en' && I18N[fr] !== undefined ? I18N[fr] : fr; }
 function i18nEl(el) {
   if (!el || el.nodeType !== 1) return;
@@ -2377,10 +2428,231 @@ function openSettings() {
   if (S.cfg && S.cfg.machEditable) ml.push(h('div', { class: 'setline' }, [h('button', { class: 'btn', text: E ? '+ Add a machine' : '+ Ajouter une machine', onclick: function () { openMachine(); } })]));
   card(E ? 'Monitored machines' : 'Machines suivies', ml, true);
 
+  // Écran de rack
+  var rk = { theme: cur, rot: '15', night: false, act: false }; try { var rs = JSON.parse(localStorage.getItem('nx_rack') || '{}'); rk.theme = rs.theme || cur; rk.rot = rs.rot || '15'; rk.night = !!rs.night; rk.act = !!rs.act; } catch (e) {}
+  var rkUrl = h('code', { class: 'rkurl' }), rkHash = function (k) { return '#rack?theme=' + rk.theme + '&lang=' + (E ? 'en' : 'fr') + '&rot=' + rk.rot + (rk.night ? '&night=1' : '') + (rk.act ? '&act=1' : '') + (k ? '&kiosk=1' : ''); };
+  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} rkUrl.textContent = location.origin + '/' + rkHash(true); };
+  var rkSel = function (key, opts, label) { var s = h('select', { 'aria-label': label, onchange: function () { rk[key] = s.value; rkSave(); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); s.value = rk[key]; return s; };
+  rkSave();
+  card(E ? 'Rack screen' : 'Écran de rack', [
+    line(E ? 'Full-screen view' : 'Vue plein écran', E ? 'For a small touchscreen on the rack, a tablet or a TV.' : 'Pour un petit écran tactile sur le rack, une tablette ou une télé.',
+      h('button', { class: 'btn', text: E ? 'Open' : 'Ouvrir', onclick: function () { close(); location.hash = rkHash(false); } })),
+    line('Style', '', rkSel('theme', [['neon', E ? 'Neon' : 'Néon'], ['verre', E ? 'Glass' : 'Verre'], ['pro', 'Pro'], ['matrix', 'Matrix'], ['ambre', E ? 'Amber' : 'Ambre'], ['clair', E ? 'Light' : 'Clair']], 'Style')),
+    line(E ? 'Change page' : 'Changer de page', E ? 'A touch pauses it for one minute.' : 'Un toucher met en pause une minute.', rkSel('rot', [['0', E ? 'Only by touch' : 'Au toucher seulement'], ['10', E ? 'Every 10 s' : 'Toutes les 10 s'], ['15', E ? 'Every 15 s' : 'Toutes les 15 s'], ['30', E ? 'Every 30 s' : 'Toutes les 30 s'], ['60', E ? 'Every minute' : 'Toutes les minutes']], E ? 'Change page' : 'Changer de page')),
+    line(E ? 'Dim at night' : 'Baisser la nuit', E ? 'From 22:00 to 7:00. A touch or a critical alert brings the light back.' : 'De 22 h à 7 h. Un toucher ou une alerte critique rallume.', toggle(rk.night, E ? 'Dim at night' : 'Baisser la nuit', function (b) { rk.night = !rk.night; b.classList.toggle('on', rk.night); b.setAttribute('aria-checked', String(rk.night)); rkSave(); })),
+    line(E ? 'Allow actions' : 'Autoriser les actions', S.cfg && !S.cfg.pinRequired ? (E ? 'Create a PIN first, above.' : 'Crée d\'abord un PIN, plus haut.') : (E ? 'Start, stop, restart and install by touch. The PIN is asked for each time and never kept.' : 'Démarrer, arrêter, redémarrer et installer au toucher. Le PIN est demandé et il n\'est jamais gardé.'), toggle(rk.act, E ? 'Allow actions' : 'Autoriser les actions', function (b) { if (!rackPinReady()) return; rk.act = !rk.act; b.classList.toggle('on', rk.act); b.setAttribute('aria-checked', String(rk.act)); rkSave(); })),
+    line(E ? 'Address for the screen' : 'Adresse pour l\'écran', E ? 'Open it in the browser of the screen.' : 'À ouvrir dans le navigateur de l\'écran.', null), rkUrl
+  ], true);
+
   pane.appendChild(updatePane());
   box.appendChild(pane);
 }
 (function () { var g = document.getElementById('set-gear'); if (g) g.addEventListener('click', openSettings); })();
+
+/* ---------- écran de rack : #rack?theme=verre&lang=fr&rot=15&night=1&kiosk=1 (act=1 autorise les actions, avec le PIN) ---------- */
+var RK = { page: 'mach', at: Date.now(), hold: 0, seen: '', born: Date.now(), last: Date.now() };
+function rackPages() {
+  var E = en(), p = [['mach', 'Machines'], ['disk', E ? 'Disks' : 'Disques'], ['app', E ? 'Apps' : 'Applis'], ['sec', E ? 'Security' : 'Sécurité']];
+  return p.filter(function (x) { return x[0] !== 'sec' || (S.sec && ((S.sec.crowdsec && S.sec.crowdsec.enabled) || (S.sec.adguard && S.sec.adguard.enabled))); });
+}
+function rackGo(p, touch) { RK.page = p; RK.at = Date.now(); if (touch) RK.hold = Date.now() + 60000; renderRack(); }
+function rackBar(label, val, pct) {
+  pct = Math.max(0, Math.min(100, pct || 0));
+  return h('div', { class: 'rkb' }, [h('div', null, [h('span', { text: label }), h('b', { text: val })]), h('p', null, [h('i', { class: pct >= 90 ? 'bad' : pct >= 80 ? 'hot' : '', style: 'width:' + pct + '%' })])]);
+}
+function rackPair(a, b) { // « 21 / 32 Go »
+  var x = fmtB(a), y = fmtB(b), z = function (t) { return t.replace(/[.]0 /, ' '); }; x = z(x); y = z(y);
+  return x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] + ' / ' + y : x + ' / ' + y;
+}
+function rackSpark(key) {
+  var a = ((S.hist || {})[key] || []).slice(-120); if (a.length < 5) return null;
+  var t0 = a[0][0], w = (a[a.length - 1][0] - t0) || 1, max = Math.max(20, Math.max.apply(null, a.map(function (p) { return p[1] || 0; })) * 1.15);
+  var d = a.map(function (p, i) { return (i ? 'L' : 'M') + ((p[0] - t0) / w * 100).toFixed(1) + ' ' + (40 - (p[1] || 0) / max * 38).toFixed(1); }).join('');
+  var svg = sv('svg', { viewBox: '0 0 100 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  svg.appendChild(sv('path', { d: d + 'L100 40L0 40Z', class: 'a' })); svg.appendChild(sv('path', { d: d }));
+  return h('div', { class: 'rksp' }, [h('div', { class: 'rkcap', text: en() ? 'Recent CPU activity' : 'Activité récente du processeur' }), svg]);
+}
+function rackMach() {
+  var E = en(), l = [];
+  ((S.pve && S.pve.nodes) || []).forEach(function (n) {
+    var m = machOf(n.name), g = ((S.pve && S.pve.guests) || []).filter(function (x) { return x.node === n.name; });
+    l.push({ key: 'node:' + n.name, name: n.name, up: n.status === 'online', temp: m && m.up ? m.temp : null, ask: !m, cpu: (n.cpu || 0) * 100, mem: n.mem, max: n.maxmem, upt: n.uptime, foot: g.filter(function (x) { return x.status === 'running'; }).length + ' / ' + g.length + (E ? ' VM and LXC running' : ' VM et LXC en marche') });
+  });
+  soloMachines().forEach(function (m) { var c = m.containers || []; l.push({ key: 'm:' + m.ip, name: m.name, up: m.up, temp: m.up ? m.temp : null, cpu: m.cpuPct || 0, mem: m.mem, max: m.maxmem, upt: m.uptime, foot: c.length ? c.filter(function (x) { return x.state === 'running'; }).length + ' / ' + c.length + (E ? ' containers running' : ' conteneurs en marche') : (m.osName || '') }); });
+  if (!l.length && S.host) l.push({ key: 'docker', name: 'Docker', up: true, temp: null, cpu: S.host.cpuPct, mem: S.host.memUsed, max: S.host.memTotal, upt: 0, foot: '' });
+  return l.map(function (m) {
+    var t = m.temp != null ? Math.round(m.temp) : null;
+    var kids = [h('div', { class: 'rkh' }, [h('i', { class: m.up ? '' : 'off' }), h('b', { text: m.name }), h('span', t != null && t >= 70 ? { text: t >= 80 ? (E ? 'too hot' : 'trop chaud') : (E ? 'warm' : 'chaud'), style: 'font-weight:700;color:var(--' + (t >= 80 ? 'red' : 'amber') + ')' } : { text: m.up && m.upt ? upTxt(m.upt) : '' })])];
+    if (!m.up) kids.push(h('div', { class: 'rktemp none', text: E ? 'Not responding' : 'Ne répond pas' }));
+    else {
+      kids.push(t != null ? h('div', { class: 'rktemp' + (t >= 80 ? ' bad' : t >= 70 ? ' hot' : '') }, [document.createTextNode(String(t)), h('sup', { text: '°C' })])
+        : h('div', { class: 'rktemp none', text: m.ask ? (E ? 'Temperature: add this machine in Settings' : 'Température : ajoute cette machine dans les Réglages') : (E ? 'No temperature sensor' : 'Pas de capteur de température') }));
+      kids.push(rackBar(E ? 'CPU' : 'Processeur', Math.round(m.cpu) + ' %', m.cpu));
+      kids.push(rackBar(E ? 'Memory' : 'Mémoire', rackPair(m.mem, m.max), m.max ? m.mem / m.max * 100 : 0));
+      kids.push(rackSpark(m.key));
+    }
+    if (m.foot && m.up) kids.push(h('div', { class: 'rkf', text: m.foot }));
+    return h('div', { class: 'rkp rkmach' }, kids);
+  });
+}
+function rackDisk() {
+  var E = en(), by = {}, ord = [], add = function (n) { if (!by[n]) { by[n] = []; ord.push(n); } return by[n]; };
+  ((S.pve && S.pve.storage) || []).forEach(function (x) { if (x.maxdisk) add(x.node || 'Proxmox').push(rackBar(x.name, rackPair(x.disk, x.maxdisk), x.disk / x.maxdisk * 100)); });
+  soloMachines().forEach(function (m) { if (m.up) (m.disks || []).forEach(function (d) { if (d.total) add(m.name).push(rackBar(d.mount === '/' ? (E ? 'System' : 'Système') : d.mount, rackPair(d.used, d.total), d.used / d.total * 100)); }); });
+  (S.machines || []).forEach(function (m) { if (m.up) (m.drives || []).forEach(function (d) { var a = add(m.name); a.dr = a.dr || []; a.dr.push(h('div', { class: 'rkrow' }, [h('span', { text: d.dev }), h('b', { text: d.ok === false ? (E ? 'FAILING' : 'EN PANNE') : d.temp != null ? d.temp + ' °C' : 'OK', style: d.ok === false ? 'color:var(--red)' : '' })])); }); });
+  return ord.map(function (n) { var dr = by[n].dr; return h('div', { class: 'rkp rkmach' }, [h('div', { class: 'rkh' }, [h('b', { text: n })])].concat(by[n]).concat(dr ? [h('div', { style: 'margin-top:calc(var(--u)*12)' }, [h('div', { class: 'rkcap', text: E ? 'Physical drives' : 'Disques physiques' })].concat(dr))] : [])); });
+}
+function rackApps() {
+  var E = en(), svc = S.services.map(function (s) { var st = S.svcStatus[s.id]; return { n: s.name, c: !st ? 'na' : st.up ? '' : 'off' }; });
+  var con = S.containers.map(function (c) { return { n: c.name, c: c.state === 'running' ? '' : c.state === 'paused' ? 'na' : 'off', go: function () { rackCont(c); } }; });
+  var vms = ((S.pve && S.pve.guests) || []).filter(function (g) { return !g.template; }).map(function (g) { return { n: g.name || String(g.id), c: g.status === 'running' ? '' : 'na', go: S.cfg && S.cfg.pveAdmin ? function () { rackGuest(g); } : null }; });
+  return [['Services', svc, E ? ' responding' : ' répondent'], [E ? 'VM and LXC' : 'VM et LXC', vms, E ? ' running' : ' en marche'], ['Docker', con, E ? ' running' : ' en marche']].filter(function (x) { return x[1].length; }).map(function (x) {
+    var ok = x[1].filter(function (y) { return !y.c; }).length, all = x[0] !== 'Services' ? x[1].length : x[1].filter(function (y) { return y.c !== 'na'; }).length;
+    return h('div', { class: 'rkp', style: 'flex:1 1 0' }, [h('div', { class: 'rkh' }, [h('b', { text: x[0] }), h('span', { text: ok + ' / ' + all + x[2] })]), h('div', { class: 'rkapps' }, x[1].map(function (y) { return h(RACK.act && y.go ? 'button' : 'div', RACK.act && y.go ? { class: 't ' + y.c, onclick: y.go } : { class: 't ' + y.c }, [h('i'), h('span', { text: y.n, style: 'overflow:hidden;text-overflow:ellipsis' })]); }))]);
+  });
+}
+function rackSec() {
+  var E = en(), cs = (S.sec && S.sec.crowdsec) || {}, ag = (S.sec && S.sec.adguard && S.sec.adguard.stats) || null, out = [], side = [];
+  if (cs.enabled && !cs.error) {
+    var svg = sv('svg', { viewBox: '20 45 960 372', preserveAspectRatio: 'xMidYMid meet' }); svg.appendChild(sv('path', { d: WORLD_PATH, class: 'wland' }));
+    (cs.attacks || []).forEach(function (a) { if (a.lat == null) return; var x = projX(a.lon), y = projY(a.lat); svg.appendChild(sv('circle', { cx: x, cy: y, r: 11, class: 'p', opacity: .25 })); svg.appendChild(sv('circle', { cx: x, cy: y, r: 4 })); });
+    out.push(h('div', { class: 'rkp rkmap' }, [svg]));
+    side.push(h('div', { class: 'rkbig', text: String(cs.total || 0) }), h('div', { class: 'rkcap', text: E ? 'dangerous addresses on the CrowdSec list' : 'adresses dangereuses dans la liste CrowdSec' }));
+    side.push(h('div', { style: 'margin-top:calc(var(--u)*8)' }, (cs.topCountries || []).slice(0, 4).map(function (c) { return h('div', { class: 'rkrow' }, [h('span', { text: c.name || c.country || '?' }), h('b', { text: String(c.count) })]); })));
+  } else if (cs.error) side.push(h('div', { class: 'rkcap', text: E ? 'CrowdSec is not responding.' : 'CrowdSec ne répond pas.' }));
+  if (ag) side.push(h('div', { class: 'rkf', style: 'white-space:normal', text: (E ? 'AdGuard, 24 h: ' : 'AdGuard, 24 h : ') + (ag.blocked || 0) + (E ? ' of ' : ' sur ') + (ag.queries || 0) + (E ? ' requests blocked' : ' demandes bloquées') }));
+  if (side.length) out.push(h('div', { class: 'rkp rkside', style: out.length ? '' : 'flex:1' }, side));
+  return out;
+}
+function rackAlerts() {
+  var E = en(), a = S.alerts || [];
+  if (RK.err) a = [{ level: 'crit', source: 'Dashboard', text: E ? 'The screen can no longer reach the dashboard. It keeps trying every 10 seconds.' : 'L\'écran n\'arrive plus à joindre le dashboard. Il réessaie toutes les 10 secondes.' }].concat(a);
+  if (!a.length) return [h('div', { class: 'rkp', style: 'flex:1' }, [h('div', { class: 'rkok' }, [document.createTextNode(E ? 'All quiet' : 'Tout va bien'), h('small', { text: E ? 'No alert at the moment.' : 'Aucune alerte en ce moment.' })])])];
+  return [h('div', { style: 'flex:1;overflow:auto;scrollbar-width:none' }, a.map(function (x) { return h('div', { class: 'rkal ' + (x.level === 'crit' ? 'crit' : '') }, [h('b', { text: x.source || '' }), document.createTextNode(alertTxt(x.text))]); }))];
+}
+function renderRack() {
+  var E = en(), box = $('rack'), a = S.alerts || [], crit = a.filter(function (x) { return x.level === 'crit'; }).length, pages = rackPages();
+  if (RK.page !== 'alert' && !pages.some(function (p) { return p[0] === RK.page; })) RK.page = 'mach';
+  var old = box.querySelector('.rkm'), sx = old ? old.scrollLeft : 0, sy = old ? old.scrollTop : 0, same = RK.shown === RK.page; RK.shown = RK.page;
+  var d = new Date(), tabs = pages.map(function (p) { return h('button', { class: p[0] === RK.page ? 'on' : '', text: p[1], onclick: function () { rackGo(p[0], true); } }, null); });
+  tabs.forEach(function (b) { if (b.className === 'on' && RACK.rot) b.appendChild(h('u', { id: 'rku' })); });
+  if (RACK.act) tabs.push(h('button', { text: E ? 'Install' : 'Installer', onclick: function () { rackLeave('library'); } }));
+  if (!RACK.kiosk) tabs.push(h('button', { class: 'x', text: E ? 'Exit' : 'Quitter', onclick: rackExit }));
+  var lost = RK.err, st = h('button', { class: 'rks' + (lost || crit ? ' crit' : a.length ? ' warn' : ''), onclick: function () { rackGo('alert', true); } }, [h('i'), h('span', null, [document.createTextNode(lost ? (E ? 'Connection lost' : 'Connexion perdue') : a.length ? plur(a.length, E ? 'alert' : 'alerte', E ? 'alerts' : 'alertes') : (E ? 'All quiet' : 'Tout va bien')), h('small', { text: lost ? (E ? 'Old figures on screen' : 'Anciens chiffres affichés') : a.length ? (E ? 'Tap to read' : 'Touche pour lire') : (E ? 'No alert' : 'Aucune alerte') })])]);
+  var body = RK.page === 'alert' ? rackAlerts() : RK.page === 'disk' ? rackDisk() : RK.page === 'app' ? rackApps() : RK.page === 'sec' ? rackSec() : rackMach();
+  if (!body.length) body = [h('div', { class: 'rkp', style: 'flex:1' }, [h('div', { class: 'rkok' }, [document.createTextNode(E ? 'Nothing to show yet' : 'Rien à afficher pour l\'instant'), h('small', { text: E ? 'Connect Proxmox, Docker or a machine in the dashboard.' : 'Connecte Proxmox, Docker ou une machine dans le dashboard.' })])])];
+  clear(box);
+  box.appendChild(h('div', { class: 'rkl' }, [h('div', { class: 'rkc' }, [h('b', { id: 'rkh', text: rackTime(d) }), h('span', { text: d.toLocaleDateString(E ? 'en-CA' : 'fr-CA', { weekday: 'short', day: 'numeric', month: 'short' }) })]), st, h('div', { class: 'rkt' }, tabs)]));
+  var m = h('div', { class: 'rkm' }, body); box.appendChild(m); if (same) { m.scrollLeft = sx; m.scrollTop = sy; }
+}
+function rackTime(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function rackExit() { RACK.on = false; rackLock(); $('rka').classList.remove('on'); document.body.classList.remove('rackon'); $('rkn').classList.remove('on'); clearInterval(RK.timer); if (document.fullscreenElement) document.exitFullscreen(); try { setTheme(localStorage.getItem('nx_theme') || 'neon'); } catch (e) {} show('overview'); }
+function rackStart() {
+  rackLock();
+  RACK.on = true; S.view = 'rack'; document.body.classList.add('rackon');
+  if (RACK.theme) document.documentElement.setAttribute('data-theme', RACK.theme);
+  RK.at = Date.now(); renderRack(); clearInterval(RK.timer);
+  RK.timer = setInterval(function () {
+    var now = Date.now(), t = $('rkh'), hh = new Date().getHours(), u = $('rku'), pg = rackPages(), key = (S.alerts || []).filter(function (x) { return x.level === 'crit'; }).map(function (x) { return x.text; }).sort().join('|');
+    if ($('rka').classList.contains('on') || $('modal').style.display === 'flex') { if (now - RK.last > 60000) { $('rka').classList.remove('on'); if ($('m-no').onclick) $('m-no').onclick(); } else RK.at = now; return; }
+    if (now - RK.last > 60000) rackLock();
+    if (t) t.textContent = rackTime(new Date());
+    if (!RK.err && now > RK.hold && now - RK.born > 6 * 3600e3) { location.reload(); return; } // prend la nouvelle version après une mise à jour
+    $('rkn').classList.toggle('on', RACK.night && (hh >= 22 || hh < 7) && now > RK.hold && !key);
+    if (key && key !== RK.seen) { RK.seen = key; RK.hold = now + 30000; RK.page = 'alert'; RK.at = now; renderRack(); return; }
+    if (!key) RK.seen = '';
+    if (!RACK.rot) return;
+    if (now < RK.hold) { RK.at = now; if (u) u.style.width = '0'; return; }
+    if (u) u.style.width = Math.min(100, (now - RK.at) / RACK.rot / 10) + '%';
+    if (now - RK.at >= RACK.rot * 1000) { var i = -1; pg.forEach(function (p, j) { if (p[0] === RK.page) i = j; }); rackGo(pg[(i + 1) % pg.length][0]); }
+  }, 1000);
+}
+$('rack').addEventListener('pointerdown', function () { RK.hold = Date.now() + 60000; $('rkn').classList.remove('on'); });
+(function () { var x = 0, y = 0, b = $('rack'); // glisser du doigt pour changer de page
+  b.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  b.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y, m = b.querySelector('.rkm'), pg = rackPages(), i = -1;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) / 2 || !m || m.scrollWidth > m.clientWidth + 4) return;
+    pg.forEach(function (p, j) { if (p[0] === RK.page) i = j; }); rackGo(pg[(i + (dx < 0 ? 1 : -1) + pg.length) % pg.length][0], true);
+  }, { passive: true });
+})();
+window.addEventListener('hashchange', function () { if (/^#rack/.test(location.hash) && !RACK.on) location.reload(); });
+
+/* ---------- actions depuis l'écran tactile (option act=1, toujours avec le PIN) ---------- */
+function rackLock() { try { sessionStorage.removeItem('nx_pin'); } catch (e) {} } // le PIN n'est jamais gardé sur l'écran
+function rackPinReady() {
+  if (S.cfg && S.cfg.pinRequired) return true;
+  toast(en() ? 'Create a PIN first, in Settings' : 'Crée d\'abord un PIN, dans les Réglages', true); return false;
+}
+function rackSheet(name, state, acts) {
+  var box = $('rka'); clear(box);
+  var shut = function () { box.classList.remove('on'); };
+  box.appendChild(h('div', { class: 'rkp' }, [h('div', { class: 'rkh' }, [h('b', { text: name }), h('span', { text: state })]),
+    h('div', { class: 'rkbtns' }, acts.map(function (a) { return h('button', { class: a[2] || '', text: a[0], onclick: function () { shut(); if (rackPinReady()) { rackLock(); a[1](); } } }); })),
+    h('button', { text: en() ? 'Cancel' : 'Annuler', onclick: shut })]));
+  box.onclick = function (e) { if (e.target === box) shut(); };
+  box.classList.add('on');
+}
+function rackCont(c) {
+  var on = c.state === 'running', a = [];
+  if (on) { a.push([verb('restart'), function () { doAct(c, 'restart'); }]); if (!c.protected) a.push([verb('stop'), function () { doAct(c, 'stop'); }, 'bad']); }
+  else a.push([verb('start'), function () { doAct(c, 'start'); }]);
+  rackSheet(c.name, on ? (en() ? 'running' : 'en marche') : (en() ? 'stopped' : 'arrêté'), a);
+}
+function rackGuest(g) {
+  var on = g.status === 'running';
+  rackSheet(g.name + ' (' + g.id + ')', (g.type === 'lxc' ? 'LXC' : 'VM') + ', ' + (on ? (en() ? 'running' : 'en marche') : (en() ? 'stopped' : 'arrêtée')),
+    on ? [[verb('restart'), function () { pveAct(g, 'reboot'); }], [verb('stop'), function () { pveAct(g, 'shutdown'); }, 'bad']] : [[verb('start'), function () { pveAct(g, 'start'); }]]);
+}
+function rackLeave(view) { // ouvre le dashboard complet, puis revient tout seul
+  if (!rackPinReady()) return;
+  rackLock(); RACK.on = false; RACK.away = true; RK.last = Date.now(); clearInterval(RK.timer);
+  document.body.classList.remove('rackon'); document.body.classList.add('rackaway'); $('rkb').textContent = en() ? 'Back to the screen' : 'Retour à l\'écran';
+  render(); show(view); scrollTo(0, 0);
+  clearInterval(RK.idle); RK.idle = setInterval(function () { if (Date.now() - RK.last > 180000) rackBack(); }, 1000);
+}
+function rackBack() {
+  clearInterval(RK.idle); rackLock(); RACK.away = false; document.body.classList.remove('rackaway');
+  if ($('m-no').onclick) $('m-no').onclick(); $('cm').style.display = 'none'; $('rkv').classList.remove('on'); if (document.activeElement) document.activeElement.blur();
+  history.replaceState(null, '', RACK.hash); rackStart();
+}
+$('rkb').addEventListener('click', rackBack);
+['pointerdown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, function () { RK.last = Date.now(); }, true); });
+
+/* clavier à l'écran : seulement sur l'écran du rack (kiosk=1), où il n'y a pas de clavier */
+(function () {
+  var kb = $('rkv'), el = null, mode = 'num', up = false;
+  var L = { num: ['1234567890', '-_.,:/@#', '!?*+=$%&()'], abc: ['azertyuiop', 'qsdfghjklm', 'wxcvbn'] }, Q = { num: L.num, abc: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] };
+  function put(t) {
+    var v = el.value, a = v.length, b = a; try { if (el.selectionStart != null) { a = el.selectionStart; b = el.selectionEnd; } } catch (e) {}
+    if (t === null) { if (a === b) a = Math.max(0, a - 1); t = ''; }
+    el.value = v.slice(0, a) + t + v.slice(b);
+    try { el.setSelectionRange(a + t.length, a + t.length); } catch (e) {}
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function key(t, fn, w, c) { return h('button', { type: 'button', text: t, class: c || '', style: w ? 'flex:' + w : '', onclick: fn }); }
+  function draw() {
+    clear(kb); var rows = (en() ? Q : L)[mode];
+    rows.forEach(function (r, i) {
+      var ks = r.split('').map(function (c) { var k = up && mode === 'abc' ? c.toUpperCase() : c; return key(k, function () { put(k); if (up === 1) { up = false; draw(); } }); });
+      if (i === 2 && mode === 'abc') ks.unshift(key(en() ? 'Shift' : 'Maj', function () { up = up === 1 ? 2 : up ? false : 1; draw(); }, 1.6, up ? 'on' : ''));
+      if (i === 2) ks.push(key(en() ? 'Delete' : 'Effacer', function () { put(null); }, 1.8));
+      kb.appendChild(h('div', null, ks));
+    });
+    kb.appendChild(h('div', null, [key(mode === 'num' ? 'ABC' : '123', function () { mode = mode === 'num' ? 'abc' : 'num'; draw(); }, 1.5), key(en() ? 'Space' : 'Espace', function () { put(' '); }, 4),
+      key('OK', function () { var t = el; hide(); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); t.blur(); }, 2, 'on')]));
+  }
+  function hide() { kb.classList.remove('on'); document.body.classList.remove('rkkb'); el = null; }
+  kb.addEventListener('pointerdown', function (e) { e.preventDefault(); }); kb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  document.addEventListener('focusin', function (e) {
+    if (!RACK.kiosk || !(RACK.on || RACK.away)) return;
+    var t = e.target, ok = t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'password', 'search', 'number', 'url', 'email', 'tel', ''].indexOf(t.getAttribute('type') || '') >= 0);
+    if (!ok || t.readOnly) return hide();
+    t.setAttribute('inputmode', 'none'); el = t; mode = t.type === 'password' || t.type === 'number' ? 'num' : 'abc'; up = false; draw();
+    kb.classList.add('on'); document.body.classList.add('rkkb'); setTimeout(function () { if (el === t) t.scrollIntoView({ block: 'center' }); }, 50);
+  });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (el && document.activeElement !== el) hide(); }, 80); });
+})();
 
 /* ---------- démarrage ---------- */
 document.querySelectorAll('.nav-btn').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-view')); }); });
@@ -2398,6 +2670,7 @@ api('/api/config').then(function (c) {
   $('title').textContent = c.title || 'Dashboard Monitoring Home Lab';
   if (c.user) { $('user').style.display = 'inline-block'; $('user').textContent = c.user; }
   setupAi(); loadModels(); tick(); setInterval(tick, 10000); loadUpdate(false);
+  if (RACK.on) { rackStart(); return; }
   var v = (location.hash || '').slice(1); show(['overview', 'services', 'containers', 'security', 'proxmox', 'console', 'library', 'ai'].indexOf(v) >= 0 ? v : 'overview');
 }).catch(function (e) { toast('Impossible de charger la configuration : ' + e.message, true); });
 })();
