@@ -117,7 +117,9 @@ systemctl enable rack-ecran.service
 systemctl restart rack-ecran.service
 echo "==> Démarrage de l'affichage (jusqu'à 40 secondes)"
 OK=0; for _ in $(seq 20); do sleep 2; if pgrep -u "$U" -f -- --kiosk >/dev/null 2>&1; then OK=1; break; fi; done
-grep -qsx connected /sys/class/drm/card*-*/status || echo "Attention : aucun écran détecté sur la sortie vidéo. Vérifie le câble HDMI et l'alimentation de l'écran."
-if [ "$OK" = 1 ]; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
+if [ "$OK" = 1 ] && ! grep -qsx connected /sys/class/drm/card*-*/status; then
+  echo "Le dashboard tourne, mais aucun écran n'est détecté sur CETTE machine ($(hostname))."
+  echo "Vérifie que l'écran est bien branché ici en HDMI et qu'il est alimenté. S'il est sur une autre machine : enlève d'ici avec --remove, puis lance le script là-bas."
+elif [ "$OK" = 1 ]; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
 elif systemctl is-active --quiet rack-ecran.service; then echo "L'affichage tourne, mais le navigateur attend le dashboard. Vérifie que cette adresse répond : ${URL%%#*}"
 else echo "L'affichage n'a pas démarré. Voir : journalctl -u rack-ecran -n 40 --no-pager"; exit 1; fi
