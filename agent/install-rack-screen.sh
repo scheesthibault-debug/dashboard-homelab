@@ -15,7 +15,7 @@ if [ "${1:-}" = "--remove" ]; then
   systemctl disable --now rack-ecran.service 2>/dev/null || true
   rm -f "$SVC" "$BIN" "$AUTO"; systemctl daemon-reload
   systemctl start getty@tty1.service 2>/dev/null || true
-  if id "$U" >/dev/null 2>&1; then userdel -r "$U" 2>/dev/null || echo "Le compte $U est resté : sudo userdel -r $U"; fi
+  if id "$U" >/dev/null 2>&1; then rm -rf "/etc/systemd/system/user-$(id -u "$U").slice.d/rack-ecran.conf"; rmdir "/etc/systemd/system/user-$(id -u "$U").slice.d" 2>/dev/null || true; systemctl daemon-reload; userdel -r "$U" 2>/dev/null || echo "Le compte $U est resté : sudo userdel -r $U"; fi
   echo "Écran de rack enlevé."; exit 0
 fi
 
@@ -78,7 +78,7 @@ EOF
   exit 0
 fi
 
-LIMITE=""; [ "$PVE" = 0 ] || LIMITE=$'MemoryMax=900M\nOOMScoreAdjust=900'
+LIMITE=""; [ "$PVE" = 0 ] || LIMITE='OOMScoreAdjust=900' # si la mémoire manque, c'est le navigateur qui s'arrête, pas une VM
 VT=""; case "$(cage -h 2>&1 || true)" in *"Allow VT"*) VT="-s ";; esac # Ctrl+Alt+F2 redonne une console
 
 cat > "$SVC" <<EOF
@@ -107,9 +107,17 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
+if [ "$PVE" = 1 ]; then
+  # la session du compte sort du service : la limite de mémoire se met donc sur le compte
+  TR="user-$(id -u "$U").slice"; mkdir -p "/etc/systemd/system/$TR.d"
+  printf '[Slice]\nMemoryMax=900M\n' > "/etc/systemd/system/$TR.d/rack-ecran.conf"
+fi
 systemctl daemon-reload
 systemctl enable rack-ecran.service
 systemctl restart rack-ecran.service
-sleep 4
-if systemctl is-active --quiet rack-ecran.service; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
-else echo "L'affichage n'a pas démarré. Voir : sudo journalctl -u rack-ecran -n 40"; exit 1; fi
+echo "==> Démarrage de l'affichage (jusqu'à 40 secondes)"
+OK=0; for _ in $(seq 20); do sleep 2; if pgrep -u "$U" -f -- --kiosk >/dev/null 2>&1; then OK=1; break; fi; done
+grep -qsx connected /sys/class/drm/card*-*/status || echo "Attention : aucun écran détecté sur la sortie vidéo. Vérifie le câble HDMI et l'alimentation de l'écran."
+if [ "$OK" = 1 ]; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
+elif systemctl is-active --quiet rack-ecran.service; then echo "L'affichage tourne, mais le navigateur attend le dashboard. Vérifie que cette adresse répond : ${URL%%#*}"
+else echo "L'affichage n'a pas démarré. Voir : journalctl -u rack-ecran -n 40 --no-pager"; exit 1; fi
