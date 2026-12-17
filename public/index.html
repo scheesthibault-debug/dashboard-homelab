@@ -321,7 +321,7 @@ html[data-theme=pro] .dot.down,html[data-theme=verre] .dot.down{box-shadow:none}
 .libprog .ph b{font-weight:600}.libprog .ph b.ok{color:#4ade80}.libprog .ph b.er{color:#f87171}
 .libout{margin:0;height:300px;overflow:auto;background:#000;color:#cfe;padding:8px 10px;font:11px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 
-body.hideip .ipx{filter:blur(6px);user-select:none}
+body.hideip .ipx{filter:blur(6px);user-select:none}body.hideip .rkad input:not(:focus):not(:placeholder-shown){color:transparent;text-shadow:0 0 9px var(--text)}
 .libbar-ph{display:none}
 .libpb{height:8px;background:#0a1626;border:1px solid #1d3a4f;margin:8px 10px 2px;overflow:hidden}
 .libpb i{display:block;height:100%;width:3%;background:linear-gradient(90deg,var(--cyan,#22d3ee),var(--mag,#e879f9));transition:width .6s ease}
@@ -2466,9 +2466,9 @@ function openSettings() {
     getPin().then(function (pin) { if (pin === null) return; rackSend({ op: 'addr', addr: v }, pin).then(function (j) { if (!j.addr) rkBase = location.origin; rkAd.blur(); rkShow(j); toast(E ? 'Address saved' : 'Adresse enregistrée'); }).catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); }); });
   };
   rkAd.addEventListener('keydown', function (e) { if (e.key === 'Enter') rkSet(); });
-  var rkCopy = function () { var ok = function () { toast(E ? 'Address copied' : 'Adresse copiée'); }, man = function () { var r = document.createRange(); r.selectNodeContents(rkUrl); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; if (navigator.clipboard) navigator.clipboard.writeText(rkUrl.textContent).then(ok, man); else man(); };
+  var rkCopy = function () { var ok = function () { toast(E ? 'Address copied' : 'Adresse copiée'); }, man = function () { var ta = h('textarea', { style: 'position:fixed;top:0;left:0;opacity:0' }); ta.value = rkUrl.textContent; document.body.appendChild(ta); ta.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} ta.remove(); }; if (navigator.clipboard) navigator.clipboard.writeText(rkUrl.textContent).then(ok, man); else man(); };
   var rkUrl = h('code', { class: 'rkurl' }), rkHash = function (k) { return '#rack?theme=' + rk.theme + '&lang=' + (E ? 'en' : 'fr') + '&rot=' + rk.rot + (rk.night ? '&night=1' : '') + (rk.act ? '&act=1' : '') + (rk.veille !== '0' ? '&veille=' + rk.veille : '') + (k ? '&kiosk=1' : ''); };
-  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} rkUrl.textContent = rkBase + '/' + rkHash(true);
+  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} var rm = /^(https?:\/\/)([^:\/]+)(.*)$/.exec(rkBase) || ['', '', rkBase, '']; clear(rkUrl); rkUrl.appendChild(document.createTextNode(rm[1])); rkUrl.appendChild(h('span', { class: 'ipx', text: rm[2] })); rkUrl.appendChild(document.createTextNode(rm[3] + '/' + rkHash(true)));
     rkWarn.textContent = /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^/.:]+(:\d+)?$|[^/:]+\.(local|lan|home|internal)(:\d+)?$)/i.test(rkBase) ? '' : (E ? 'This address goes through the Internet. For the rack screen, type the local address of your server above.' : 'Cette adresse passe par Internet. Pour l\'écran du rack, écris l\'adresse locale de ton serveur juste au-dessus.'); };
   var rkSel = function (key, opts, label) { var s = h('select', { 'aria-label': label, onchange: function () { rk[key] = s.value; rkSave(); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); s.value = rk[key]; return s; };
   rkSave(); api('/api/rack').then(rkShow).catch(function (e) { rkSt.textContent = e.message; });
