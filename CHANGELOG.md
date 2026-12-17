@@ -4,6 +4,10 @@
 
 ## 🇬🇧 English
 
+### 1.6.3
+- Rack screen: the **Install** button is removed, so the screen always stays on the rack view. Installing is done from the normal dashboard.
+- The screen script keeps the dashboard on one screen when the device sees several.
+
 ### 1.6.2
 - Update: the check and the download now try several times and use a second way to reach GitHub, so a short network problem no longer blocks them.
 
@@ -44,6 +48,10 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.3
+- Écran de rack : le bouton **Installer** est retiré, l'écran reste donc toujours sur la vue rack. On installe depuis le dashboard normal.
+- Le script de l'écran garde le dashboard sur un seul écran quand l'appareil en voit plusieurs.
 
 ### 1.6.2
 - Mise à jour : la vérification et le téléchargement font plusieurs essais et ont un deuxième chemin vers GitHub. Une petite coupure ne les bloque plus.

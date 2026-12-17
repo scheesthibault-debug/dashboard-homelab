@@ -178,7 +178,7 @@ More detail and troubleshooting: [README.md](README.md). What changed in each ve
 
 **In a browser, on any screen:** **Settings → Rack screen → Open**. Pick the style and the time between pages there, then open the address it gives you on the tablet or TV. Tap to change page.
 
-**Actions by touch:** they are off by default. Turn on **Allow actions** to start, stop, restart and install apps from the screen. The PIN is asked for with an on-screen keyboard and is not kept. After 3 minutes without a touch, the screen goes back to the rack view. Anyone in front of the screen can read your machine names, so think about where you put it.
+**Actions by touch:** they are off by default. Turn on **Allow actions** to start, stop and restart apps from the screen. The PIN is asked for with an on-screen keyboard and is not kept. After 3 minutes without a touch, the screen goes back to the rack view. Anyone in front of the screen can read your machine names, so think about where you put it.
 
 **Keep it local:** if you open the dashboard through a domain name, type the local address of your server (for example `http://192.168.1.10:7575`) under **Local address of the server** and save. The address for the screen then uses it.
 
@@ -381,7 +381,7 @@ Plus de détails et dépannage : [README.md](README.md). Ce qui change à chaque
 
 **Dans un navigateur, sur n'importe quel écran :** **Réglages → Écran de rack → Ouvrir**. Choisis-y le style et le temps entre les pages, puis ouvre l'adresse affichée sur la tablette ou la télé. Touche pour changer de page.
 
-**Actions au toucher :** elles sont désactivées par défaut. Active **Autoriser les actions** pour démarrer, arrêter, redémarrer et installer des applis depuis l'écran. Le PIN est demandé avec un clavier à l'écran et il n'est pas gardé. Après 3 minutes sans toucher, l'écran revient à la vue rack. Toute personne devant l'écran peut lire le nom de tes machines, alors réfléchis à l'endroit où tu le mets.
+**Actions au toucher :** elles sont désactivées par défaut. Active **Autoriser les actions** pour démarrer, arrêter et redémarrer des applis depuis l'écran. Le PIN est demandé avec un clavier à l'écran et il n'est pas gardé. Après 3 minutes sans toucher, l'écran revient à la vue rack. Toute personne devant l'écran peut lire le nom de tes machines, alors réfléchis à l'endroit où tu le mets.
 
 **Le garder en local :** si tu ouvres le dashboard par un nom de domaine, écris l'adresse locale de ton serveur (par exemple `http://192.168.1.10:7575`) dans **Adresse locale du serveur**, puis enregistre. L'adresse pour l'écran l'utilisera.
 
