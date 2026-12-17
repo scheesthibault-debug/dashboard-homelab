@@ -4,6 +4,8 @@
 # L'adresse se copie dans Réglages > Écran de rack (garde les guillemets).
 # Pour l'enlever : sudo bash install-rack-screen.sh --remove
 # Pour Raspberry Pi OS ou Debian. Sans bureau, le navigateur tourne avec un compte sans droits (rackecran).
+# Sur un serveur Proxmox (NUC, Dell, Lenovo...), ajoute --proxmox à la fin : l'écran HDMI affiche alors le dashboard
+# au lieu de la console de Proxmox, et la mémoire du navigateur est limitée pour protéger les VM.
 # Avec un bureau, il s'ouvre en plein écran à l'ouverture de la session.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Lance-le avec sudo."; exit 1; }
@@ -20,17 +22,30 @@ fi
 URL="${1:-}"
 [[ "$URL" =~ ^https?://[A-Za-z0-9.:-]+/\#rack(\?[A-Za-z0-9=\&]*)?$ ]] || { echo "Donne l'adresse affichée dans Réglages > Écran de rack, entre guillemets."; exit 1; }
 command -v apt-get >/dev/null || { echo "Ce script est pour Raspberry Pi OS Lite ou Debian."; exit 1; }
-[ ! -d /etc/pve ] || { echo "C'est un serveur Proxmox : utilise un Raspberry Pi à part pour l'écran."; exit 1; }
+PVE=0; [ ! -d /etc/pve ] || PVE=1
+if [ "$PVE" = 1 ] && [ "${2:-}" != "--proxmox" ]; then
+  echo "C'est un serveur Proxmox. Le navigateur y utilisera environ 500 Mo de mémoire, et l'écran HDMI n'affichera plus la console."
+  echo "Pour continuer quand même, relance la même commande avec --proxmox à la fin."; exit 1
+fi
+if [ "$PVE" = 1 ]; then
+  LIBRE=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+  [ "$LIBRE" -ge 1000 ] || { echo "Il reste seulement $LIBRE Mo de mémoire libre sur ce serveur : c'est trop juste, les VM pourraient en souffrir."; exit 1; }
+fi
 BUREAU=0
 if systemctl is-enabled display-manager.service >/dev/null 2>&1 || systemctl is-active display-manager.service >/dev/null 2>&1; then BUREAU=1; fi
 . /etc/os-release
 [ "${ID:-}" != "ubuntu" ] || { echo "Ubuntu fournit Chromium autrement : prends Raspberry Pi OS Lite ou Debian."; exit 1; }
 
 echo "==> Installation de l'affichage et du navigateur"
-apt-get update
-apt-get install -y curl fonts-dejavu-core
-[ "$BUREAU" = 1 ] || apt-get install -y cage
-apt-get install -y chromium || apt-get install -y chromium-browser
+apt-get update || echo "Certaines sources ne répondent pas, je continue."
+PAQ=(curl fonts-dejavu-core); OPT=()
+[ "$BUREAU" = 1 ] || PAQ+=(cage dbus libpam-systemd)
+if apt-cache show chromium >/dev/null 2>&1; then PAQ+=(chromium); else PAQ+=(chromium-browser); fi
+if [ "$PVE" = 1 ]; then
+  PAQ+=(chromium-sandbox libgl1-mesa-dri); OPT=(--no-install-recommends)
+  if apt-get -s install "${OPT[@]}" "${PAQ[@]}" | grep -q '^Remv'; then echo "L'installation retirerait des paquets de Proxmox : j'arrête, rien n'a été changé."; exit 1; fi
+fi
+apt-get install -y "${OPT[@]}" "${PAQ[@]}"
 CH="$(command -v chromium || command -v chromium-browser)"
 
 if [ "$BUREAU" = 0 ]; then
@@ -38,15 +53,17 @@ id "$U" >/dev/null 2>&1 || useradd -m -s /usr/sbin/nologin "$U"
 for g in video render input; do if getent group "$g" >/dev/null; then usermod -aG "$g" "$U"; fi; done
 fi
 
+WL=""; [ "$BUREAU" = 1 ] || WL="--ozone-platform=wayland " # cage est un affichage Wayland
 cat > "$BIN" <<EOF
 #!/bin/bash
 # attend que le dashboard réponde, sinon le navigateur resterait sur une page d'erreur
 until curl -fsS -m 5 -o /dev/null '${URL%%#*}'; do sleep 5; done
-exec '$CH' --kiosk --ozone-platform-hint=auto --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble --password-store=basic --overscroll-history-navigation=0 --disable-pinch '$URL'
+exec '$CH' --kiosk $WL--no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble --password-store=basic --overscroll-history-navigation=0 --disable-pinch '$URL'
 EOF
 chmod 755 "$BIN"
 
 if [ "$BUREAU" = 1 ]; then
+  mkdir -p "$(dirname "$AUTO")"
   cat > "$AUTO" <<EOF
 [Desktop Entry]
 Type=Application
@@ -56,6 +73,9 @@ EOF
   echo "Terminé. Redémarre la machine : le dashboard s'ouvrira en plein écran avec le bureau."
   exit 0
 fi
+
+LIMITE=""; [ "$PVE" = 0 ] || LIMITE=$'MemoryMax=900M\nOOMScoreAdjust=900'
+VT=""; case "$(cage -h 2>&1 || true)" in *"Allow VT"*) VT="-s ";; esac # Ctrl+Alt+F2 redonne une console
 
 cat > "$SVC" <<EOF
 [Unit]
@@ -76,7 +96,8 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
-ExecStart=$(command -v cage) -- $BIN
+ExecStart=$(command -v cage) $VT-- $BIN
+$LIMITE
 Restart=always
 RestartSec=5
 [Install]
