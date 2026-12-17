@@ -15,6 +15,12 @@ command -v python3 >/dev/null && command -v curl >/dev/null || { apt-get update;
 command -v nft >/dev/null || { apt-get update; apt-get install -y nftables; }
 
 echo "==> Pare-feu : port(s) $PORTS réservés à $DASH"
+# Le dashboard tourne sur CETTE machine, dans Docker : ses requêtes arrivent depuis le réseau Docker, pas depuis $DASH
+LOCALDOCKER=""
+if ip -4 -o addr show 2>/dev/null | grep -qw "inet $DASH"; then
+  LOCALDOCKER="    tcp dport 8098 ip saddr 172.16.0.0/12 accept"$'\n'
+  echo "    (le dashboard est sur cette machine : réseau Docker autorisé aussi)"
+fi
 mkdir -p /etc/ia-pi
 cat > /etc/ia-pi/acces.nft <<EOF
 table inet ia_pi
@@ -24,7 +30,7 @@ table inet ia_pi {
     type filter hook input priority -10; policy accept;
     iif "lo" accept
     tcp dport { $PORTS } ip saddr $DASH accept
-    tcp dport { $PORTS } drop
+$LOCALDOCKER    tcp dport { $PORTS } drop
   }
 }
 EOF
