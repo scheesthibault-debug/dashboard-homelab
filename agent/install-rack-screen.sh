@@ -29,6 +29,10 @@ if [ "$PVE" = 1 ] && [ "${2:-}" != "--proxmox" ]; then
 fi
 if [ "$PVE" = 1 ]; then
   LIBRE=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+  # MemAvailable compte déjà la mémoire tampon comme libre, mais pas le cache ZFS : on l'ajoute
+  ARC=/proc/spl/kstat/zfs/arcstats
+  if [ -r "$ARC" ]; then LIBRE=$((LIBRE + $(awk '$1=="size"{s=$3} $1=="c_min"{m=$3} END{d=s-m; print (d>0)?int(d/1048576):0}' "$ARC"))); fi
+  echo "Mémoire disponible, tampon compris : $LIBRE Mo"
   [ "$LIBRE" -ge 1000 ] || { echo "Il reste seulement $LIBRE Mo de mémoire libre sur ce serveur : c'est trop juste, les VM pourraient en souffrir."; exit 1; }
 fi
 BUREAU=0
