@@ -6,13 +6,35 @@ mkdir -p /etc/hl-agent
 chmod 600 /etc/hl-agent/token
 cat > /usr/local/bin/hl-agent.py <<'PYEOF'
 #!/usr/bin/env python3
-import os, re, subprocess, threading, hmac, sys, time, select
+import json, os, re, shlex, socket, subprocess, threading, hmac, sys, time, select
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 TOKEN = open('/etc/hl-agent/token').read().strip()
 RAW = 'https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/'
 DIRS = {'c': 'ct/', 'v': 'vm/', 't': 'tools/pve/'}
 SLUG = re.compile(r'^[a-z0-9][a-z0-9._-]{0,60}$')
 LOCK = threading.Lock()
+
+NODE = re.compile(r'^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$')
+ENVK = re.compile(r'^(mode|PHS_SILENT|DIAGNOSTICS|TERM|LANG|DEBIAN_FRONTEND|var_[a-z]+)$')
+
+def node_ip(node):
+    # None = cet ordinateur ; sinon l'adresse du membre du cluster, lue dans Proxmox
+    if not good(node, NODE.pattern): raise ValueError('ordinateur invalide')
+    if node == socket.gethostname().split('.')[0]: return None
+    try:
+        with open('/etc/pve/.members') as f: m = json.load(f).get('nodelist', {}).get(node)
+    except (OSError, ValueError): m = None
+    if not m: raise ValueError(node + ' ne fait pas partie du cluster')
+    if not m.get('online') or not m.get('ip'): raise ValueError(node + ' est hors ligne')
+    return m['ip']
+
+def remote(cmd, env, node, ip):
+    # meme methode que Proxmox entre ses serveurs : ssh root, cle du serveur verifiee
+    opts = ['-tt', '-e', 'none', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=30', '-o', 'HostKeyAlias=' + node]
+    kh = '/etc/pve/nodes/%s/ssh_known_hosts' % node
+    if os.path.exists(kh): opts += ['-o', 'UserKnownHostsFile=' + kh, '-o', 'GlobalKnownHostsFile=none']
+    e = ['%s=%s' % (k, shlex.quote(v)) for k, v in env.items() if ENVK.match(k)]
+    return shlex.join(['ssh'] + opts + ['root@' + ip, '--', 'env ' + ' '.join(e) + ' bash -c ' + shlex.quote(cmd)])
 
 def good(v, pat):
     return isinstance(v, str) and re.fullmatch(pat, v) is not None
@@ -31,6 +53,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == '/ping': return self._send(200, 'ok')
         self._send(404, 'inconnu')
     def _run(self, shell_cmd, env, label):
+        if self.ip: shell_cmd = remote(shell_cmd, env, self.node, self.ip); label += ' sur ' + self.node
         self.send_response(200); self.send_header('Content-Type', 'text/plain; charset=utf-8')
         self.send_header('Cache-Control', 'no-store'); self.end_headers()
         p = subprocess.Popen(['script', '-qefc', shell_cmd, '/dev/null'],
@@ -57,14 +80,19 @@ class H(BaseHTTPRequestHandler):
         sys.stderr.write('%s %s exit=%d\n' % (time.strftime('%F %T'), label, rc)); sys.stderr.flush()
     def do_POST(self):
         if not self._auth(): return self._send(401, 'refuse')
+        onnode = self.path.startswith('/node/')
+        if onnode: self.path = self.path[5:]
+        self.node, self.ip = '', None
         if self.path not in ('/deploy', '/update-host', '/update-guest'): return self._send(404, 'inconnu')
-        import json
         try:
             n = int(self.headers.get('content-length', '0'))
             if n > 4096: raise ValueError()
             b = json.loads(self.rfile.read(n) or b'{}')
         except Exception:
             return self._send(400, 'JSON invalide')
+        if onnode:
+            try: self.node = b.get('node'); self.ip = node_ip(self.node)
+            except ValueError as e: return self._send(400, str(e))
         if self.path == '/update-host':
             if not LOCK.acquire(blocking=False): return self._send(409, 'une operation est deja en cours')
             try:

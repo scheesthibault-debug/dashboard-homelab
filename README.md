@@ -120,6 +120,10 @@ HOST_AGENT_URL=http://YOUR_PROXMOX_IP:8099
 HOST_AGENT_TOKEN=your_agent_token
 ```
 
+**Several servers?** Join them in a Proxmox cluster (*Datacenter → Cluster*): they all appear in the dashboard, and every install screen asks *which computer* to use. The agent is needed on **one** server only: it reaches the others through the cluster's own SSH access. Upgrading from a version before 1.5.0: run `install-agent.sh` again (your token does not change).
+
+You can manage everything from any device with a browser, Windows included: nothing to install on it.
+
 #### 5. Docker API
 
 The compose stack ships with a locked-down `docker-proxy` (`tecnativa/docker-socket-proxy`) on an internal network. It can list containers and run start / stop / restart / pause / unpause — nothing else (no images, volumes, networks, or exec).
@@ -309,6 +313,10 @@ Cet agent lance des installations en root sur ton serveur Proxmox : installe-le 
 HOST_AGENT_URL=http://IP_DE_TON_PROXMOX:8099
 HOST_AGENT_TOKEN=ton_token_agent
 ```
+
+**Plusieurs serveurs ?** Relie-les dans un cluster Proxmox (*Datacenter → Cluster*) : ils apparaissent tous dans le dashboard, et chaque écran d'installation demande *sur quel ordinateur*. L'agent est nécessaire sur **un seul** serveur : il atteint les autres par l'accès SSH du cluster. Si tu viens d'une version avant la 1.5.0, relance `install-agent.sh` (ton jeton ne change pas).
+
+Tu peux tout gérer depuis n'importe quel appareil avec un navigateur, Windows compris : rien à installer dessus.
 
 #### 5. API Docker
 

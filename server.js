@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.4.1';
+const VERSION = '1.5.0';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -974,7 +974,7 @@ async function checkUpdate(force) {
   try {
     const j = JSON.parse((await ghGet('api.github.com', '/repos/' + UPDATE_REPO + '/releases/latest', 2e6)).toString('utf8'));
     const tag = String(j.tag_name || '');
-    data = Object.assign(base, { latest: tag.replace(/^v/, ''), tag, notes: String(j.body || '').slice(0, 4000), available: /^v\d+\.\d+\.\d+$/.test(tag) && verCmp(tag, VERSION) > 0 });
+    data = Object.assign(base, { latest: tag.replace(/^v/i, ''), tag, notes: String(j.body || '').slice(0, 4000), available: /^v\d+\.\d+\.\d+$/i.test(tag) && verCmp(tag, VERSION) > 0 });
   } catch (e) { data = Object.assign(base, e.status === 404 ? { none: true } : { error: e.message }); }
   data.checkedAt = Date.now();
   updCache = { at: Date.now(), data };
@@ -1288,40 +1288,39 @@ function libDeploy(res, b) {
       out[k] = String(v[k]);
     }
   }
-  let u; try { u = new URL(AGENT_URL + '/deploy'); } catch (e) { return json(res, 500, { error: 'HOST_AGENT_URL invalide' }); }
-  const body = JSON.stringify({ type: t, slug: String(slug), auto: !!b.auto, vars: out });
-  const rq = (u.protocol === 'https:' ? https : http).request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'x-agent-token': AGENT_TOKEN }, rejectUnauthorized: false }, (r) => {
-    res.writeHead(r.statusCode, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-    r.pipe(res);
-  });
-  rq.on('error', (e) => { if (!res.headersSent) json(res, 502, { error: 'Agent injoignable : ' + e.message }); else res.end('\n[erreur : agent injoignable]\n'); });
-  rq.end(body);
+  return agentCall(res, '/deploy', { type: t, slug: String(slug), auto: !!b.auto, vars: out }, b.node);
 }
 
-function guestUpdate(res, b) {
+/* Envoie une opération à l'agent. Avec plusieurs serveurs dans le cluster, on précise lequel (/node/...) :
+   un ancien agent ne connaît pas ce chemin et refuse, au lieu d'installer au mauvais endroit. */
+async function agentCall(res, chemin, payload, node) {
   if (!AGENT_URL || !AGENT_TOKEN) return json(res, 503, { error: 'Agent hôte non configuré (HOST_AGENT_URL / HOST_AGENT_TOKEN)' });
+  const pve = await getProxmox(), nodes = pve.nodes || [];
+  if (node !== undefined && node !== '') {
+    const n = nodes.find((x) => x.name === node);
+    if (!n) return json(res, 400, { error: 'Ordinateur introuvable dans Proxmox' });
+    if (n.status !== 'online') return json(res, 400, { error: node + ' est hors ligne' });
+  } else if (nodes.length > 1) return json(res, 400, { error: 'Choisis un ordinateur' });
+  const multi = nodes.length > 1;
+  if (multi) { chemin = '/node' + chemin; payload = Object.assign({}, payload, { node }); }
+  let u; try { u = new URL(AGENT_URL + chemin); } catch (e) { return json(res, 500, { error: 'HOST_AGENT_URL invalide' }); }
+  const body = JSON.stringify(payload);
+  const rq = (u.protocol === 'https:' ? https : http).request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'x-agent-token': AGENT_TOKEN }, rejectUnauthorized: false }, (r) => {
+    if (multi && r.statusCode === 404) { r.resume(); return json(res, 409, { error: 'L\'agent Proxmox est trop ancien pour choisir l\'ordinateur : relance install-agent.sh sur le Proxmox où il est installé (README, Configuration 4)' }); }
+    res.writeHead(r.statusCode, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+    r.pipe(res);
+  });
+  rq.on('error', (e) => { if (!res.headersSent) json(res, 502, { error: 'Agent injoignable : ' + e.message }); else res.end('\n[erreur : agent injoignable]\n'); });
+  rq.end(body);
+}
+async function guestUpdate(res, b) {
   const vmid = String((b && b.vmid) || ''), kind = b && b.kind;
   if (!/^\d{1,9}$/.test(vmid) || (kind !== 'lxc' && kind !== 'qemu')) return json(res, 400, { error: 'Machine invalide' });
-  let u; try { u = new URL(AGENT_URL + '/update-guest'); } catch (e) { return json(res, 500, { error: 'HOST_AGENT_URL invalide' }); }
-  const body = JSON.stringify({ vmid: vmid, kind: kind });
-  const rq = (u.protocol === 'https:' ? https : http).request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'x-agent-token': AGENT_TOKEN }, rejectUnauthorized: false }, (r) => {
-    res.writeHead(r.statusCode, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-    r.pipe(res);
-  });
-  rq.on('error', (e) => { if (!res.headersSent) json(res, 502, { error: 'Agent injoignable : ' + e.message }); else res.end('\n[erreur : agent injoignable]\n'); });
-  rq.end(body);
+  const g = ((await getProxmox()).guests || []).find((x) => String(x.id) === vmid && x.type === kind);
+  if (!g) return json(res, 404, { error: 'Machine introuvable' });
+  return agentCall(res, '/update-guest', { vmid, kind }, g.node);   // toujours là où elle tourne
 }
-function hostUpdate(res) {
-  if (!AGENT_URL || !AGENT_TOKEN) return json(res, 503, { error: 'Agent hôte non configuré (HOST_AGENT_URL / HOST_AGENT_TOKEN)' });
-  let u; try { u = new URL(AGENT_URL + '/update-host'); } catch (e) { return json(res, 500, { error: 'HOST_AGENT_URL invalide' }); }
-  const body = '{}';
-  const rq = (u.protocol === 'https:' ? https : http).request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'x-agent-token': AGENT_TOKEN }, rejectUnauthorized: false }, (r) => {
-    res.writeHead(r.statusCode, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-    r.pipe(res);
-  });
-  rq.on('error', (e) => { if (!res.headersSent) json(res, 502, { error: 'Agent injoignable : ' + e.message }); else res.end('\n[erreur : agent injoignable]\n'); });
-  rq.end(body);
-}
+const hostUpdate = (res, b) => agentCall(res, '/update-host', {}, b && b.node);
 
 /* ---------- Routage ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -1387,7 +1386,9 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/host/update' && req.method === 'POST') {
       const chk = pinOk(req);
       if (!chk.ok) return json(res, chk.code, { error: chk.msg });
-      return hostUpdate(res);
+      let b = {};
+      try { b = JSON.parse((await readBody(req)) || '{}'); } catch (e) { return json(res, 400, { error: 'JSON invalide' }); }
+      return hostUpdate(res, b);
     }
     if (p === '/api/library/refresh' && req.method === 'POST') {
       const chk = pinOk(req);

@@ -362,6 +362,7 @@ html.has-bg[data-theme=clair] body{background-image:linear-gradient(rgba(238,243
 .pinform{display:grid;gap:8px;padding-top:4px}.pinform input{width:100%;box-sizing:border-box}.pinform .btn{justify-self:start}.pinerr{font-size:12px;color:var(--red)}.pinerr:empty{display:none}
 .cm .box.am.mach{max-width:640px}.mtxt{font-size:12.5px;line-height:1.5;color:var(--dim);margin:0 0 10px}.setline+.mtxt{margin-top:10px}.mcode{font-size:12px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0 0 10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(127,140,160,.1)}.mip input{width:170px;box-sizing:border-box}
 .setline .sl span span{display:inline}
+.nodepick{margin-top:14px}.nodepick label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px}.nodepick select{width:100%}
 .updst{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;color:var(--green);border:1px solid currentColor}.updst.new{color:var(--amber)}.updst.err{color:var(--red)}
 .updn{white-space:pre-wrap;font-size:12px;line-height:1.6;color:var(--dim);margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);max-height:170px;overflow:auto;font-family:inherit}
 @media(max-width:720px){.setgrid{grid-template-columns:1fr;padding:12px}.thms{grid-template-columns:repeat(3,1fr)}.setline{flex-wrap:wrap}}
@@ -1301,6 +1302,8 @@ function hostUpdateUI() {
   ]));
   var pane = h('div', { class: 'ampane' });
   pane.appendChild(h('div', { class: 'note', text: 'Met \u00e0 jour le syst\u00e8me de l\'h\u00f4te Proxmox. \u00c7a peut prendre plusieurs minutes. Un red\u00e9marrage peut \u00eatre n\u00e9cessaire ensuite si le noyau est mis \u00e0 jour.' }));
+  var ns = nodeSel(((S.pve && S.pve.nodes) || [])[0] ? S.pve.nodes[0].name : ''); pane.appendChild(h('div', { class: 'nodepick' }, [field(en() ? 'Which computer?' : 'Quel ordinateur ?', ns)]));
+  ns.onchange = function () { if (armed) { armed = false; go.textContent = 'Lancer la mise \u00e0 jour'; } };
   var go = h('button', { class: 'btn big', text: 'Lancer la mise \u00e0 jour' });
   var armed = false;
   var prog = h('div', { class: 'libprog', style: 'display:none' });
@@ -1309,16 +1312,16 @@ function hostUpdateUI() {
   prog.appendChild(h('div', { class: 'ph' }, [h('span', { text: 'Progression' }), st]));
   prog.appendChild(pre);
   go.onclick = function () {
-    if (!armed) { armed = true; go.textContent = 'Confirmer : lancer sur le Proxmox'; return; }
-    go.disabled = true; go.textContent = 'Mise \u00e0 jour lanc\u00e9e'; prog.style.display = ''; st.textContent = 'EN COURS'; st.className = '';
+    if (!armed) { armed = true; go.textContent = (en() ? 'Confirm: run on ' : 'Confirmer : lancer sur ') + ns.value; return; }
+    go.disabled = ns.disabled = true; go.textContent = 'Mise \u00e0 jour lanc\u00e9e'; prog.style.display = ''; st.textContent = 'EN COURS'; st.className = '';
     var buf = '', dec = new TextDecoder();
     function clean(t) { return t.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r(?!\n)/g, '\n').replace(/\r/g, ''); }
     function put(t) { buf = (buf + clean(t)).slice(-80000); pre.textContent = buf; pre.scrollTop = pre.scrollHeight; }
     function setSt(t, c) { st.textContent = t; st.className = c || ''; }
-    function fail(m) { setSt('ERREUR', 'er'); put('\n' + m + '\n'); go.disabled = false; go.textContent = 'R\u00e9essayer'; armed = false; }
+    function fail(m) { setSt('ERREUR', 'er'); put('\n' + m + '\n'); go.disabled = ns.disabled = false; go.textContent = 'R\u00e9essayer'; armed = false; }
     getPin().then(function (pin) {
-      if (pin === null) { go.disabled = false; go.textContent = 'Lancer la mise \u00e0 jour'; armed = false; prog.style.display = 'none'; return; }
-      return fetch('/api/host/update', { method: 'POST', headers: { 'x-pin': pin } }).then(function (r) {
+      if (pin === null) { go.disabled = ns.disabled = false; go.textContent = 'Lancer la mise \u00e0 jour'; armed = false; prog.style.display = 'none'; return; }
+      return fetch('/api/host/update', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: JSON.stringify({ node: ns.value }) }).then(function (r) {
         if (!r.ok) return r.text().then(function (t) { var m = t; try { m = JSON.parse(t).error || t; } catch (e) {} if (/PIN/.test(m)) sessionStorage.removeItem('nx_pin'); fail(m); });
         var rd = r.body.getReader();
         (function pump() { return rd.read().then(function (x) {
@@ -1340,7 +1343,7 @@ function deployMenu() {
   box.appendChild(item('Machine virtuelle', 'Installer un système complet depuis une image ISO.', function () { openCreate('qemu'); }));
   box.appendChild(item('Biblioth\u00e8que d\'applications', 'Plus de 780 applications pr\u00eates \u00e0 installer : Nextcloud, Home Assistant, bases de donn\u00e9es...', function () { show('library'); }));
   box.appendChild(item('Mettre \u00e0 jour Proxmox', 'Mettre \u00e0 jour le syst\u00e8me de l\'h\u00f4te (apt dist-upgrade).', hostUpdateUI));
-        box.appendChild(item('Importer une sauvegarde', 'Restaurer une machine depuis un fichier vzdump (ex : labo d\'école).', openRestore));
+        box.appendChild(item('Importer une sauvegarde', 'Restaurer une machine depuis un fichier vzdump (ex : labo d\'école).', function () { openRestore(); }));
   box.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn danger', text: 'Fermer', onclick: close })]));
 }
 /* ---------- console Proxmox intégrée ---------- */
@@ -1460,19 +1463,18 @@ function libSpecs(it) {
 var LIBPH = [[/validating storage|storage.*valid/i, 6, 'Vérification du stockage'], [/validating template|downloading.*template|template.*download/i, 12, 'Préparation du modèle'], [/creating lxc|creating (a )?vm|creating.*container/i, 22, 'Création'], [/started lxc|started vm|starting lxc/i, 32, 'Démarrage'], [/network connected|internet connected|ip.*assigned/i, 40, 'Réseau connecté'], [/customized lxc|customizing lxc|customized vm/i, 46, 'Personnalisation'], [/(set up|setting up|updated|updating) (container )?os|update.*os/i, 54, 'Mise à jour du système'], [/installing dependencies|installed dependencies|setup source|installed ?python|installing python/i, 62, 'Dépendances'], [/installing |setup |building |downloading /i, 72, 'Installation de l\'application'], [/installed |setup (complete|done)|set up/i, 84, 'Configuration'], [/cleaning up|cleaned|motd|customizing/i, 94, 'Nettoyage'], [/completed successfully|completed.*success|successfully/i, 98, 'Presque terminé']];
 function libPhase(txt) { var p = 3, lab = 'Démarrage du script'; LIBPH.forEach(function (x) { if (x[0].test(txt) && x[1] >= p) { p = x[1]; lab = x[2]; } }); return { p: p, l: lab }; }
 
-function libAddService(it, buf) {
+function libAddService(it, buf, node) {
   var cid = (/Container ID:\s*(\d+)/i.exec(buf) || [])[1];
   var um = /https?:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{2,5})/.exec(buf) || /(\d{1,3}(?:\.\d{1,3}){3}):(\d{2,5})/.exec(buf);
   var ip = um ? um[1] : '', port = um ? um[2] : '';
   var grp = (S.cfg.groups && S.cfg.groups[0] && S.cfg.groups[0].id) || '';
-  var node = S.pve && S.pve.nodes && S.pve.nodes[0] ? S.pve.nodes[0].name : '';
   var tile = { name: it[1], group: grp, logo: it[0] };
   if (cid && port && node) tile.source = { node: node, type: 'lxc', vmid: +cid, port: port, proto: 'http' };
   else if (ip && port) tile.lan = 'http://' + ip + ':' + port + '/';
   return tilesCall({ op: 'upsert', tile: tile }, port ? 'Ajouté aux services' : 'Ajouté — complète le port dans Services');
 }
 
-function libDeployUI(it, pane, close) {
+function libDeployUI(it, pane, close, ns) {
   if (!(S.cfg && S.cfg.proxmox && libCanShell())) return;
   var box = h('div', { class: 'libdep' });
   box.appendChild(h('div', { class: 'amlab', text: 'Déploiement automatique' }));
@@ -1497,6 +1499,7 @@ function libDeployUI(it, pane, close) {
   box.appendChild(h('label', { class: 'libchk' }, [auto, h('span', { text: 'Réglages par défaut du script (aucune question)' })]));
   var go = h('button', { class: 'btn big', text: 'Déployer' });
   var armed = false;
+  ns.addEventListener('change', function () { if (armed) { armed = false; go.textContent = en() ? 'Deploy' : 'Déployer'; } });
   var prog = h('div', { class: 'libprog', style: 'display:none' });
   var st = h('b', { text: 'EN COURS' });
   var pre = h('pre', { class: 'libout' });
@@ -1505,7 +1508,7 @@ function libDeployUI(it, pane, close) {
   prog.appendChild(pb);
   prog.appendChild(h('div', { class: 'libph' }, [pl, pp]));
   prog.appendChild(pre);
-  function setSt(t, c) { st.textContent = t; st.className = c || ''; pb.className = 'libpb ' + (c || ''); if (c === 'ok') { pbi.style.width = '100%'; pl.textContent = 'Terminé'; pp.textContent = '100 %'; } }
+  function setSt(t, c) { st.textContent = en() ? ({ 'EN COURS': 'RUNNING', 'TERMINÉ': 'DONE', 'ERREUR': 'ERROR' })[t] || t : t; st.className = c || ''; pb.className = 'libpb ' + (c || ''); if (c === 'ok') { pbi.style.width = '100%'; pl.textContent = 'Terminé'; pp.textContent = '100 %'; } }
   go.onclick = function () {
     var v = {}, bad = '';
     Object.keys(inp).forEach(function (k) { v[k] = inp[k].value.trim(); });
@@ -1515,15 +1518,15 @@ function libDeployUI(it, pane, close) {
     else if (inp.hostname && v.hostname && !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(v.hostname)) bad = 'Nom invalide (lettres, chiffres, tirets)';
     else if (inp.brg && v.brg && !/^[a-z][a-z0-9]{1,14}$/i.test(v.brg)) bad = 'Pont invalide (ex. vmbr0)';
     if (bad) return toast(bad, true);
-    if (!armed) { armed = true; go.textContent = 'Confirmer : lancer sur le Proxmox'; return; }
-    go.disabled = true; go.textContent = 'Déploiement lancé'; prog.style.display = ''; setSt('EN COURS'); pre.textContent = '';
+    if (!armed) { armed = true; go.textContent = (en() ? 'Confirm: install on ' : 'Confirmer : installer sur ') + ns.value; return; }
+    go.disabled = ns.disabled = true; go.textContent = en() ? 'Installing' : 'Déploiement lancé'; prog.style.display = ''; setSt('EN COURS'); pre.textContent = '';
     var buf = '', dec = new TextDecoder(), done = false;
     function clean(t) { return t.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r(?!\n)/g, '\n').replace(/\r/g, ''); }
     function put(t) { buf = (buf + clean(t)).slice(-60000); pre.textContent = buf; pre.scrollTop = pre.scrollHeight; if (!done) { var ph = libPhase(buf); pbi.style.width = ph.p + '%'; pl.textContent = ph.l; pp.textContent = ph.p + ' %'; } }
-    function fail(m) { setSt('ERREUR', 'er'); put('\n' + m + '\n'); go.disabled = false; go.textContent = 'Réessayer'; armed = false; }
+    function fail(m) { setSt('ERREUR', 'er'); put('\n' + m + '\n'); go.disabled = ns.disabled = false; go.textContent = en() ? 'Try again' : 'Réessayer'; armed = false; }
     getPin().then(function (pin) {
-      if (pin === null) { go.disabled = false; go.textContent = 'Déployer'; armed = false; prog.style.display = 'none'; return; }
-      return fetch('/api/library/deploy', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: JSON.stringify({ type: it[2], slug: it[0], auto: auto.checked, vars: v }) }).then(function (r) {
+      if (pin === null) { go.disabled = ns.disabled = false; go.textContent = en() ? 'Deploy' : 'Déployer'; armed = false; prog.style.display = 'none'; return; }
+      return fetch('/api/library/deploy', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: JSON.stringify({ type: it[2], slug: it[0], auto: auto.checked, vars: v, node: ns.value }) }).then(function (r) {
         if (!r.ok) return r.text().then(function (t) { var m = t; try { m = JSON.parse(t).error || t; } catch (e) {} if (/PIN/.test(m)) sessionStorage.removeItem('nx_pin'); fail(m); });
         var rd = r.body.getReader();
         (function pump() {
@@ -1531,10 +1534,10 @@ function libDeployUI(it, pane, close) {
             if (x.done) {
               var m = /\[exit (\d+)\]\s*$/.exec(buf);
               if (m && m[1] === '0') {
-                setSt('TERMINÉ', 'ok'); go.textContent = 'Déployé';
+                setSt('TERMINÉ', 'ok'); go.textContent = en() ? 'Installed' : 'Déployé';
                 if (it[2] === 'c' && S.cfg && S.cfg.tilesEditable) {
                   var addBtn = h('button', { class: 'btn big', style: 'margin-top:10px', text: 'Ajouter aux services' });
-                  addBtn.onclick = function () { addBtn.disabled = true; libAddService(it, buf).then(function (ok) { addBtn.textContent = ok ? 'Ajouté aux services ✓' : 'Ajouter aux services'; addBtn.disabled = !ok; }); };
+                  addBtn.onclick = function () { addBtn.disabled = true; libAddService(it, buf, ns.value).then(function (ok) { addBtn.textContent = ok ? 'Ajouté aux services ✓' : 'Ajouter aux services'; addBtn.disabled = !ok; }); };
                   prog.appendChild(addBtn);
                 }
               }
@@ -1585,6 +1588,8 @@ function openLibItem(it) {
   if (sp) pane.appendChild(h('div', { class: 'note', text: 'Ressources par défaut : ' + sp }));
   if (it[3]) pane.appendChild(h('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;margin-top:8px' }, it[3].split(';').filter(Boolean).map(function (t) { return h('span', { class: 'ampill', text: t }); })));
   if (it[2] === 'd') { libDockerPane(it, pane); box.appendChild(pane); return; }
+  var ns = nodeSel(bestNode());
+  if (it[2] !== 'a' && ns.options.length) pane.appendChild(h('div', { class: 'nodepick' }, [field(nodeLab(), ns)]));
   pane.appendChild(h('div', { class: 'amlab', style: 'margin-top:14px', text: 'Commande à coller dans le Shell Proxmox' }));
   pane.appendChild(h('div', { class: 'libcmd', text: cmd }));
   pane.appendChild(h('div', { class: 'note', text: 'Ce script s\'exécute en administrateur sur ton Proxmox. Lis-le avant si tu veux, puis colle la commande (clic droit dans le Shell) et réponds aux questions : « Default » garde les réglages conseillés.' }));
@@ -1594,13 +1599,13 @@ function openLibItem(it) {
   acts.appendChild(cp);
   if (it[2] !== 'a' && S.cfg && S.cfg.proxmox && libCanShell()) acts.appendChild(h('button', { class: 'btn big', text: 'Ouvrir le Shell Proxmox', onclick: function () {
     close();
-    var node = S.pve && S.pve.nodes && S.pve.nodes[0] ? S.pve.nodes[0].name : '';
+    var node = ns.value;
     show('console'); S.conBusy = true; consoleGo('/pve-console?console=shell&xtermjs=1&vmid=0&vmname=&node=' + encodeURIComponent(node) + '&cmd=');
   } }));
   acts.appendChild(h('a', { class: 'btn', href: LB.raw.replace('raw.githubusercontent.com/', 'github.com/').replace('/main/', '/blob/main/') + LB.dirs[it[2]] + it[0] + '.sh', target: '_blank', rel: 'noopener', text: 'Lire le script', style: 'text-decoration:none' }));
   if (it[8]) acts.appendChild(h('a', { class: 'btn', href: it[8], target: '_blank', rel: 'noopener', text: 'Site officiel', style: 'text-decoration:none' }));
   pane.appendChild(acts);
-  libDeployUI(it, pane, close);
+  libDeployUI(it, pane, close, ns);
   box.appendChild(pane);
 }
 
@@ -1852,8 +1857,24 @@ function sel(opts, val) {
   var e = h('select'); opts.forEach(function (o) { var op = h('option', { text: o.t, value: o.v }); e.appendChild(op); });
   if (val) e.value = val; return e;
 }
-function openCreate(kind) {
-  var node = S.pve.nodes[0].name;
+/* ---------- choix de l'ordinateur ---------- */
+function bestNode() {
+  var l = ((S.pve && S.pve.nodes) || []).filter(function (n) { return n.status === 'online'; });
+  l.sort(function (a, b) { return (b.maxmem - b.mem) - (a.maxmem - a.mem); });
+  return l[0] ? l[0].name : '';
+}
+function nodeSel(cur) {
+  var e = h('select', { 'aria-label': en() ? 'Computer' : 'Ordinateur' });
+  ((S.pve && S.pve.nodes) || []).forEach(function (n) {
+    var on = n.status === 'online', o = h('option', { value: n.name, text: n.name + '  (' + (on ? fmtB(Math.max(0, n.maxmem - n.mem)) + (en() ? ' of RAM free' : ' de RAM libre') : (en() ? 'offline' : 'hors ligne')) + ')' });
+    if (!on) o.disabled = true; e.appendChild(o);
+  });
+  if (cur) e.value = cur; return e;
+}
+function nodeLab() { return en() ? 'Install on which computer?' : 'Installer sur quel ordinateur ?'; }
+function noNode() { toast(en() ? 'No Proxmox server online' : 'Aucun serveur Proxmox en ligne', true); }
+function openCreate(kind, node, keep) {
+  node = node || bestNode(); if (!node) return noNode();
   var box = $('cm-box'); clear(box); $('cm').style.display = 'flex';
   box.appendChild(h('h3', { text: kind === 'lxc' ? 'Nouveau conteneur LXC' : 'Nouvelle machine virtuelle' }));
   box.appendChild(h('div', { class: 'note', text: 'Chargement des options Proxmox...' }));
@@ -1861,7 +1882,8 @@ function openCreate(kind) {
   api('/api/pve/create-options?node=' + encodeURIComponent(node)).then(function (o) {
     clear(box);
     box.appendChild(h('h3', { text: kind === 'lxc' ? 'Nouveau conteneur LXC' : 'Nouvelle machine virtuelle' }));
-    var name = h('input', { type: 'text', placeholder: 'ex : test-web', maxlength: '40' });
+    var ns = nodeSel(node); ns.onchange = function () { openCreate(kind, ns.value, name.value); }; box.appendChild(field(nodeLab(), ns));
+    var name = h('input', { type: 'text', placeholder: 'ex : test-web', maxlength: '40' }); if (keep) name.value = keep;
     box.appendChild(field('Nom', name));
     var src, pw;
     if (kind === 'lxc') {
@@ -1913,8 +1935,8 @@ function openCreate(kind) {
   }).catch(function (e) { clear(box); box.appendChild(h('h3', { text: 'Erreur' })); box.appendChild(h('div', { class: 'note', text: e.message })); box.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', text: 'Fermer', onclick: close })])); });
 }
 
-function openRestore() {
-  var node = S.pve.nodes[0].name;
+function openRestore(node) {
+  node = node || bestNode(); if (!node) return noNode();
   var box = $('cm-box'); clear(box); $('cm').style.display = 'flex';
   var close = function () { $('cm').style.display = 'none'; };
   box.appendChild(h('h3', { text: 'Importer une sauvegarde' }));
@@ -1922,6 +1944,7 @@ function openRestore() {
   Promise.all([api('/api/pve/backups?node=' + encodeURIComponent(node)), api('/api/pve/create-options?node=' + encodeURIComponent(node))]).then(function (r) {
     var items = r[0].items || [], o = r[1];
     clear(box); box.appendChild(h('h3', { text: 'Importer une sauvegarde' }));
+    var ns = nodeSel(node); ns.onchange = function () { openRestore(ns.value); }; box.appendChild(field(en() ? 'Restore on which computer?' : 'Restaurer sur quel ordinateur ?', ns));
     if (!items.length) {
       box.appendChild(h('div', { class: 'note', text: 'Aucune sauvegarde trouvée. Dépose d\'abord ton fichier dans Proxmox : stockage « local » > Backups > Upload (fichier vzdump-lxc-...tar.zst ou vzdump-qemu-...vma.zst), puis reviens ici.' }));
       box.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', text: 'Fermer', onclick: close })])); return;
