@@ -8,6 +8,9 @@
 - **Rack screen**: a full-screen view for a small touchscreen on the rack, a tablet or a TV, with machines, disks, apps, security and alerts. By default it is display only.
 - **Allow actions** (off by default): start, stop, restart and install apps by touch, with the PIN and an on-screen keyboard.
 - The same view opens in any browser, from **Settings → Rack screen**.
+- **Standby**: turn the screen on or put it to sleep from Settings or by touch. A logo moves on the screen, and the PIN turns it back on. It can also sleep by itself.
+- The local address of the server can be set in Settings, so the screen stays on the home network.
+- **Reinstall** button next to the update, to download the same version again.
 - Optional script to turn a Raspberry Pi and its screen into a rack display.
 
 ### 1.5.0
@@ -39,6 +42,9 @@
 - **Écran de rack** : une vue plein écran pour un petit écran tactile sur le rack, une tablette ou une télé, avec les machines, disques, applis, sécurité et alertes. Par défaut, elle affiche seulement.
 - **Autoriser les actions** (désactivé par défaut) : démarrer, arrêter, redémarrer et installer des applis au toucher, avec le PIN et un clavier à l'écran.
 - La même vue s'ouvre dans n'importe quel navigateur, depuis **Réglages → Écran de rack**.
+- **Veille** : allumer l'écran ou le mettre en veille depuis les Réglages ou au toucher. Un logo bouge sur l'écran, et le PIN le rallume. Il peut aussi s'endormir tout seul.
+- L'adresse locale du serveur se règle dans les Réglages, pour que l'écran reste sur le réseau de la maison.
+- Bouton **Réinstaller** à côté de la mise à jour, pour retélécharger la même version.
 - Script optionnel pour transformer un Raspberry Pi et son écran en affichage de rack.
 
 ### 1.5.0

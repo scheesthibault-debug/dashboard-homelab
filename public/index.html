@@ -427,6 +427,15 @@ body.rackon #rack{--u:min(.25vh,.0782vw);display:flex;position:fixed;inset:0;z-i
 .rkal{font-size:calc(var(--u)*18);line-height:1.35;padding:calc(var(--u)*11) calc(var(--u)*15);border-left:calc(var(--u)*6) solid var(--amber);border-radius:calc(var(--u)*6);background:rgba(127,140,160,.13);margin-bottom:calc(var(--u)*9)}.rkal.crit{border-color:var(--red)}.rkal b{display:block;font-size:calc(var(--u)*14);color:var(--dim)}
 .rkok{margin:auto;text-align:center;font-size:calc(var(--u)*34);font-weight:700;letter-spacing:-.01em}.rkok small{display:block;font-size:calc(var(--u)*16);font-weight:500;color:var(--dim);margin-top:calc(var(--u)*8);letter-spacing:0}
 #rkn{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);pointer-events:none;z-index:60}#rkn.on{display:block}
+#rks2{display:none}#rks2.on{display:block;position:fixed;inset:0;z-index:70;background:#020409;color:#dfeaf6;overflow:hidden;cursor:pointer;touch-action:none;--s:min(46vh,34vw,300px)}body.rkkb #rks2 .mx{opacity:.15}
+#rks2 .mx{position:absolute;left:0;top:0;width:var(--s);animation:rkx 47s linear infinite alternate}#rks2 .my{animation:rky 29s linear infinite alternate;text-align:center}
+@keyframes rkx{to{transform:translateX(calc(100vw - var(--s)))}}@keyframes rky{to{transform:translateY(calc(100vh - var(--s) - 92px))}}
+#rks2 .lg{position:relative;width:var(--s);height:var(--s);perspective:calc(var(--s)*3)}#rks2 .lg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rks2 .r1{animation:rkr 16s linear infinite;transform-origin:50% 50%}#rks2 .r2{animation:rkr 24s linear infinite reverse;transform-origin:50% 50%}#rks2 .pl{animation:rky3 10s ease-in-out infinite}
+@keyframes rkr{to{transform:rotate(360deg)}}@keyframes rky3{0%,55%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+#rks2t{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}#rks2h{font-size:15px;color:#8ba3bb}#rks2a{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ff6b84;font-weight:700;font-size:18px;pointer-events:none}
+#rks2x{position:absolute;right:14px;top:10px;font:inherit;font-weight:700;font-size:15px;min-height:48px;padding:0 18px;border-radius:13px;border:1px solid #33475c;background:#0a1322;color:#dfeaf6;cursor:pointer}#rks2x:empty{display:none}
+.setline .sl .ok{color:var(--green)}.rkad{display:flex;gap:10px;margin:0 0 10px}.rkad input{flex:1}.rkwarn{font-size:12.5px;line-height:1.45;color:var(--amber);margin:8px 0 0}.rkwarn:empty{display:none}
 #rka,#rkb,#rkv{display:none}#rka,#rkv,#rkb{--u:max(1px,min(.2vh,.0782vw))}
 #rka.on{display:flex;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.7);align-items:center;justify-content:center}#rka .rkp{background:var(--bg);width:min(92vw,520px);gap:14px;padding:20px;border-radius:16px}#rka .rkh{font-size:22px}#rka .rkh span{font-size:14px}.rkbtns{display:flex;gap:12px}.rkbtns button{flex:1}
 #rka button{font:inherit;font-size:18px;font-weight:700;min-height:60px;border-radius:13px;border:1px solid var(--line2);background:none;color:var(--text);cursor:pointer}#rka .rkbtns button{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}#rka .rkbtns .bad{background:var(--red);border-color:var(--red);color:#fff}
@@ -436,7 +445,7 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
 @media (max-height:520px){body.rkkb #modal .box{padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;max-width:760px}body.rkkb #modal h3,body.rkkb #m-text{grid-column:1/-1;margin:0}body.rkkb #modal input,body.rkkb #modal .row{margin:0}}
 #modal .box .btn{touch-action:manipulation}body.rackon #modal .box{background:var(--bg)}body.rackon #modal .btn{min-height:48px;padding:0 20px;font-size:16px}body.rackon #modal input{font-size:20px;min-height:48px}
 @media (max-aspect-ratio:22/10){body.rackon #rack{--u:min(.17vh,.1vw);flex-direction:column}.rkl{width:auto;flex-direction:row;align-items:stretch}.rkc{justify-content:center}.rkt{display:flex}#rack .rkt button{flex:1;padding:0 calc(var(--u)*8)}.rkm{align-items:stretch}}
-@media (max-aspect-ratio:1/1){body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
+@media (max-aspect-ratio:1/1){.rkt{flex-wrap:wrap}#rack .rkt button{flex:1 0 22%}body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
 @media (prefers-reduced-motion:no-preference){.rkmap .p{animation:rkp 3s ease-out infinite}@keyframes rkp{0%{opacity:.5}100%{opacity:.08}}}
 </style>
 </head>
@@ -527,7 +536,7 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
     </section>
   </main>
 </div>
-<div id="rack"></div><div id="rkn"></div><div id="rka"></div><button id="rkb"></button><div id="rkv"></div>
+<div id="rack"></div><div id="rkn"></div><div id="rka"></div><button id="rkb"></button><div id="rkv"></div><div id="rks2" role="button"><div class="mx"><div class="my"><div class="lg"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="rkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19e3ff"/><stop offset="1" stop-color="#ff3df2"/></linearGradient></defs><circle cx="200" cy="200" r="150" fill="none" stroke="#12263d" stroke-width="24"/><g class="r1"><circle cx="200" cy="200" r="150" fill="none" stroke="url(#rkg)" stroke-width="24" stroke-linecap="round" stroke-dasharray="620 943"/></g><g class="r2"><circle cx="200" cy="200" r="184" fill="none" stroke="#19e3ff" stroke-width="3" stroke-dasharray="90 199" stroke-linecap="round" opacity=".7"/></g></svg><svg class="pl" viewBox="0 0 400 400" aria-hidden="true"><polyline points="104,212 158,212 182,152 222,264 248,198 296,198" fill="none" stroke="#19e3ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="rks2t"></div><div id="rks2h"></div></div></div><div id="rks2a"></div><button id="rks2x"></button></div>
 <div id="toast"></div>
 <div class="cm" id="cm"><div class="box" id="cm-box"></div></div>
 <div id="modal"><div class="box"><h3 id="m-title"></h3><div id="m-text"></div><input id="m-input" type="password" style="display:none" autocomplete="off"><div class="row"><button class="btn" id="m-no">Annuler</button><button class="btn danger" id="m-yes">OK</button></div></div></div>
@@ -1200,6 +1209,21 @@ function updatePane() {
       var ck = h('button', { class: 'btn', text: E ? 'Check for updates' : 'Chercher une mise à jour' });
       ck.onclick = function () { ck.disabled = true; loadUpdate(true).then(draw); };
       row.appendChild(ck);
+      if (u.latest && u.latest === u.current) {
+        var rearm = false, re = h('button', { class: 'btn', text: E ? 'Reinstall' : 'Réinstaller', title: E ? 'Download this version again, if it was corrected on GitHub' : 'Retélécharge cette version, si elle a été corrigée sur GitHub' });
+        re.onclick = function () {
+          if (!rearm) { rearm = true; re.textContent = E ? 'Confirm: the dashboard will restart' : 'Confirmer : le dashboard va redémarrer'; return; }
+          getPin().then(function (pin) {
+            if (pin === null) { draw(); return; }
+            re.disabled = ck.disabled = true; re.textContent = E ? 'Downloading...' : 'Téléchargement...';
+            api('/api/update?again=1', { method: 'POST', headers: { 'x-pin': pin } }).then(function (r) {
+              re.textContent = E ? 'Restarting...' : 'Redémarrage...'; var n = 0;
+              setTimeout(function w() { fetch('/api/health', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function () { location.reload(); }).catch(function () { if (n++ < 30) setTimeout(w, 1500); else note.textContent = E ? 'The dashboard is not responding. Check its logs.' : 'Le dashboard ne répond pas. Regarde ses logs.'; }); }, 5000);
+            }).catch(function (e) { toast(e.message, true); draw(); });
+          });
+        };
+        row.appendChild(re);
+      }
     }
   }
   draw(); if (!S.upd) loadUpdate(false).then(draw);
@@ -2248,7 +2272,7 @@ var I18N = {"Conteneur":"Container","Outil PVE":"PVE tool","Ressources par appar
 var LANG = 'fr'; try { LANG = localStorage.getItem('nx_lang') || 'fr'; } catch (e) {}
 var RACK = (function () { // réglages de l'écran de rack, lus dans l'adresse
   var m = /^#rack(?:\?(.*))?$/.exec(location.hash || ''), q = new URLSearchParams((m && m[1]) || ''), rot = parseInt(q.get('rot') || '15', 10), th = q.get('theme') || '', l = q.get('lang') || '';
-  return { on: !!m, rot: rot > 0 ? Math.max(5, Math.min(600, rot)) : 0, night: q.get('night') === '1', kiosk: q.get('kiosk') === '1', act: q.get('act') === '1', hash: location.hash, theme: ['neon', 'verre', 'pro', 'matrix', 'ambre', 'clair'].indexOf(th) >= 0 ? th : '', lang: l === 'en' || l === 'fr' ? l : '' };
+  return { on: !!m, rot: rot > 0 ? Math.max(5, Math.min(600, rot)) : 0, night: q.get('night') === '1', kiosk: q.get('kiosk') === '1', act: q.get('act') === '1', veille: Math.max(0, Math.min(720, parseInt(q.get('veille') || '0', 10) || 0)), hash: location.hash, theme: ['neon', 'verre', 'pro', 'matrix', 'ambre', 'clair'].indexOf(th) >= 0 ? th : '', lang: l === 'en' || l === 'fr' ? l : '' };
 })();
 if (RACK.on && RACK.lang) LANG = RACK.lang;
 function T(fr) { return LANG === 'en' && I18N[fr] !== undefined ? I18N[fr] : fr; }
@@ -2429,19 +2453,38 @@ function openSettings() {
   card(E ? 'Monitored machines' : 'Machines suivies', ml, true);
 
   // Écran de rack
-  var rk = { theme: cur, rot: '15', night: false, act: false }; try { var rs = JSON.parse(localStorage.getItem('nx_rack') || '{}'); rk.theme = rs.theme || cur; rk.rot = rs.rot || '15'; rk.night = !!rs.night; rk.act = !!rs.act; } catch (e) {}
-  var rkUrl = h('code', { class: 'rkurl' }), rkHash = function (k) { return '#rack?theme=' + rk.theme + '&lang=' + (E ? 'en' : 'fr') + '&rot=' + rk.rot + (rk.night ? '&night=1' : '') + (rk.act ? '&act=1' : '') + (k ? '&kiosk=1' : ''); };
-  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} rkUrl.textContent = location.origin + '/' + rkHash(true); };
+  var rk = { theme: cur, rot: '15', night: false, act: false, veille: '0' }; try { var rs = JSON.parse(localStorage.getItem('nx_rack') || '{}'); rk.theme = rs.theme || cur; rk.rot = rs.rot || '15'; rk.night = !!rs.night; rk.act = !!rs.act; rk.veille = rs.veille || '0'; } catch (e) {}
+  var rkBase = location.origin, rkWarn = h('p', { class: 'rkwarn' }), rkAd = h('input', { type: 'text', placeholder: 'http://192.168.1.10:7575', 'aria-label': E ? 'Local address of the server' : 'Adresse locale du serveur', autocapitalize: 'off', spellcheck: 'false' });
+  var rkSt = h('span'), rkPw = h('button', { class: 'btn', disabled: '' }), rkShow = function (j) {
+    var seen = j.seen != null && j.seen < 15; rkPw.disabled = false; rkPw.textContent = j.sleep ? (E ? 'Turn on' : 'Allumer') : (E ? 'Standby' : 'Mettre en veille');
+    rkPw.onclick = function () { getPin().then(function (pin) { if (pin === null) return; rkPw.disabled = true; rackSend({ op: j.sleep ? 'wake' : 'sleep' }, pin).then(rkShow).catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); rkPw.disabled = false; toast(e.message, true); }); }); };
+    rkSt.textContent = (j.sleep ? (E ? 'In standby: the logo moves on the screen.' : 'En veille : le logo bouge sur l\'écran.') : (E ? 'On.' : 'Allumé.')) + ' ' + (seen ? (E ? 'A screen is connected.' : 'Un écran est connecté.') : (E ? 'No screen is connected right now.' : 'Aucun écran connecté en ce moment.'));
+    if (j.addr) rkBase = j.addr; if (document.activeElement !== rkAd) rkAd.value = j.addr || ''; rkSave();
+  };
+  var rkSet = function () {
+    var v = rkAd.value.trim().replace(/\/(#.*)?$/, ''); if (v && !/^https?:\/\//i.test(v)) v = 'http://' + v;
+    getPin().then(function (pin) { if (pin === null) return; rackSend({ op: 'addr', addr: v }, pin).then(function (j) { if (!j.addr) rkBase = location.origin; rkAd.blur(); rkShow(j); toast(E ? 'Address saved' : 'Adresse enregistrée'); }).catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); }); });
+  };
+  rkAd.addEventListener('keydown', function (e) { if (e.key === 'Enter') rkSet(); });
+  var rkCopy = function () { var ok = function () { toast(E ? 'Address copied' : 'Adresse copiée'); }, man = function () { var r = document.createRange(); r.selectNodeContents(rkUrl); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; if (navigator.clipboard) navigator.clipboard.writeText(rkUrl.textContent).then(ok, man); else man(); };
+  var rkUrl = h('code', { class: 'rkurl' }), rkHash = function (k) { return '#rack?theme=' + rk.theme + '&lang=' + (E ? 'en' : 'fr') + '&rot=' + rk.rot + (rk.night ? '&night=1' : '') + (rk.act ? '&act=1' : '') + (rk.veille !== '0' ? '&veille=' + rk.veille : '') + (k ? '&kiosk=1' : ''); };
+  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} rkUrl.textContent = rkBase + '/' + rkHash(true);
+    rkWarn.textContent = /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^/.:]+(:\d+)?$|[^/:]+\.(local|lan|home|internal)(:\d+)?$)/i.test(rkBase) ? '' : (E ? 'This address goes through the Internet. For the rack screen, type the local address of your server above.' : 'Cette adresse passe par Internet. Pour l\'écran du rack, écris l\'adresse locale de ton serveur juste au-dessus.'); };
   var rkSel = function (key, opts, label) { var s = h('select', { 'aria-label': label, onchange: function () { rk[key] = s.value; rkSave(); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); s.value = rk[key]; return s; };
-  rkSave();
+  rkSave(); api('/api/rack').then(rkShow).catch(function (e) { rkSt.textContent = e.message; });
+  var rkTick = setInterval(function () { if (!document.body.contains(rkPw) || $('cm').style.display === 'none') { clearInterval(rkTick); return; } if (!rkPw.disabled) api('/api/rack').then(rkShow).catch(function () {}); }, 4000); // l'état suit l'écran
   card(E ? 'Rack screen' : 'Écran de rack', [
+    h('div', { class: 'setline' }, [h('div', { class: 'sl' }, [h('b', { text: E ? 'Screen' : 'Écran' }), rkSt]), rkPw]),
     line(E ? 'Full-screen view' : 'Vue plein écran', E ? 'For a small touchscreen on the rack, a tablet or a TV.' : 'Pour un petit écran tactile sur le rack, une tablette ou une télé.',
       h('button', { class: 'btn', text: E ? 'Open' : 'Ouvrir', onclick: function () { close(); location.hash = rkHash(false); } })),
     line('Style', '', rkSel('theme', [['neon', E ? 'Neon' : 'Néon'], ['verre', E ? 'Glass' : 'Verre'], ['pro', 'Pro'], ['matrix', 'Matrix'], ['ambre', E ? 'Amber' : 'Ambre'], ['clair', E ? 'Light' : 'Clair']], 'Style')),
     line(E ? 'Change page' : 'Changer de page', E ? 'A touch pauses it for one minute.' : 'Un toucher met en pause une minute.', rkSel('rot', [['0', E ? 'Only by touch' : 'Au toucher seulement'], ['10', E ? 'Every 10 s' : 'Toutes les 10 s'], ['15', E ? 'Every 15 s' : 'Toutes les 15 s'], ['30', E ? 'Every 30 s' : 'Toutes les 30 s'], ['60', E ? 'Every minute' : 'Toutes les minutes']], E ? 'Change page' : 'Changer de page')),
+    line(E ? 'Automatic standby' : 'Veille automatique', E ? 'After this time without a touch. The PIN is needed to turn it back on.' : 'Après ce temps sans toucher. Il faut le PIN pour rallumer.', rkSel('veille', [['0', E ? 'Never' : 'Jamais'], ['5', '5 min'], ['15', '15 min'], ['30', '30 min'], ['60', E ? '1 hour' : '1 heure']], E ? 'Automatic standby' : 'Veille automatique')),
     line(E ? 'Dim at night' : 'Baisser la nuit', E ? 'From 22:00 to 7:00. A touch or a critical alert brings the light back.' : 'De 22 h à 7 h. Un toucher ou une alerte critique rallume.', toggle(rk.night, E ? 'Dim at night' : 'Baisser la nuit', function (b) { rk.night = !rk.night; b.classList.toggle('on', rk.night); b.setAttribute('aria-checked', String(rk.night)); rkSave(); })),
     line(E ? 'Allow actions' : 'Autoriser les actions', S.cfg && !S.cfg.pinRequired ? (E ? 'Create a PIN first, above.' : 'Crée d\'abord un PIN, plus haut.') : (E ? 'Start, stop, restart and install by touch. The PIN is asked for each time and never kept.' : 'Démarrer, arrêter, redémarrer et installer au toucher. Le PIN est demandé et il n\'est jamais gardé.'), toggle(rk.act, E ? 'Allow actions' : 'Autoriser les actions', function (b) { if (!rackPinReady()) return; rk.act = !rk.act; b.classList.toggle('on', rk.act); b.setAttribute('aria-checked', String(rk.act)); rkSave(); })),
-    line(E ? 'Address for the screen' : 'Adresse pour l\'écran', E ? 'Open it in the browser of the screen.' : 'À ouvrir dans le navigateur de l\'écran.', null), rkUrl
+    line(E ? 'Local address of the server' : 'Adresse locale du serveur', E ? 'The address you use at home, with the port.' : 'L\'adresse que tu utilises à la maison, avec le port.', null),
+    h('div', { class: 'rkad' }, [rkAd, h('button', { class: 'btn', text: E ? 'Save' : 'Enregistrer', onclick: rkSet })]),
+    line(E ? 'Address for the screen' : 'Adresse pour l\'écran', E ? 'Open it in the browser of the screen.' : 'À ouvrir dans le navigateur de l\'écran.', h('button', { class: 'btn', text: E ? 'Copy' : 'Copier', onclick: rkCopy })), rkUrl, rkWarn
   ], true);
 
   pane.appendChild(updatePane());
@@ -2537,6 +2580,7 @@ function renderRack() {
   var d = new Date(), tabs = pages.map(function (p) { return h('button', { class: p[0] === RK.page ? 'on' : '', text: p[1], onclick: function () { rackGo(p[0], true); } }, null); });
   tabs.forEach(function (b) { if (b.className === 'on' && RACK.rot) b.appendChild(h('u', { id: 'rku' })); });
   if (RACK.act) tabs.push(h('button', { text: E ? 'Install' : 'Installer', onclick: function () { rackLeave('library'); } }));
+  tabs.push(h('button', { text: E ? 'Standby' : 'Veille', onclick: rackToSleep }));
   if (!RACK.kiosk) tabs.push(h('button', { class: 'x', text: E ? 'Exit' : 'Quitter', onclick: rackExit }));
   var lost = RK.err, st = h('button', { class: 'rks' + (lost || crit ? ' crit' : a.length ? ' warn' : ''), onclick: function () { rackGo('alert', true); } }, [h('i'), h('span', null, [document.createTextNode(lost ? (E ? 'Connection lost' : 'Connexion perdue') : a.length ? plur(a.length, E ? 'alert' : 'alerte', E ? 'alerts' : 'alertes') : (E ? 'All quiet' : 'Tout va bien')), h('small', { text: lost ? (E ? 'Old figures on screen' : 'Anciens chiffres affichés') : a.length ? (E ? 'Tap to read' : 'Touche pour lire') : (E ? 'No alert' : 'Aucune alerte') })])]);
   var body = RK.page === 'alert' ? rackAlerts() : RK.page === 'disk' ? rackDisk() : RK.page === 'app' ? rackApps() : RK.page === 'sec' ? rackSec() : rackMach();
@@ -2546,7 +2590,7 @@ function renderRack() {
   var m = h('div', { class: 'rkm' }, body); box.appendChild(m); if (same) { m.scrollLeft = sx; m.scrollTop = sy; }
 }
 function rackTime(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-function rackExit() { RACK.on = false; rackLock(); $('rka').classList.remove('on'); document.body.classList.remove('rackon'); $('rkn').classList.remove('on'); clearInterval(RK.timer); if (document.fullscreenElement) document.exitFullscreen(); try { setTheme(localStorage.getItem('nx_theme') || 'neon'); } catch (e) {} show('overview'); }
+function rackExit() { rackSleep(false); RACK.on = false; rackLock(); $('rka').classList.remove('on'); document.body.classList.remove('rackon'); $('rkn').classList.remove('on'); clearInterval(RK.timer); if (document.fullscreenElement) document.exitFullscreen(); try { setTheme(localStorage.getItem('nx_theme') || 'neon'); } catch (e) {} show('overview'); }
 function rackStart() {
   rackLock();
   RACK.on = true; S.view = 'rack'; document.body.classList.add('rackon');
@@ -2560,6 +2604,7 @@ function rackStart() {
     if (!RK.err && now > RK.hold && now - RK.born > 6 * 3600e3) { location.reload(); return; } // prend la nouvelle version après une mise à jour
     $('rkn').classList.toggle('on', RACK.night && (hh >= 22 || hh < 7) && now > RK.hold && !key);
     if (key && key !== RK.seen) { RK.seen = key; RK.hold = now + 30000; RK.page = 'alert'; RK.at = now; renderRack(); return; }
+    if (RK.sleep) { RK.at = now; return; }
     if (!key) RK.seen = '';
     if (!RACK.rot) return;
     if (now < RK.hold) { RK.at = now; if (u) u.style.width = '0'; return; }
@@ -2619,6 +2664,34 @@ function rackBack() {
 $('rkb').addEventListener('click', rackBack);
 ['pointerdown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, function () { RK.last = Date.now(); }, true); });
 
+/* ---------- veille de l'écran de rack : logo qui tourne, PIN pour rallumer. L'état est gardé par le serveur. ---------- */
+function rackSleep(on) {
+  var b = $('rks2'); if (!!on === !!RK.sleep) return;
+  RK.sleep = !!on; b.classList.toggle('on', RK.sleep); $('rack').inert = RK.sleep; $('rka').classList.remove('on'); RK.last = RK.at = Date.now();
+  if ($('m-no').onclick) $('m-no').onclick();
+  if (RK.sleep) { if (RACK.away) rackBack(); rackSleepTxt(); }
+}
+function rackSleepTxt() {
+  var E = en(), crit = (S.alerts || []).filter(function (x) { return x.level === 'crit'; }).length;
+  $('rks2t').textContent = rackTime(new Date()); $('rks2h').textContent = E ? 'Touch to turn on' : 'Touche pour allumer';
+  $('rks2a').textContent = RK.err ? (E ? 'Connection lost' : 'Connexion perdue') : crit ? plur(crit, E ? 'critical alert' : 'alerte critique', E ? 'critical alerts' : 'alertes critiques') : '';
+  $('rks2x').textContent = RACK.kiosk ? '' : (E ? 'Exit' : 'Quitter');
+}
+function rackSend(op, pin) { return api('/api/rack', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin || '' }, body: JSON.stringify(op) }); }
+function rackPoll() { return api('/api/rack' + (RACK.kiosk ? '?ecran=1' : '')).then(function (j) { if (RACK.on || RACK.away) rackSleep(j.sleep); }).catch(function () {}); }
+function rackToSleep() { rackLock(); rackSend({ op: 'sleep' }).then(function () { rackSleep(true); }).catch(function (e) { toast(e.message, true); }); }
+function rackWake() {
+  var E = en(), go = function (pin) { return rackSend({ op: 'wake' }, pin).then(function () { rackSleep(false); }).catch(function (e) { toast(e.message, true); }); };
+  if (!S.cfg || !S.cfg.pinRequired) return go('');
+  ask(E ? 'Turn on the screen' : 'Allumer l\'écran', E ? 'Enter your PIN.' : 'Entre ton PIN.', { input: true }).then(function (v) { if (v) go(v); });
+}
+$('rks2').addEventListener('click', function (e) { if (e.target.id === 'rks2x') { rackExit(); return; } if ($('modal').style.display !== 'flex') rackWake(); });
+setInterval(function () {
+  if (!(RACK.on || RACK.away)) return;
+  rackPoll(); if (RK.sleep) rackSleepTxt();
+  if (!RK.sleep && RACK.on && RACK.kiosk && RACK.veille && Date.now() - RK.last > RACK.veille * 60000) rackToSleep();
+}, 3000);
+
 /* clavier à l'écran : seulement sur l'écran du rack (kiosk=1), où il n'y a pas de clavier */
 (function () {
   var kb = $('rkv'), el = null, mode = 'num', up = false;
@@ -2670,7 +2743,7 @@ api('/api/config').then(function (c) {
   $('title').textContent = c.title || 'Dashboard Monitoring Home Lab';
   if (c.user) { $('user').style.display = 'inline-block'; $('user').textContent = c.user; }
   setupAi(); loadModels(); tick(); setInterval(tick, 10000); loadUpdate(false);
-  if (RACK.on) { rackStart(); return; }
+  if (RACK.on) { rackPoll().then(rackStart); return; }
   var v = (location.hash || '').slice(1); show(['overview', 'services', 'containers', 'security', 'proxmox', 'console', 'library', 'ai'].indexOf(v) >= 0 ? v : 'overview');
 }).catch(function (e) { toast('Impossible de charger la configuration : ' + e.message, true); });
 })();

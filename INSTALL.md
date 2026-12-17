@@ -180,6 +180,10 @@ More detail and troubleshooting: [README.md](README.md). What changed in each ve
 
 **Actions by touch:** they are off by default. Turn on **Allow actions** to start, stop, restart and install apps from the screen. The PIN is asked for with an on-screen keyboard and is not kept. After 3 minutes without a touch, the screen goes back to the rack view. Anyone in front of the screen can read your machine names, so think about where you put it.
 
+**Keep it local:** if you open the dashboard through a domain name, type the local address of your server (for example `http://192.168.1.10:7575`) under **Local address of the server** and save. The address for the screen then uses it.
+
+**Standby:** the **Standby** button, in Settings or on the screen, shows a moving logo instead of your machines. The PIN is needed to turn it back on. **Automatic standby** does it after the time you choose. It hides the view, but it does not cut the power of the screen, and it does not replace a login on your network.
+
 **No Raspberry Pi?** You do not need one. A tablet, an old phone, a laptop or a smart TV with a browser is enough: open the address on it. A mini PC with Debian also works with the script below. Nothing more has to be installed on the main server.
 
 **Plug in the screen:** it needs two cables, HDMI for the picture and USB for touch. Plug both into a Raspberry Pi or a mini PC. Some screens also need their own power supply.
@@ -372,6 +376,10 @@ Plus de détails et dépannage : [README.md](README.md). Ce qui change à chaque
 **Dans un navigateur, sur n'importe quel écran :** **Réglages → Écran de rack → Ouvrir**. Choisis-y le style et le temps entre les pages, puis ouvre l'adresse affichée sur la tablette ou la télé. Touche pour changer de page.
 
 **Actions au toucher :** elles sont désactivées par défaut. Active **Autoriser les actions** pour démarrer, arrêter, redémarrer et installer des applis depuis l'écran. Le PIN est demandé avec un clavier à l'écran et il n'est pas gardé. Après 3 minutes sans toucher, l'écran revient à la vue rack. Toute personne devant l'écran peut lire le nom de tes machines, alors réfléchis à l'endroit où tu le mets.
+
+**Le garder en local :** si tu ouvres le dashboard par un nom de domaine, écris l'adresse locale de ton serveur (par exemple `http://192.168.1.10:7575`) dans **Adresse locale du serveur**, puis enregistre. L'adresse pour l'écran l'utilisera.
+
+**Veille :** le bouton **Veille**, dans les Réglages ou sur l'écran, affiche un logo qui bouge à la place de tes machines. Il faut le PIN pour rallumer. La **veille automatique** le fait après le temps choisi. Elle cache la vue, mais elle ne coupe pas le courant de l'écran et elle ne remplace pas une connexion sur ton réseau.
 
 **Pas de Raspberry Pi ?** Tu n'en as pas besoin. Une tablette, un vieux téléphone, un portable ou une télé avec un navigateur suffit : ouvre l'adresse dessus. Un mini PC sous Debian marche aussi avec le script plus bas. Rien de plus à installer sur le serveur principal.
 
