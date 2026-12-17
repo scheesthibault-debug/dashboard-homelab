@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.6.3';
+const VERSION = '1.6.4';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -851,18 +851,25 @@ async function getCrowdsec() {
     const r = await fetchT(CROWDSEC_URL + '/v1/decisions', { headers: { 'X-Api-Key': CROWDSEC_KEY } }, 8000);
     if (r.status === 403 || r.status === 401) throw new Error('clé bouncer refusée');
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const dec = (await r.json()) || [];
+    const dur = (t) => { let s = 0; String(t || '').replace(/([\d.]+)(h|ms|m|s)/g, (x, n, u) => { s += parseFloat(n) * (u === 'h' ? 3600 : u === 'm' ? 60 : u === 's' ? 1 : 0); }); return Math.round(s); };
+    const local = (d) => /^(crowdsec|cscli|console)$/i.test(d.origin || '');
+    // détections de ce serveur d'abord, les plus récentes en premier (durée restante la plus longue)
+    const dec = ((await r.json()) || []).map((d) => Object.assign(d, { _l: local(d), _r: dur(d.duration) })).sort((a, b) => (b._l - a._l) || (b._r - a._r));
     const ips = Array.from(new Set(dec.map((d) => d.value).filter((v) => isPublicIp(v)))).slice(0, 100);
     const geo = await geolocate(ips);
-    const byCountry = {};
+    const byCountry = {}, byType = {};
+    let nLocal = 0;
     const attacks = [];
     for (const d of dec) {
       const g = geo[d.value];
       if (g) byCountry[g.country] = (byCountry[g.country] || 0) + 1;
-      if (attacks.length < 300) attacks.push({ ip: d.value, scenario: (d.scenario || '').replace(/^crowdsecurity\//, ''), type: d.type || 'ban', country: g ? g.country : '', cc: g ? g.cc : '', city: g ? g.city : '', lat: g ? g.lat : null, lon: g ? g.lon : null });
+      const sc = (d.scenario || '').replace(/^crowdsecurity\//, '').replace(/^.*\//, '') || '?'; byType[sc] = (byType[sc] || 0) + 1;
+      if (d._l) nLocal++;
+      if (attacks.length < 300) attacks.push({ ip: d.value, scenario: (d.scenario || '').replace(/^crowdsecurity\//, ''), type: d.type || 'ban', local: d._l, left: d._r, country: g ? g.country : '', cc: g ? g.cc : '', city: g ? g.city : '', lat: g ? g.lat : null, lon: g ? g.lon : null });
     }
     const top = Object.keys(byCountry).map((k) => ({ name: k, count: byCountry[k] })).sort((a, b) => b.count - a.count).slice(0, 8);
-    return { enabled: true, total: dec.length, mapped: attacks.filter((a) => a.lat != null).length, attacks: attacks, topCountries: top };
+    const types = Object.keys(byType).map((k) => ({ name: k, count: byType[k] })).sort((a, b) => b.count - a.count).slice(0, 6);
+    return { enabled: true, total: dec.length, local: nLocal, types: types, mapped: attacks.filter((a) => a.lat != null).length, attacks: attacks, topCountries: top };
   } catch (e) {
     return { enabled: true, error: 'CrowdSec injoignable : ' + e.message };
   }

@@ -427,6 +427,8 @@ body.rackon #rack{--u:min(.25vh,.0782vw);display:flex;position:fixed;inset:0;z-i
 .rkapps{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*128),1fr));gap:calc(var(--u)*7);margin-top:calc(var(--u)*10);overflow:auto;scrollbar-width:none;align-content:start}.rkapps .t,#rack .rkapps .t{display:flex;text-align:left;align-items:center;gap:calc(var(--u)*8);min-height:calc(var(--u)*34);padding:0 calc(var(--u)*11);border-radius:calc(var(--u)*9);background:rgba(127,140,160,.13);white-space:nowrap;overflow:hidden}#rack .rkapps button.t{min-height:calc(var(--u)*46);border:1px solid var(--line2)}.rkapps i{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:var(--green);flex:none}#rack .rkapps .off{background:rgba(255,77,109,.2);font-weight:700;order:-1}.rkapps .off i{background:var(--red)}.rkapps .na{order:1}.rkapps .na i{background:var(--dim)}
 .rkal{font-size:calc(var(--u)*18);line-height:1.35;padding:calc(var(--u)*11) calc(var(--u)*15);border-left:calc(var(--u)*6) solid var(--amber);border-radius:calc(var(--u)*6);background:rgba(127,140,160,.13);margin-bottom:calc(var(--u)*9)}.rkal.crit{border-color:var(--red)}.rkal b{display:block;font-size:calc(var(--u)*14);color:var(--dim)}
 .rkok{margin:auto;text-align:center;font-size:calc(var(--u)*34);font-weight:700;letter-spacing:-.01em}.rkok small{display:block;font-size:calc(var(--u)*16);font-weight:500;color:var(--dim);margin-top:calc(var(--u)*8);letter-spacing:0}
+.rkbans{margin-top:calc(var(--u)*8);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0 calc(var(--u)*18);align-content:start}.rkban{display:flex;align-items:center;gap:calc(var(--u)*9);padding:calc(var(--u)*5) 0;border-top:1px solid var(--line);font-size:calc(var(--u)*15);white-space:nowrap;min-width:0}.rkban .cc{flex:none;width:calc(var(--u)*30);text-align:center;border-radius:calc(var(--u)*5);background:rgba(255,77,109,.2);color:var(--red);font-size:calc(var(--u)*12)}.rkban .ip{font-variant-numeric:tabular-nums}.rkban .sc{color:var(--dim);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.rkban i{font-style:normal;color:var(--dim);font-size:calc(var(--u)*12)}
+body.rackon.rkkiosk,body.rackon.rkkiosk *{cursor:none!important}
 #rkn{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);pointer-events:none;z-index:60}#rkn.on{display:block}
 #rks2{display:none}#rks2.on{display:block;position:fixed;inset:0;z-index:70;background:#020409;color:#dfeaf6;overflow:hidden;cursor:pointer;touch-action:none;--s:min(46vh,34vw,300px)}body.rkkb #rks2 .mx{opacity:.15}
 #rks2 .mx{position:absolute;left:0;top:0;width:var(--s);animation:rkx 47s linear infinite alternate}#rks2 .my{animation:rky 29s linear infinite alternate;text-align:center}
@@ -446,7 +448,7 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
 @media (max-height:520px){body.rkkb #modal .box{padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;max-width:760px}body.rkkb #modal h3,body.rkkb #m-text{grid-column:1/-1;margin:0}body.rkkb #modal input,body.rkkb #modal .row{margin:0}}
 #modal .box .btn{touch-action:manipulation}body.rackon #modal .box{background:var(--bg)}body.rackon #modal .btn{min-height:48px;padding:0 20px;font-size:16px}body.rackon #modal input{font-size:20px;min-height:48px}
 @media (max-aspect-ratio:22/10){body.rackon #rack{--u:min(.17vh,.1vw);flex-direction:column}.rkl{width:auto;flex-direction:row;align-items:stretch}.rkc{justify-content:center}.rkt{display:flex}#rack .rkt button{flex:1;padding:0 calc(var(--u)*8)}.rkm{align-items:stretch}}
-@media (max-aspect-ratio:1/1){.rkt{flex-wrap:wrap}#rack .rkt button{flex:1 0 22%}body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
+@media (max-aspect-ratio:1/1){.rkbans{grid-template-columns:1fr}.rkt{flex-wrap:wrap}#rack .rkt button{flex:1 0 22%}body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
 @media (prefers-reduced-motion:no-preference){.rkmap .p{animation:rkp 3s ease-out infinite}@keyframes rkp{0%{opacity:.5}100%{opacity:.08}}}
 </style>
 </head>
@@ -2497,8 +2499,8 @@ function openSettings() {
 /* ---------- écran de rack : #rack?theme=verre&lang=fr&rot=15&night=1&kiosk=1 (act=1 autorise les actions, avec le PIN) ---------- */
 var RK = { page: 'mach', at: Date.now(), hold: 0, seen: '', born: Date.now(), last: Date.now() };
 function rackPages() {
-  var E = en(), p = [['mach', 'Machines'], ['disk', E ? 'Disks' : 'Disques'], ['app', E ? 'Apps' : 'Applis'], ['sec', E ? 'Security' : 'Sécurité']];
-  return p.filter(function (x) { return x[0] !== 'sec' || (S.sec && ((S.sec.crowdsec && S.sec.crowdsec.enabled) || (S.sec.adguard && S.sec.adguard.enabled))); });
+  var E = en(), p = [['mach', 'Machines'], ['disk', E ? 'Disks' : 'Disques'], ['app', E ? 'Apps' : 'Applis'], ['sec', E ? 'Security' : 'Sécurité'], ['ban', E ? 'Bans' : 'Blocages']];
+  return p.filter(function (x) { return x[0] === 'ban' ? !!(S.sec && S.sec.crowdsec && S.sec.crowdsec.enabled && !S.sec.crowdsec.error) : x[0] !== 'sec' || (S.sec && ((S.sec.crowdsec && S.sec.crowdsec.enabled) || (S.sec.adguard && S.sec.adguard.enabled))); });
 }
 function rackGo(p, touch) { RK.page = p; RK.at = Date.now(); if (touch) RK.hold = Date.now() + 60000; renderRack(); }
 function rackBar(label, val, pct) {
@@ -2569,6 +2571,15 @@ function rackSec() {
   if (side.length) out.push(h('div', { class: 'rkp rkside', style: out.length ? '' : 'flex:1' }, side));
   return out;
 }
+function rackBans() { // dernières adresses bannies et types d'attaque
+  var E = en(), cs = (S.sec && S.sec.crowdsec) || {}, at = cs.attacks || [], loc = at.filter(function (a) { return a.local; }), list = (loc.length ? loc : at).slice(0, 14);
+  var ago = function (a) { if (!a.local || !a.left) return ''; var m = Math.max(0, Math.round((4 * 3600 - a.left) / 60)); return m < 1 ? (E ? 'now' : 'maintenant') : m < 60 ? m + ' min' : Math.round(m / 60) + ' h'; };
+  var rows = list.map(function (a) { return h('div', { class: 'rkban' }, [h('b', { class: 'cc', text: a.cc || '--' }), h('span', { class: 'ip', text: a.ip }), h('span', { class: 'sc', text: a.scenario || a.type }), h('i', { text: ago(a) })]); });
+  var types = (cs.types || []).map(function (t) { return h('div', { class: 'rkrow' }, [h('span', { text: t.name }), h('b', { text: String(t.count) })]); });
+  return [h('div', { class: 'rkp', style: 'flex:1 1 60%;min-width:0' }, [h('div', { class: 'rkh' }, [h('b', { text: loc.length ? (E ? 'Banned by your server' : 'Bannies par ton serveur') : (E ? 'Banned addresses' : 'Adresses bannies') }), h('span', { text: loc.length ? String(loc.length) : '' })]), h('div', { class: 'rkbans' }, rows.length ? rows : [h('div', { class: 'rkcap', text: E ? 'No ban right now.' : 'Aucun bannissement en ce moment.' })])]),
+    h('div', { class: 'rkp rkside' }, [h('div', { class: 'rkh' }, [h('b', { text: E ? 'Attack types' : 'Types d\'attaque' })]), h('div', { style: 'margin-top:calc(var(--u)*6)' }, types),
+      h('div', { class: 'rkf', style: 'white-space:normal', text: (cs.local || 0) + (E ? ' detected here, ' : ' détectées ici, ') + Math.max(0, (cs.total || 0) - (cs.local || 0)) + (E ? ' from the community list' : ' venues de la liste communautaire') })])];
+}
 function rackAlerts() {
   var E = en(), a = S.alerts || [];
   if (RK.err) a = [{ level: 'crit', source: 'Dashboard', text: E ? 'The screen can no longer reach the dashboard. It keeps trying every 10 seconds.' : 'L\'écran n\'arrive plus à joindre le dashboard. Il réessaie toutes les 10 secondes.' }].concat(a);
@@ -2584,7 +2595,7 @@ function renderRack() {
   tabs.push(h('button', { text: E ? 'Standby' : 'Veille', onclick: rackToSleep }));
   if (!RACK.kiosk) tabs.push(h('button', { class: 'x', text: E ? 'Exit' : 'Quitter', onclick: rackExit }));
   var lost = RK.err, st = h('button', { class: 'rks' + (lost || crit ? ' crit' : a.length ? ' warn' : ''), onclick: function () { rackGo('alert', true); } }, [h('i'), h('span', null, [document.createTextNode(lost ? (E ? 'Connection lost' : 'Connexion perdue') : a.length ? plur(a.length, E ? 'alert' : 'alerte', E ? 'alerts' : 'alertes') : (E ? 'All quiet' : 'Tout va bien')), h('small', { text: lost ? (E ? 'Old figures on screen' : 'Anciens chiffres affichés') : a.length ? (E ? 'Tap to read' : 'Touche pour lire') : (E ? 'No alert' : 'Aucune alerte') })])]);
-  var body = RK.page === 'alert' ? rackAlerts() : RK.page === 'disk' ? rackDisk() : RK.page === 'app' ? rackApps() : RK.page === 'sec' ? rackSec() : rackMach();
+  var body = RK.page === 'alert' ? rackAlerts() : RK.page === 'disk' ? rackDisk() : RK.page === 'app' ? rackApps() : RK.page === 'sec' ? rackSec() : RK.page === 'ban' ? rackBans() : rackMach();
   if (!body.length) body = [h('div', { class: 'rkp', style: 'flex:1' }, [h('div', { class: 'rkok' }, [document.createTextNode(E ? 'Nothing to show yet' : 'Rien à afficher pour l\'instant'), h('small', { text: E ? 'Connect Proxmox, Docker or a machine in the dashboard.' : 'Connecte Proxmox, Docker ou une machine dans le dashboard.' })])])];
   clear(box);
   box.appendChild(h('div', { class: 'rkl' }, [h('div', { class: 'rkc' }, [h('b', { id: 'rkh', text: rackTime(d) }), h('span', { text: d.toLocaleDateString(E ? 'en-CA' : 'fr-CA', { weekday: 'short', day: 'numeric', month: 'short' }) })]), st, h('div', { class: 'rkt' }, tabs)]));
@@ -2594,7 +2605,7 @@ function rackTime(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.ge
 function rackExit() { rackSleep(false); RACK.on = false; rackLock(); $('rka').classList.remove('on'); document.body.classList.remove('rackon'); $('rkn').classList.remove('on'); clearInterval(RK.timer); if (document.fullscreenElement) document.exitFullscreen(); try { setTheme(localStorage.getItem('nx_theme') || 'neon'); } catch (e) {} show('overview'); }
 function rackStart() {
   rackLock();
-  RACK.on = true; S.view = 'rack'; document.body.classList.add('rackon');
+  RACK.on = true; S.view = 'rack'; document.body.classList.add('rackon'); document.body.classList.toggle('rkkiosk', RACK.kiosk);
   if (RACK.theme) document.documentElement.setAttribute('data-theme', RACK.theme);
   RK.at = Date.now(); renderRack(); clearInterval(RK.timer);
   RK.timer = setInterval(function () {
