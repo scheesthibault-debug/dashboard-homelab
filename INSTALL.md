@@ -197,7 +197,7 @@ sudo bash install-rack-screen.sh 'PASTE THE ADDRESS FROM SETTINGS HERE'
 
 Keep the quotes, and use the local address of the dashboard (`http://192.168.1.10:7575/#rack?...`), not one behind a login page. To remove it: `sudo bash install-rack-screen.sh --remove`.
 
-**If the device has a desktop:** add `--sans-bureau` at the end. The dashboard then takes the place of the desktop at startup, which also frees memory. The desktop stays installed, and `--remove` brings it back.
+**If the device has a desktop:** add `--sans-bureau` at the end. The dashboard then takes the place of the desktop at startup, which also frees memory. The desktop stays installed, and `--remove` brings it back. To **keep both open**, use `--avec-bureau` instead: with a keyboard, Ctrl+Alt+F1 shows the dashboard and Ctrl+Alt+F7 the desktop. Over SSH: `sudo ecran dashboard`, `sudo ecran bureau` (desktop) or `sudo ecran console`.
 
 **On a Proxmox server (NUC, Dell, Lenovo...):** plug the screen into that server, run the same command in its shell without `sudo`, and add `--proxmox` at the end. The HDMI screen then shows the dashboard instead of the Proxmox text console. The Proxmox web page (port 8006) does not change. With a keyboard, Ctrl+Alt+F2 gives you the console back, and Ctrl+Alt+F1 returns to the dashboard. The browser is limited to 900 MB so your VMs keep their memory. A separate device stays the safest choice. Do not use it if the graphics card is passed to a VM.
 
@@ -398,7 +398,7 @@ sudo bash install-rack-screen.sh 'COLLE ICI L ADRESSE DES RÉGLAGES'
 
 Garde les guillemets, et utilise l'adresse locale du dashboard (`http://192.168.1.10:7575/#rack?...`), pas une adresse derrière une page de connexion. Pour l'enlever : `sudo bash install-rack-screen.sh --remove`.
 
-**Si l'appareil a un bureau :** ajoute `--sans-bureau` à la fin. Le dashboard prend alors la place du bureau au démarrage, ce qui libère aussi de la mémoire. Le bureau reste installé, et `--remove` le remet.
+**Si l'appareil a un bureau :** ajoute `--sans-bureau` à la fin. Le dashboard prend alors la place du bureau au démarrage, ce qui libère aussi de la mémoire. Le bureau reste installé, et `--remove` le remet. Pour **garder les deux ouverts**, utilise plutôt `--avec-bureau` : au clavier, Ctrl+Alt+F1 montre le dashboard et Ctrl+Alt+F7 le bureau. En SSH : `sudo ecran dashboard`, `sudo ecran bureau` ou `sudo ecran console`.
 
 **Sur un serveur Proxmox (NUC, Dell, Lenovo...) :** branche l'écran sur ce serveur, lance la même commande dans son shell sans `sudo`, et ajoute `--proxmox` à la fin. L'écran HDMI affiche alors le dashboard au lieu de la console texte de Proxmox. La page web de Proxmox (port 8006) ne change pas. Avec un clavier, Ctrl+Alt+F2 redonne la console, et Ctrl+Alt+F1 revient au dashboard. Le navigateur est limité à 900 Mo pour que tes VM gardent leur mémoire. Un appareil à part reste le choix le plus sûr. Ne le fais pas si la carte graphique est donnée à une VM.
 

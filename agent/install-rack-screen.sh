@@ -7,14 +7,16 @@
 # Sur un serveur Proxmox (NUC, Dell, Lenovo...), ajoute --proxmox à la fin : l'écran HDMI affiche alors le dashboard
 # au lieu de la console de Proxmox, et la mémoire du navigateur est limitée pour protéger les VM.
 # Avec un bureau, ajoute --sans-bureau : le dashboard prend la place du bureau au démarrage (--remove remet le bureau).
-# Sans cette option, il s'ouvre en plein écran par-dessus, seulement quand la session s'ouvre.
+# ou --avec-bureau : les deux restent ouverts, et on passe de l'un à l'autre (Ctrl+Alt+F1 = dashboard, Ctrl+Alt+F7 = bureau).
+# Au clavier ou en SSH, la commande « ecran » change aussi la vue : sudo ecran dashboard | bureau | console
+# Sans ces options, il s'ouvre en plein écran par-dessus, seulement quand la session s'ouvre.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Lance-le avec sudo."; exit 1; }
-U=rackecran; AUTO=/etc/xdg/autostart/rack-ecran.desktop; SVC=/etc/systemd/system/rack-ecran.service; BIN=/usr/local/bin/rack-ecran; MARQUE=/etc/rack-ecran.bureau
+U=rackecran; AUTO=/etc/xdg/autostart/rack-ecran.desktop; SVC=/etc/systemd/system/rack-ecran.service; BIN=/usr/local/bin/rack-ecran; MARQUE=/etc/rack-ecran.bureau; VUE=/usr/local/bin/ecran
 
 if [ "${1:-}" = "--remove" ]; then
   systemctl disable --now rack-ecran.service 2>/dev/null || true
-  rm -f "$SVC" "$BIN" "$AUTO"; systemctl daemon-reload
+  rm -f "$SVC" "$BIN" "$AUTO" "$VUE"; systemctl daemon-reload
   systemctl start getty@tty1.service 2>/dev/null || true
   if [ -f "$MARQUE" ]; then rm -f "$MARQUE"; systemctl set-default graphical.target; systemctl start display-manager.service 2>/dev/null || true; echo "Le bureau est remis."; fi
   if id "$U" >/dev/null 2>&1; then rm -rf "/etc/systemd/system/user-$(id -u "$U").slice.d/rack-ecran.conf"; rmdir "/etc/systemd/system/user-$(id -u "$U").slice.d" 2>/dev/null || true; systemctl daemon-reload; userdel -r "$U" 2>/dev/null || echo "Le compte $U est resté : sudo userdel -r $U"; fi
@@ -40,13 +42,14 @@ fi
 BUREAU=0
 if systemctl is-enabled display-manager.service >/dev/null 2>&1 || systemctl is-active display-manager.service >/dev/null 2>&1; then BUREAU=1; fi
 SANS=0; if [ "$BUREAU" = 1 ] && [ "${2:-}" = "--sans-bureau" ]; then SANS=1; BUREAU=0; fi
+AVEC=0; if [ "$BUREAU" = 1 ] && [ "${2:-}" = "--avec-bureau" ]; then AVEC=1; BUREAU=0; fi
 . /etc/os-release
 [ "${ID:-}" != "ubuntu" ] || { echo "Ubuntu fournit Chromium autrement : prends Raspberry Pi OS Lite ou Debian."; exit 1; }
 
 echo "==> Installation de l'affichage et du navigateur"
 apt-get update || echo "Certaines sources ne répondent pas, je continue."
 PAQ=(curl fonts-dejavu-core); OPT=()
-[ "$BUREAU" = 1 ] || PAQ+=(cage dbus libpam-systemd)
+[ "$BUREAU" = 1 ] || PAQ+=(cage dbus libpam-systemd kbd)
 if apt-cache show chromium >/dev/null 2>&1; then PAQ+=(chromium); else PAQ+=(chromium-browser); fi
 if [ "$PVE" = 1 ]; then
   PAQ+=(chromium-sandbox libgl1-mesa-dri); OPT=(--no-install-recommends)
@@ -78,11 +81,12 @@ Name=Dashboard du rack
 Exec=$BIN
 EOF
   echo "Terminé. Redémarre la machine : le dashboard s'ouvrira en plein écran quand la session du bureau s'ouvre."
-  echo "Si un mot de passe est demandé au démarrage, relance plutôt la même commande avec --sans-bureau à la fin."
+  echo "Si un mot de passe est demandé au démarrage, relance plutôt la même commande avec --avec-bureau ou --sans-bureau à la fin."
   exit 0
 fi
 
 LIMITE=""; [ "$PVE" = 0 ] || LIMITE='OOMScoreAdjust=900' # si la mémoire manque, c'est le navigateur qui s'arrête, pas une VM
+AVANT=""; [ "$AVEC" = 0 ] || AVANT="ExecStartPre=+/bin/sh -c 'sleep 6; chvt 1'" # laisse le bureau s'ouvrir, puis montre le dashboard
 VT=""; case "$(cage -h 2>&1 || true)" in *"Allow VT"*) VT="-s ";; esac # Ctrl+Alt+F2 redonne une console
 
 cat > "$SVC" <<EOF
@@ -91,7 +95,7 @@ Description=Dashboard sur l'ecran du rack
 After=systemd-user-sessions.service network-online.target
 Wants=network-online.target systemd-logind.service
 Conflicts=getty@tty1.service
-After=getty@tty1.service
+After=getty@tty1.service display-manager.service
 [Service]
 User=$U
 PAMName=login
@@ -105,6 +109,7 @@ StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
 ExecStart=$(command -v cage) $VT-- $BIN
+$AVANT
 $LIMITE
 Restart=always
 RestartSec=5
@@ -116,7 +121,25 @@ if [ "$PVE" = 1 ]; then
   TR="user-$(id -u "$U").slice"; mkdir -p "/etc/systemd/system/$TR.d"
   printf '[Slice]\nMemoryMax=900M\n' > "/etc/systemd/system/$TR.d/rack-ecran.conf"
 fi
+cat > "$VUE" <<'EOF'
+#!/bin/bash
+# change ce que montre l'écran branché sur cette machine
+[ "$(id -u)" -eq 0 ] || { echo "Lance-le avec sudo : sudo ecran dashboard | bureau | console"; exit 1; }
+case "${1:-}" in
+  dashboard) chvt 1;;
+  console) chvt 2;;
+  bureau)
+    for s in $(loginctl list-sessions --no-legend | awk '{print $1}'); do
+      t=$(loginctl show-session "$s" -p Type --value); u=$(loginctl show-session "$s" -p Name --value); v=$(loginctl show-session "$s" -p VTNr --value)
+      if [ "$u" != rackecran ] && [ "${v:-0}" -gt 0 ] && { [ "$t" = wayland ] || [ "$t" = x11 ]; }; then chvt "$v"; echo "Bureau affiché (Ctrl+Alt+F$v)"; exit 0; fi
+    done
+    echo "Aucun bureau ouvert sur cette machine."; exit 1;;
+  *) echo "Utilise : sudo ecran dashboard | bureau | console"; exit 1;;
+esac
+EOF
+chmod 755 "$VUE"
 rm -f "$AUTO"
+if [ "$AVEC" = 1 ] && [ -f "$MARQUE" ]; then rm -f "$MARQUE"; systemctl set-default graphical.target; systemctl start display-manager.service || true; fi
 if [ "$SANS" = 1 ]; then
   echo "==> Le dashboard prend la place du bureau (le bureau reste installé)"
   touch "$MARQUE"; systemctl set-default multi-user.target; systemctl stop display-manager.service || true; sleep 2
@@ -131,5 +154,6 @@ if [ "$OK" = 1 ] && ! grep -qsx connected /sys/class/drm/card*-*/status; then
   echo "Le dashboard tourne, mais aucun écran n'est détecté sur CETTE machine ($(hostname))."
   echo "Vérifie que l'écran est bien branché ici en HDMI et qu'il est alimenté. S'il est sur une autre machine : enlève d'ici avec --remove, puis lance le script là-bas."
 elif [ "$OK" = 1 ]; then echo "Terminé : le dashboard s'affiche sur l'écran, et reviendra à chaque démarrage."
+  echo "Pour changer de vue : sudo ecran dashboard | bureau | console"
 elif systemctl is-active --quiet rack-ecran.service; then echo "L'affichage tourne, mais le navigateur attend le dashboard. Vérifie que cette adresse répond : ${URL%%#*}"
 else echo "L'affichage n'a pas démarré. Voir : journalctl -u rack-ecran -n 40 --no-pager"; exit 1; fi
