@@ -1,0 +1,53 @@
+# What I changed / Ce que j'ai changé
+
+**🇬🇧 [English](#-english) · 🇫🇷 [Français](#-français)**
+
+## 🇬🇧 English
+
+### 1.5.0
+- I can now choose **which computer** to install on when several Proxmox servers are in a cluster: library, new LXC or VM, restored backup, Proxmox update.
+- Free memory is shown for each server, and servers that are off are blocked.
+- One install agent is enough for the whole cluster. If yours is older, run `install-agent.sh` again.
+
+### 1.4.1
+- Phone: the bottom menu gives access to every page.
+- Warning when there is no PIN, or when it is the old public example.
+- More complete English interface and a clearer guide.
+
+### 1.4.0
+- New Settings window, with previews of the six styles.
+- The PIN can be changed in Settings and is stored hashed.
+- **+ Machine** adds a computer without editing `.env`: temperature, disks, CPU and memory.
+
+### 1.3.0
+- Doctor: a health score, real checks and steps, explained by a local AI.
+
+### 1.2.1
+- One-click update from Settings.
+- Tree view of servers, VMs and containers.
+- Raspberry Pi and other Linux machines.
+
+## 🇫🇷 Français
+
+### 1.5.0
+- Je peux maintenant choisir **sur quel ordinateur** installer quand plusieurs serveurs Proxmox sont dans un cluster : bibliothèque, nouveau LXC ou VM, sauvegarde restaurée, mise à jour de Proxmox.
+- La mémoire libre de chaque serveur est affichée, et les serveurs éteints sont bloqués.
+- Un seul agent d'installation suffit pour tout le cluster. Si le tien est plus ancien, relance `install-agent.sh`.
+
+### 1.4.1
+- Téléphone : le menu du bas donne accès à toutes les pages.
+- Avertissement s'il n'y a pas de PIN, ou si c'est l'ancien exemple public.
+- Interface anglaise plus complète et guide plus clair.
+
+### 1.4.0
+- Nouvelle fenêtre Réglages, avec un aperçu des six styles.
+- Le PIN se change dans les Réglages et il est enregistré haché.
+- **+ Machine** ajoute un ordinateur sans modifier le `.env` : température, disques, processeur et mémoire.
+
+### 1.3.0
+- Docteur : une note de santé, de vraies vérifications et des étapes, expliquées par une IA locale.
+
+### 1.2.1
+- Mise à jour en un clic depuis les Réglages.
+- Arbre des serveurs, VM et conteneurs.
+- Raspberry Pi et autres machines Linux.

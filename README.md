@@ -24,15 +24,20 @@ A self-hosted dashboard to monitor a home lab (Proxmox VE, LXC/VM, Docker, AdGua
 ![Dashboard overview](docs/overview-en.jpg)
 *Screenshot with made-up data.*
 
-This dashboard gives you a single pane of glass over a home lab: your services as clickable tiles, the live state of your Proxmox nodes/VMs/LXCs, your Docker containers, and a security page with AdGuard DNS stats and a **geolocated CrowdSec attack map**. Everything is driven by a tiny Node.js server with **zero npm dependencies**, shipped with a standard Docker Compose stack.
+I built this dashboard because I wanted to see my whole home lab in one place: my servers and their temperature, my VMs and containers, my apps, and the security of my network. From the same page I can also start, stop, install and update.
+
+It runs on a small Node.js server with **zero npm dependencies** and a standard Docker Compose stack. I use it at home, and I keep improving it while I learn. Ideas and feedback are welcome in the [issues](https://github.com/scheesthibault-debug/dashboard-homelab/issues).
+
+**Where to start:** [my step-by-step deployment guide](INSTALL.md) · [what changed in each version](CHANGELOG.md)
 
 ### Features
 
 - **Overview** — services as customizable tiles (automatic logo, IP/port, optional IP masking)
 - **Proxmox** — node / VM / LXC status, start · stop · restart, consoles, snapshots, backups, clone, host & guest updates
-- **Docker** — containers via a read-only socket proxy
+- **Docker** — containers through a locked-down socket proxy: view, start, stop, restart, pause
+- **Several servers** — join them in a Proxmox cluster, then choose which computer each app goes to
 - **Devices** — Raspberry Pi, mini PCs and other Linux machines next to your Proxmox nodes: CPU, RAM, temperature, disks, SSD health and Docker containers, with resources grouped per device
-- **Security** — AdGuard Home (DNS stats, blocked domains) and a **world attack map** powered by CrowdSec: geolocated attacker IPs on a zoomable map
+- **Security** — AdGuard Home (DNS stats, blocked domains) and a **world attack map** powered by CrowdSec: addresses from its block list on a zoomable map
 - **App library** — ~750 [community-scripts](https://community-scripts.org) + a Docker apps tab, bilingual FR/EN descriptions, one-click *Deploy* with a progress bar
 - **Doctor** — checks access, backups, exposed databases, containers and disks, gives a health score with steps, and lets your local AI explain the plan (read-only, nothing is changed)
 - **Add to services** — detect a freshly installed app's port + logo and add it as a tile
@@ -185,7 +190,8 @@ To turn the button off, set `UPDATE_REPO=` (empty) in `.env`.
 
 ```
 compose.yaml            Docker Compose stack
-INSTALL.md              Installation guide (EN / FR)
+INSTALL.md              Step-by-step deployment guide (EN / FR)
+CHANGELOG.md            What changed in each version
 server.js               Native Node.js HTTP server (zero npm dependencies)
 public/index.html       UI (vanilla JavaScript)
 catalog.json            App catalog (FR/EN descriptions)
@@ -218,15 +224,20 @@ Node.js · vanilla JavaScript · Python · Docker · Dockge · Proxmox VE API ·
 ![Vue d'ensemble du dashboard](docs/apercu-fr.jpg)
 *Capture avec des données fictives.*
 
-Ce dashboard offre une vue unique sur ton home lab : tes services en tuiles cliquables, l'état en direct de tes nœuds/VM/LXC Proxmox, tes conteneurs Docker, et une page sécurité avec les stats DNS d'AdGuard et une **carte d'attaques CrowdSec géolocalisée**. Le tout repose sur un petit serveur Node.js **sans aucune dépendance npm**, livré avec une stack Docker Compose classique.
+J'ai fait ce dashboard parce que je voulais voir tout mon home lab au même endroit : mes serveurs et leur température, mes VM et conteneurs, mes applications et la sécurité de mon réseau. Depuis la même page, je peux aussi démarrer, arrêter, installer et mettre à jour.
+
+Il tourne sur un petit serveur Node.js **sans aucune dépendance npm**, avec une stack Docker Compose classique. Je l'utilise chez moi, et je continue de l'améliorer en apprenant. Les idées et les commentaires sont les bienvenus dans les [issues](https://github.com/scheesthibault-debug/dashboard-homelab/issues).
+
+**Par où commencer :** [mon guide de déploiement étape par étape](INSTALL.md) · [ce qui change à chaque version](CHANGELOG.md)
 
 ### Fonctions
 
 - **Vue d'ensemble** — services en tuiles personnalisables (logo auto, IP/port, masquage des IP en option)
 - **Proxmox** — état des nœuds / VM / LXC, démarrer · arrêter · redémarrer, consoles, snapshots, sauvegardes, clone, mises à jour hôte & invités
-- **Docker** — conteneurs via un socket-proxy en lecture seule
+- **Docker** — conteneurs via un socket-proxy verrouillé : voir, démarrer, arrêter, redémarrer, mettre en pause
+- **Plusieurs serveurs** — relie-les dans un cluster Proxmox, puis choisis l'ordinateur où va chaque application
 - **Appareils** — Raspberry Pi, mini PC et autres machines Linux à côté de tes nœuds Proxmox : CPU, RAM, température, disques, état des SSD et conteneurs Docker, avec les ressources regroupées par appareil
-- **Sécurité** — AdGuard Home (stats DNS, domaines bloqués) et une **carte d'attaques mondiale** via CrowdSec : IP des attaquants géolocalisées sur une carte avec zoom
+- **Sécurité** — AdGuard Home (stats DNS, domaines bloqués) et une **carte d'attaques mondiale** via CrowdSec : les adresses de sa liste de blocage sur une carte avec zoom
 - **Bibliothèque d'apps** — ~750 scripts [community-scripts](https://community-scripts.org) + un onglet apps Docker, descriptions bilingues FR/EN, bouton *Déployer* en un clic avec barre de progression
 - **Docteur** — vérifie les accès, les sauvegardes, les bases de données exposées, les conteneurs et les disques, donne une note avec les étapes, et laisse ton IA locale expliquer le plan (lecture seule, rien n'est modifié)
 - **Ajouter aux services** — détecte le port + logo d'une app fraîchement installée et l'ajoute en tuile
@@ -379,7 +390,8 @@ Pour désactiver le bouton, mets `UPDATE_REPO=` (vide) dans le `.env`.
 
 ```
 compose.yaml            Stack Docker Compose
-INSTALL.md              Guide d'installation (EN / FR)
+INSTALL.md              Guide de déploiement étape par étape (EN / FR)
+CHANGELOG.md            Ce qui change à chaque version
 server.js               Serveur HTTP Node.js natif (aucune dépendance npm)
 public/index.html       Interface (JavaScript vanilla)
 catalog.json            Catalogue d'applications (descriptions FR/EN)

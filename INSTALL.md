@@ -1,131 +1,341 @@
-# Installation — Dashboard Homelab
+# Installation — Dashboard Monitoring Home Lab
 
-**🇬🇧 English** · **🇫🇷 Français**
+**🇬🇧 [English](#-english) · 🇫🇷 [Français](#-français)**
 
 ---
 
 ## 🇬🇧 English
 
-### What you need
+This is how I deploy my dashboard, step by step. **Steps 1 to 3 are enough to get started.** The rest is optional: add it when you need it.
 
-- A Linux server that stays on, with Docker and Docker Compose ([official install guide](https://docs.docker.com/engine/install/))
-- Optional: [Dockge](https://github.com/louislam/dockge)
-- Optional integrations: Proxmox VE, AdGuard Home, CrowdSec
+- [1. What you need](#1-what-you-need)
+- [2. Install the dashboard](#2-install-the-dashboard)
+- [3. First start](#3-first-start)
+- [4. Connect Proxmox](#4-connect-proxmox)
+- [5. See temperatures](#5-see-temperatures)
+- [6. Install apps from the dashboard](#6-install-apps-from-the-dashboard)
+- [7. Add more computers (cluster)](#7-add-more-computers-cluster)
+- [8. Security: AdGuard and CrowdSec](#8-security-adguard-and-crowdsec)
+- [9. Use it from your phone or away from home](#9-use-it-from-your-phone-or-away-from-home)
+- [10. Update, back up, remove](#10-update-back-up-remove)
 
-### Install
+### 1. What you need
+
+- A **Linux server that stays on**, with Docker and Docker Compose ([official guide](https://docs.docker.com/engine/install/)) and `git`. Mine is an Ubuntu VM on Proxmox, on a small NUC.
+- Any device with a browser to use it: Windows, Mac, phone. **There is nothing to install on it.**
+- Optional: [Dockge](https://github.com/louislam/dockge), Proxmox VE, AdGuard Home, CrowdSec, Ollama.
+
+### 2. Install the dashboard
+
+On the server:
 
 ```bash
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-
 cp .env.example .env
-# Edit .env: set ACTION_PIN to your own code (8+ characters). The rest is optional.
+nano .env
+```
 
+In `.env`, fill in **one line only**: your own PIN, 8 characters or more. It protects every action (start, stop, delete, install).
+
+```
+ACTION_PIN=your-own-code
+```
+
+Then start it:
+
+```bash
 docker compose up -d
 ```
 
-Open: **`http://YOUR_SERVER_IP:7575`**
+**With Dockge:** clone the project into your stacks folder, put the content of `.env.example` in the **.env** tab, fill in the PIN and deploy.
 
-The dashboard starts empty. Add tiles from the UI with **+ Add**.
+### 3. First start
 
-### Dockge
+1. Open `http://YOUR_SERVER_IP:7575`.
+2. The dashboard starts empty, which is normal. In **Services**, use **+ Add** to create your tiles.
+3. In **Settings**, choose the language, one of the six styles and a background image.
+4. In **AI → Doctor**, run the check: it lists what to protect and how.
 
-1. Clone (or copy) this folder on the host.
-2. Create a stack that points to that folder.
-3. Put the same values as `.env.example` in Dockge’s **.env** tab.
-4. Deploy the stack.
+Page not opening? Run `docker compose logs dashboard`.
 
-### Files that must stay together
+### 4. Connect Proxmox
+
+I use two API tokens: one to read, one to act. In Proxmox, **Datacenter → Permissions → API Tokens → Add**, create `root@pam!dashboard` and `root@pam!dashboard-admin`.
+
+> ⚠️ The **Privilege Separation** box is checked by default, and the token then has **no rights**. This one cost me time. The simple way is to uncheck it. The stricter way is in the [README](README.md#1-proxmox-ve--read-token-status--admin-token-actions).
 
 ```
-dashboard-homelab/
-  compose.yaml
-  server.js
-  config.json
-  catalog.json
-  public/
-  .env
+PVE_URL=https://YOUR_PROXMOX_IP:8006
+PVE_TOKEN_ID=root@pam!dashboard
+PVE_TOKEN_SECRET=...
+PVE_ADMIN_TOKEN_ID=root@pam!dashboard-admin
+PVE_ADMIN_TOKEN_SECRET=...
 ```
 
-### Docker
+After each change in `.env`, run `docker compose up -d` again.
 
-The stack includes its own `docker-proxy` (`tecnativa/docker-socket-proxy`) on an internal network.  
-No external network (like a shared n8n network) is required.
+### 5. See temperatures
 
-Optional: set `DOCKER_URL` in `.env` if you prefer another proxy.
+Proxmox does not give temperatures through its API, and a VM cannot read the sensors. So I added a small **read-only agent**. It goes on each **physical** computer, including the Proxmox server itself.
 
-### Update
+1. In the dashboard: **Instances → + Machine** (or **Settings → Monitored machines**).
+2. Choose **Proxmox** or **Other Linux**, enter the address of the dashboard server and copy the command.
+3. Run it on the machine. In Proxmox: click the server on the left, then **Shell**.
+4. Copy the whole `MACHINES=...` line it prints, paste it in the dashboard, then **Test and add**.
 
-The easy way: **Settings → Update** in the dashboard. By hand:
+That line holds a secret code: keep it out of screenshots. The agent runs no remote commands and only answers the dashboard's address.
+
+### 6. Install apps from the dashboard
+
+The library can install containers on Proxmox in one click, with the [community-scripts](https://community-scripts.org). This needs a second agent. In the Proxmox **Shell**:
 
 ```bash
-cd dashboard-homelab
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-agent.sh
+bash install-agent.sh
+```
+
+Copy the two lines it prints into `.env`, then `docker compose up -d`.
+
+> ⚠️ This agent works as **root** on your Proxmox server. Install it only if you want these buttons, and never share its token.
+
+Docker apps from the library are different: you copy the compose file into Dockge.
+
+### 7. Add more computers (cluster)
+
+![Choosing the computer](docs/choose-computer-en.jpg)
+*Made-up data.*
+
+| Computer | How to connect it | What you get |
+|---|---|---|
+| Server that runs apps | Install Proxmox, join the cluster | Everything: VMs, LXCs, start, stop, install |
+| NAS, Raspberry Pi, plain Linux | **+ Machine** (step 5) | Temperature, disks, memory, containers |
+| Windows PC, phone, Mac | Just a browser | You manage everything from it |
+
+**Create the cluster**
+
+1. Back up your current VMs and containers first.
+2. Install Proxmox on the new computer: **this erases its disk**. Use the same major version, a unique name and a fixed IP address.
+3. On the first server: **Datacenter → Cluster → Create Cluster**, then **Join Information** and copy the text.
+4. On the new one: **Datacenter → Cluster → Join Cluster** and paste it. It must not contain any VM or container yet.
+5. If you installed the agent of step 6 before version 1.5.0, run its two commands again on the same server. One server is enough: it reaches the others through the cluster.
+
+The new computer appears in the dashboard by itself. Every install screen then asks **which computer** to use, shows the free memory of each one and blocks those that are off.
+
+**Good to know**
+- More than half of the servers must stay on, otherwise Proxmox blocks changes. Aim for three, or add a [QDevice](https://pve.proxmox.com/wiki/Cluster_Manager) (a Raspberry Pi can do it) when you have two.
+- A cluster does not copy your data. Keep backups.
+- So far I have tested this choice on a simulated cluster, not on several real servers. Start with a small app, and tell me if something goes wrong.
+
+### 8. Security: AdGuard and CrowdSec
+
+**AdGuard Home** shows blocked ads and dangerous sites. Fill in `ADGUARD_URL`, `ADGUARD_USER` and `ADGUARD_PASS`. If the counter stays at 0, your devices are not using AdGuard as their DNS.
+
+**CrowdSec** fills the world map. The dots are addresses on the CrowdSec list. They are not all people who tried to get into your home.
+
+```bash
+sudo cscli bouncers add dashboard     # copy the key
+```
+```
+CROWDSEC_URL=http://YOUR_SERVER_IP:8080
+CROWDSEC_KEY=the_key
+```
+
+> ⚠️ **The map shows, it does not block.** To block, you need the CrowdSec *firewall bouncer*. Mine was installed but did nothing: CrowdSec was on another port. Check with:
+> ```bash
+> sudo cscli bouncers list
+> ```
+> If the **Last API pull** column is empty for `cs-firewall-bouncer`, fix `api_url` in `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` (same port as CrowdSec), then run `sudo systemctl restart crowdsec-firewall-bouncer`.
+
+### 9. Use it from your phone or away from home
+
+The dashboard works in the browser of your phone. **Do not open port 7575 on your router.** From outside, use a VPN such as Tailscale, or a reverse proxy with HTTPS and a login in front (Cloudflare Access, Authentik).
+
+### 10. Update, back up, remove
+
+**Update:** **Settings → Update**. The button downloads the new version, checks it and restarts. If it crashes at startup, the previous one comes back by itself. By hand:
+
+```bash
 git pull
 docker compose up -d --force-recreate
 ```
 
-More detail (tokens, CrowdSec, agent): see [README.md](README.md).
+**Back up:** keep a copy of `.env` in a safe place (it holds your secrets) and of the Docker volume `dashboard-data`, which holds your tiles and settings.
+
+**Remove:** `docker compose down` stops the dashboard and keeps your data. Adding `-v` also deletes the data. To stop the agents:
+
+```bash
+sudo systemctl disable --now rpi-agent rpi-docker-etat   # temperature agent
+systemctl disable --now hl-agent                         # install agent, on Proxmox
+```
+
+More detail and troubleshooting: [README.md](README.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## 🇫🇷 Français
 
-### Prérequis
+Voici comment je déploie mon dashboard, étape par étape. **Les étapes 1 à 3 suffisent pour commencer.** Le reste est facultatif : ajoute-le quand tu en as besoin.
 
-- Un serveur Linux qui reste allumé, avec Docker et Docker Compose ([guide d'installation officiel](https://docs.docker.com/engine/install/))
-- Optionnel : [Dockge](https://github.com/louislam/dockge)
-- Optionnel : Proxmox VE, AdGuard Home, CrowdSec
+- [1. Ce qu'il te faut](#1-ce-quil-te-faut)
+- [2. Installer le dashboard](#2-installer-le-dashboard)
+- [3. Premier démarrage](#3-premier-démarrage)
+- [4. Connecter Proxmox](#4-connecter-proxmox)
+- [5. Voir les températures](#5-voir-les-températures)
+- [6. Installer des applications depuis le dashboard](#6-installer-des-applications-depuis-le-dashboard)
+- [7. Ajouter d'autres ordinateurs (cluster)](#7-ajouter-dautres-ordinateurs-cluster)
+- [8. Sécurité : AdGuard et CrowdSec](#8-sécurité--adguard-et-crowdsec)
+- [9. L'utiliser sur téléphone ou hors de la maison](#9-lutiliser-sur-téléphone-ou-hors-de-la-maison)
+- [10. Mettre à jour, sauvegarder, enlever](#10-mettre-à-jour-sauvegarder-enlever)
 
-### Installation
+### 1. Ce qu'il te faut
+
+- Un **serveur Linux qui reste allumé**, avec Docker et Docker Compose ([guide officiel](https://docs.docker.com/engine/install/)) et `git`. Le mien est une VM Ubuntu sur Proxmox, dans un petit NUC.
+- N'importe quel appareil avec un navigateur pour l'utiliser : Windows, Mac, téléphone. **Il n'y a rien à installer dessus.**
+- Facultatif : [Dockge](https://github.com/louislam/dockge), Proxmox VE, AdGuard Home, CrowdSec, Ollama.
+
+### 2. Installer le dashboard
+
+Sur le serveur :
 
 ```bash
 git clone https://github.com/scheesthibault-debug/dashboard-homelab.git
 cd dashboard-homelab
-
 cp .env.example .env
-# Dans .env : mets ton propre code dans ACTION_PIN (8 caractères ou plus). Le reste est facultatif.
+nano .env
+```
 
+Dans `.env`, remplis **une seule ligne** : ton propre PIN, 8 caractères ou plus. Il protège toutes les actions (démarrer, arrêter, supprimer, installer).
+
+```
+ACTION_PIN=ton-propre-code
+```
+
+Puis démarre :
+
+```bash
 docker compose up -d
 ```
 
-Accès : **`http://IP_DU_SERVEUR:7575`**
+**Avec Dockge :** clone le projet dans ton dossier de stacks, mets le contenu de `.env.example` dans l'onglet **.env**, remplis le PIN et déploie.
 
-Le dashboard démarre vide. Ajoute tes tuiles avec **+ Ajouter**.
+### 3. Premier démarrage
 
-### Dockge
+1. Ouvre `http://IP_DE_TON_SERVEUR:7575`.
+2. Le dashboard démarre vide, c'est normal. Dans **Services**, crée tes tuiles avec **+ Ajouter**.
+3. Dans **Réglages**, choisis la langue, un des six styles et une image de fond.
+4. Dans **IA → Docteur**, lance l'analyse : elle te dit quoi protéger et comment.
 
-1. Clone (ou copie) ce dossier sur l’hôte.
-2. Crée une stack qui pointe vers ce dossier.
-3. Mets les valeurs de `.env.example` dans l’onglet **.env** de Dockge.
-4. Déploie.
+La page ne s'ouvre pas ? Lance `docker compose logs dashboard`.
 
-### Fichiers à garder ensemble
+### 4. Connecter Proxmox
+
+J'utilise deux jetons API : un pour lire, un pour agir. Dans Proxmox, **Datacenter → Permissions → API Tokens → Add**, crée `root@pam!dashboard` et `root@pam!dashboard-admin`.
+
+> ⚠️ La case **Privilege Separation** est cochée par défaut, et le jeton n'a alors **aucun droit**. Ce piège m'a fait perdre du temps. Le plus simple est de la décocher. La méthode plus stricte est dans le [README](README.md#1-proxmox-ve--token-de-lecture-état--token-admin-actions).
 
 ```
-dashboard-homelab/
-  compose.yaml
-  server.js
-  config.json
-  catalog.json
-  public/
-  .env
+PVE_URL=https://IP_DE_TON_PROXMOX:8006
+PVE_TOKEN_ID=root@pam!dashboard
+PVE_TOKEN_SECRET=...
+PVE_ADMIN_TOKEN_ID=root@pam!dashboard-admin
+PVE_ADMIN_TOKEN_SECRET=...
 ```
 
-### Docker
+Après chaque changement dans `.env`, relance `docker compose up -d`.
 
-La stack inclut son propre `docker-proxy` (`tecnativa/docker-socket-proxy`) sur un réseau interne.  
-Aucun réseau externe (ex. réseau n8n partagé) n’est requis.
+### 5. Voir les températures
 
-Optionnel : définis `DOCKER_URL` dans `.env` si tu veux un autre proxy.
+Proxmox ne donne pas les températures par son API, et une VM ne peut pas lire les capteurs. J'ai donc ajouté un petit **agent en lecture seule**. Il s'installe sur chaque ordinateur **physique**, y compris le serveur Proxmox lui-même.
 
-### Mise à jour
+1. Dans le dashboard : **Instances → + Machine** (ou **Réglages → Machines suivies**).
+2. Choisis **Proxmox** ou **Autre Linux**, mets l'adresse du serveur du dashboard et copie la commande.
+3. Lance-la sur la machine. Dans Proxmox : clique sur le serveur à gauche, puis **Shell**.
+4. Copie toute la ligne `MACHINES=...` affichée, colle-la dans le dashboard, puis **Tester et ajouter**.
 
-Le plus simple : **Réglages → Mise à jour** dans le dashboard. À la main :
+Cette ligne contient un code secret : ne la mets pas dans une capture. L'agent n'exécute aucune commande à distance et ne répond qu'à l'adresse du dashboard.
+
+### 6. Installer des applications depuis le dashboard
+
+La bibliothèque peut installer des conteneurs sur Proxmox en un clic, avec les [community-scripts](https://community-scripts.org). Il faut un deuxième agent. Dans le **Shell** de Proxmox :
 
 ```bash
-cd dashboard-homelab
+curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-agent.sh
+bash install-agent.sh
+```
+
+Copie les deux lignes affichées dans `.env`, puis `docker compose up -d`.
+
+> ⚠️ Cet agent travaille en **root** sur ton serveur Proxmox. Installe-le seulement si tu veux ces boutons, et ne partage jamais son jeton.
+
+Les applications Docker de la bibliothèque sont différentes : tu copies le fichier compose dans Dockge.
+
+### 7. Ajouter d'autres ordinateurs (cluster)
+
+![Choix de l'ordinateur](docs/choix-ordinateur-fr.jpg)
+*Données fictives.*
+
+| Ordinateur | Comment le relier | Ce que tu obtiens |
+|---|---|---|
+| Serveur qui fait tourner des applications | Installer Proxmox, rejoindre le cluster | Tout : VM, LXC, démarrer, arrêter, installer |
+| NAS, Raspberry Pi, simple Linux | **+ Machine** (étape 5) | Température, disques, mémoire, conteneurs |
+| PC Windows, téléphone, Mac | Juste un navigateur | Tu gères tout depuis cet appareil |
+
+**Créer le cluster**
+
+1. Sauvegarde d'abord tes VM et conteneurs actuels.
+2. Installe Proxmox sur le nouvel ordinateur : **ça efface son disque**. Prends la même version majeure, un nom unique et une adresse IP fixe.
+3. Sur le premier serveur : **Datacenter → Cluster → Create Cluster**, puis **Join Information** et copie le texte.
+4. Sur le nouveau : **Datacenter → Cluster → Join Cluster** et colle-le. Il ne doit contenir aucune VM ni aucun conteneur.
+5. Si tu as installé l'agent de l'étape 6 avant la version 1.5.0, relance ses deux commandes sur le même serveur. Un seul serveur suffit : il atteint les autres par le cluster.
+
+Le nouvel ordinateur apparaît tout seul dans le dashboard. Chaque écran d'installation demande alors **sur quel ordinateur** installer, montre la mémoire libre de chacun et bloque ceux qui sont éteints.
+
+**Bon à savoir**
+- Plus de la moitié des serveurs doivent rester allumés, sinon Proxmox bloque les changements. Vise trois serveurs, ou ajoute un [QDevice](https://pve.proxmox.com/wiki/Cluster_Manager) (un Raspberry Pi peut le faire) si tu en as deux.
+- Un cluster ne copie pas tes données. Garde des sauvegardes.
+- Pour l'instant, j'ai testé ce choix sur un cluster simulé, pas sur plusieurs vrais serveurs. Commence par une petite application, et dis-moi si quelque chose ne va pas.
+
+### 8. Sécurité : AdGuard et CrowdSec
+
+**AdGuard Home** montre les publicités et les sites dangereux bloqués. Remplis `ADGUARD_URL`, `ADGUARD_USER` et `ADGUARD_PASS`. Si le compteur reste à 0, tes appareils n'utilisent pas AdGuard comme DNS.
+
+**CrowdSec** remplit la carte du monde. Les points sont des adresses de la liste de CrowdSec. Ce ne sont pas toutes des personnes qui ont essayé d'entrer chez toi.
+
+```bash
+sudo cscli bouncers add dashboard     # copie la clé
+```
+```
+CROWDSEC_URL=http://IP_DE_TON_SERVEUR:8080
+CROWDSEC_KEY=la_cle
+```
+
+> ⚠️ **La carte montre, elle ne bloque pas.** Pour bloquer, il faut le *firewall bouncer* de CrowdSec. Le mien était installé mais ne faisait rien : CrowdSec était sur un autre port. Vérifie avec :
+> ```bash
+> sudo cscli bouncers list
+> ```
+> Si la colonne **Last API pull** est vide pour `cs-firewall-bouncer`, corrige `api_url` dans `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` (le même port que CrowdSec), puis lance `sudo systemctl restart crowdsec-firewall-bouncer`.
+
+### 9. L'utiliser sur téléphone ou hors de la maison
+
+Le dashboard marche dans le navigateur du téléphone. **N'ouvre pas le port 7575 sur ton routeur.** De l'extérieur, passe par un VPN comme Tailscale, ou par un reverse proxy en HTTPS avec une connexion devant (Cloudflare Access, Authentik).
+
+### 10. Mettre à jour, sauvegarder, enlever
+
+**Mettre à jour :** **Réglages → Mise à jour**. Le bouton télécharge la nouvelle version, la vérifie et redémarre. Si elle plante au démarrage, la précédente revient toute seule. À la main :
+
+```bash
 git pull
 docker compose up -d --force-recreate
 ```
 
-Détails (tokens, CrowdSec, agent) : voir [README.md](README.md).
+**Sauvegarder :** garde une copie de `.env` dans un endroit sûr (il contient tes secrets) et du volume Docker `dashboard-data`, qui contient tes tuiles et tes réglages.
+
+**Enlever :** `docker compose down` arrête le dashboard et garde tes données. Ajouter `-v` efface aussi les données. Pour arrêter les agents :
+
+```bash
+sudo systemctl disable --now rpi-agent rpi-docker-etat   # agent de température
+systemctl disable --now hl-agent                         # agent d'installation, sur Proxmox
+```
+
+Plus de détails et dépannage : [README.md](README.md). Ce qui change à chaque version : [CHANGELOG.md](CHANGELOG.md).
