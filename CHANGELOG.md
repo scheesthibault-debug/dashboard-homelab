@@ -5,6 +5,7 @@
 ## 🇬🇧 English
 
 ### 1.6.3
+- Rack screen settings (style, page change, standby, night, actions) are kept by the dashboard: the screen follows them within a few seconds, without changing its address.
 - Rack screen: **live firewall blocks** (time, country, address, port) when the CrowdSec firewall log is turned on.
 - Fan speed and **pending updates** (with security ones) for each machine, read only: nothing is installed.
 - Run `install-agent-machine.sh` again on each machine to get these.
@@ -55,6 +56,7 @@
 ## 🇫🇷 Français
 
 ### 1.6.3
+- Les réglages de l'écran de rack (style, changement de page, veille, nuit, actions) sont gardés par le dashboard : l'écran les suit en quelques secondes, sans changer son adresse.
 - Écran de rack : **blocages du pare-feu en direct** (heure, pays, adresse, port) quand le journal du pare-feu CrowdSec est activé.
 - Vitesse du ventilateur et **mises à jour en attente** (dont celles de sécurité) pour chaque machine, en lecture seule : rien n'est installé.
 - Relance `install-agent-machine.sh` sur chaque machine pour les avoir.

@@ -1267,11 +1267,16 @@ function proxyPveUpgrade(req, socket, head) {
 
 
 /* ---------- Icône et manifeste (installation en appli) ---------- */
-/* ---------- Écran de rack : veille et adresse locale ---------- */
+/* ---------- Écran de rack : veille, adresse locale et réglages de l'écran ---------- */
+function rackOpts(o) { // réglages gardés par le serveur : l'écran les suit sans changer son adresse
+  if (!o || typeof o !== 'object') return null;
+  const n = (v, max) => Math.max(0, Math.min(max, parseInt(v, 10) || 0));
+  return { theme: ['neon', 'verre', 'pro', 'matrix', 'ambre', 'clair'].includes(o.theme) ? o.theme : 'verre', rot: n(o.rot, 600), veille: n(o.veille, 720), night: !!o.night, act: !!o.act };
+}
 const RACK_FILE = DATA_DIR ? path.join(DATA_DIR, 'rack.json') : '';
-let RACKCFG = { sleep: false, addr: '' }, rackVu = 0;
-try { if (RACK_FILE && fs.existsSync(RACK_FILE)) { const j = JSON.parse(fs.readFileSync(RACK_FILE, 'utf8')); RACKCFG = { sleep: !!j.sleep, addr: String(j.addr || '') }; } } catch (e) { console.error('rack.json illisible:', e.message); }
-const rackEtat = () => ({ sleep: RACKCFG.sleep, addr: RACKCFG.addr, seen: rackVu ? Math.round((Date.now() - rackVu) / 1000) : null });
+let RACKCFG = { sleep: false, addr: '', opts: null }, rackVu = 0;
+try { if (RACK_FILE && fs.existsSync(RACK_FILE)) { const j = JSON.parse(fs.readFileSync(RACK_FILE, 'utf8')); RACKCFG = { sleep: !!j.sleep, addr: String(j.addr || ''), opts: rackOpts(j.opts) }; } } catch (e) { console.error('rack.json illisible:', e.message); }
+const rackEtat = () => ({ sleep: RACKCFG.sleep, addr: RACKCFG.addr, opts: RACKCFG.opts, seen: rackVu ? Math.round((Date.now() - rackVu) / 1000) : null });
 function rackSave(o) {
   Object.assign(RACKCFG, o);
   if (RACK_FILE) { fs.writeFileSync(RACK_FILE + '.tmp', JSON.stringify(RACKCFG)); fs.renameSync(RACK_FILE + '.tmp', RACK_FILE); }
@@ -1645,7 +1650,8 @@ const server = http.createServer(async (req, res) => {
           const a = String(b.addr || '');
           if (a && !/^https?:\/\/[A-Za-z0-9.-]{1,200}(:\d{1,5})?$/.test(a)) return json(res, 400, { error: 'Adresse invalide. Exemple : http://192.168.1.10:7575' });
           rackSave({ addr: a });
-        } else return json(res, 400, { error: 'Action inconnue' });
+        } else if (b.op === 'opts') { rackSave({ opts: rackOpts(b.opts) }); audit(req, 'rack', 'reglages', ''); }
+        else return json(res, 400, { error: 'Action inconnue' });
       } catch (e) { return json(res, 500, { error: 'Impossible d\'enregistrer : ' + e.message }); }
       return json(res, 200, rackEtat());
     }

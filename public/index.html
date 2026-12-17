@@ -2459,7 +2459,13 @@ function openSettings() {
   // Écran de rack
   var rk = { theme: cur, rot: '15', night: false, act: false, veille: '0' }; try { var rs = JSON.parse(localStorage.getItem('nx_rack') || '{}'); rk.theme = rs.theme || cur; rk.rot = rs.rot || '15'; rk.night = !!rs.night; rk.act = !!rs.act; rk.veille = rs.veille || '0'; } catch (e) {}
   var rkBase = location.origin, rkWarn = h('p', { class: 'rkwarn' }), rkAd = h('input', { type: 'text', placeholder: 'http://192.168.1.10:7575', 'aria-label': E ? 'Local address of the server' : 'Adresse locale du serveur', autocapitalize: 'off', spellcheck: 'false' });
+  var rkCtl = { sync: function () { // remet les boutons sur les réglages gardés par le serveur
+    ['theme', 'rot', 'veille'].forEach(function (k) { if (rkCtl[k]) rkCtl[k].value = rk[k]; });
+    ['night', 'act'].forEach(function (k) { var b = rkCtl[k]; if (b) { b.classList.toggle('on', !!rk[k]); b.setAttribute('aria-checked', String(!!rk[k])); } });
+    rkSave();
+  } };
   var rkSt = h('span'), rkPw = h('button', { class: 'btn', disabled: '' }), rkShow = function (j) {
+    if (j.opts && !rkShow.lu) { rkShow.lu = true; rk.theme = j.opts.theme; rk.rot = String(j.opts.rot); rk.veille = String(j.opts.veille); rk.night = j.opts.night; rk.act = j.opts.act; rkCtl.sync(); }
     var seen = j.seen != null && j.seen < 15; rkPw.disabled = false; rkPw.textContent = j.sleep ? (E ? 'Turn on' : 'Allumer') : (E ? 'Standby' : 'Mettre en veille');
     rkPw.onclick = function () { getPin().then(function (pin) { if (pin === null) return; rkPw.disabled = true; rackSend({ op: j.sleep ? 'wake' : 'sleep' }, pin).then(rkShow).catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); rkPw.disabled = false; toast(e.message, true); }); }); };
     rkSt.textContent = (j.sleep ? (E ? 'In standby: the logo moves on the screen.' : 'En veille : le logo bouge sur l\'écran.') : (E ? 'On.' : 'Allumé.')) + ' ' + (seen ? (E ? 'A screen is connected.' : 'Un écran est connecté.') : (E ? 'No screen is connected right now.' : 'Aucun écran connecté en ce moment.'));
@@ -2472,9 +2478,15 @@ function openSettings() {
   rkAd.addEventListener('keydown', function (e) { if (e.key === 'Enter') rkSet(); });
   var rkCopy = function () { var ok = function () { toast(E ? 'Address copied' : 'Adresse copiée'); }, man = function () { var ta = h('textarea', { style: 'position:fixed;top:0;left:0;opacity:0' }); ta.value = rkUrl.textContent; document.body.appendChild(ta); ta.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} ta.remove(); }; if (navigator.clipboard) navigator.clipboard.writeText(rkUrl.textContent).then(ok, man); else man(); };
   var rkUrl = h('code', { class: 'rkurl' }), rkHash = function (k) { return '#rack?theme=' + rk.theme + '&lang=' + (E ? 'en' : 'fr') + '&rot=' + rk.rot + (rk.night ? '&night=1' : '') + (rk.act ? '&act=1' : '') + (rk.veille !== '0' ? '&veille=' + rk.veille : '') + (k ? '&kiosk=1' : ''); };
-  var rkSave = function () { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} var rm = /^(https?:\/\/)([^:\/]+)(.*)$/.exec(rkBase) || ['', '', rkBase, '']; clear(rkUrl); rkUrl.appendChild(document.createTextNode(rm[1])); rkUrl.appendChild(h('span', { class: 'ipx', text: rm[2] })); rkUrl.appendChild(document.createTextNode(rm[3] + '/' + rkHash(true)));
+  var rkPush = function () { // envoie les réglages à l'écran, par le serveur
+    getPin().then(function (pin) {
+      if (pin === null) return;
+      rackSend({ op: 'opts', opts: rk }, pin).then(function () { toast(E ? 'The screen will follow in a few seconds' : 'L\'écran suivra dans quelques secondes'); }).catch(function (e) { if (/PIN/.test(e.message)) sessionStorage.removeItem('nx_pin'); toast(e.message, true); });
+    });
+  };
+  var rkSave = function (push) { try { localStorage.setItem('nx_rack', JSON.stringify(rk)); } catch (e) {} if (push === true) rkPush(); var rm = /^(https?:\/\/)([^:\/]+)(.*)$/.exec(rkBase) || ['', '', rkBase, '']; clear(rkUrl); rkUrl.appendChild(document.createTextNode(rm[1])); rkUrl.appendChild(h('span', { class: 'ipx', text: rm[2] })); rkUrl.appendChild(document.createTextNode(rm[3] + '/' + rkHash(true)));
     rkWarn.textContent = /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^/.:]+(:\d+)?$|[^/:]+\.(local|lan|home|internal)(:\d+)?$)/i.test(rkBase) ? '' : (E ? 'This address goes through the Internet. For the rack screen, type the local address of your server above.' : 'Cette adresse passe par Internet. Pour l\'écran du rack, écris l\'adresse locale de ton serveur juste au-dessus.'); };
-  var rkSel = function (key, opts, label) { var s = h('select', { 'aria-label': label, onchange: function () { rk[key] = s.value; rkSave(); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); s.value = rk[key]; return s; };
+  var rkSel = function (key, opts, label) { var s = h('select', { 'aria-label': label, onchange: function () { rk[key] = s.value; rkSave(true); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); s.value = rk[key]; rkCtl[key] = s; return s; };
   rkSave(); api('/api/rack').then(rkShow).catch(function (e) { rkSt.textContent = e.message; });
   var rkTick = setInterval(function () { if (!document.body.contains(rkPw) || $('cm').style.display === 'none') { clearInterval(rkTick); return; } if (!rkPw.disabled) api('/api/rack').then(rkShow).catch(function () {}); }, 4000); // l'état suit l'écran
   card(E ? 'Rack screen' : 'Écran de rack', [
@@ -2484,8 +2496,8 @@ function openSettings() {
     line('Style', '', rkSel('theme', [['neon', E ? 'Neon' : 'Néon'], ['verre', E ? 'Glass' : 'Verre'], ['pro', 'Pro'], ['matrix', 'Matrix'], ['ambre', E ? 'Amber' : 'Ambre'], ['clair', E ? 'Light' : 'Clair']], 'Style')),
     line(E ? 'Change page' : 'Changer de page', E ? 'A touch pauses it for one minute.' : 'Un toucher met en pause une minute.', rkSel('rot', [['0', E ? 'Only by touch' : 'Au toucher seulement'], ['10', E ? 'Every 10 s' : 'Toutes les 10 s'], ['15', E ? 'Every 15 s' : 'Toutes les 15 s'], ['30', E ? 'Every 30 s' : 'Toutes les 30 s'], ['60', E ? 'Every minute' : 'Toutes les minutes']], E ? 'Change page' : 'Changer de page')),
     line(E ? 'Automatic standby' : 'Veille automatique', E ? 'After this time without a touch. The PIN is needed to turn it back on.' : 'Après ce temps sans toucher. Il faut le PIN pour rallumer.', rkSel('veille', [['0', E ? 'Never' : 'Jamais'], ['5', '5 min'], ['15', '15 min'], ['30', '30 min'], ['60', E ? '1 hour' : '1 heure']], E ? 'Automatic standby' : 'Veille automatique')),
-    line(E ? 'Dim at night' : 'Baisser la nuit', E ? 'From 22:00 to 7:00. A touch or a critical alert brings the light back.' : 'De 22 h à 7 h. Un toucher ou une alerte critique rallume.', toggle(rk.night, E ? 'Dim at night' : 'Baisser la nuit', function (b) { rk.night = !rk.night; b.classList.toggle('on', rk.night); b.setAttribute('aria-checked', String(rk.night)); rkSave(); })),
-    line(E ? 'Allow actions' : 'Autoriser les actions', S.cfg && !S.cfg.pinRequired ? (E ? 'Create a PIN first, above.' : 'Crée d\'abord un PIN, plus haut.') : (E ? 'Start, stop and restart by touch. The PIN is asked for each time and never kept.' : 'Démarrer, arrêter et redémarrer au toucher. Le PIN est demandé et il n\'est jamais gardé.'), toggle(rk.act, E ? 'Allow actions' : 'Autoriser les actions', function (b) { if (!rackPinReady()) return; rk.act = !rk.act; b.classList.toggle('on', rk.act); b.setAttribute('aria-checked', String(rk.act)); rkSave(); })),
+    line(E ? 'Dim at night' : 'Baisser la nuit', E ? 'From 22:00 to 7:00. A touch or a critical alert brings the light back.' : 'De 22 h à 7 h. Un toucher ou une alerte critique rallume.', (rkCtl.night = toggle(rk.night, E ? 'Dim at night' : 'Baisser la nuit', function (b) { rk.night = !rk.night; b.classList.toggle('on', rk.night); b.setAttribute('aria-checked', String(rk.night)); rkSave(true); }))),
+    line(E ? 'Allow actions' : 'Autoriser les actions', S.cfg && !S.cfg.pinRequired ? (E ? 'Create a PIN first, above.' : 'Crée d\'abord un PIN, plus haut.') : (E ? 'Start, stop and restart by touch. The PIN is asked for each time and never kept.' : 'Démarrer, arrêter et redémarrer au toucher. Le PIN est demandé et il n\'est jamais gardé.'), (rkCtl.act = toggle(rk.act, E ? 'Allow actions' : 'Autoriser les actions', function (b) { if (!rackPinReady()) return; rk.act = !rk.act; b.classList.toggle('on', rk.act); b.setAttribute('aria-checked', String(rk.act)); rkSave(true); }))),
     line(E ? 'Local address of the server' : 'Adresse locale du serveur', E ? 'The address you use at home, with the port.' : 'L\'adresse que tu utilises à la maison, avec le port.', null),
     h('div', { class: 'rkad' }, [rkAd, h('button', { class: 'btn', text: E ? 'Save' : 'Enregistrer', onclick: rkSet })]),
     line(E ? 'Address for the screen' : 'Adresse pour l\'écran', E ? 'Open it in the browser of the screen.' : 'À ouvrir dans le navigateur de l\'écran.', h('button', { class: 'btn', text: E ? 'Copy' : 'Copier', onclick: rkCopy })), rkUrl, rkWarn
@@ -2706,7 +2718,12 @@ function rackSleepTxt() {
   $('rks2x').textContent = RACK.kiosk ? '' : (E ? 'Exit' : 'Quitter');
 }
 function rackSend(op, pin) { return api('/api/rack', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pin': pin || '' }, body: JSON.stringify(op) }); }
-function rackPoll() { return api('/api/rack' + (RACK.kiosk ? '?ecran=1' : '')).then(function (j) { if (RACK.on || RACK.away) rackSleep(j.sleep); }).catch(function () {}); }
+function rackOpts(o) {
+  if (!o) return; var t = o.theme, ch = t !== RACK.theme || !!o.act !== RACK.act;
+  RACK.theme = t; RACK.rot = o.rot > 0 ? Math.max(5, o.rot) : 0; RACK.veille = o.veille || 0; RACK.night = !!o.night; RACK.act = !!o.act;
+  if (RACK.on) { document.documentElement.setAttribute('data-theme', t); if (ch) renderRack(); }
+}
+function rackPoll() { return api('/api/rack' + (RACK.kiosk ? '?ecran=1' : '')).then(function (j) { rackOpts(j.opts); if (RACK.on || RACK.away) rackSleep(j.sleep); }).catch(function () {}); }
 function rackToSleep() { rackLock(); rackSend({ op: 'sleep' }).then(function () { rackSleep(true); }).catch(function (e) { toast(e.message, true); }); }
 function rackWake() {
   var E = en(), go = function (pin) { return rackSend({ op: 'wake' }, pin).then(function () { rackSleep(false); }).catch(function (e) { toast(e.message, true); }); };
