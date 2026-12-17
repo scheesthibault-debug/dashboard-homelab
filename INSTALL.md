@@ -197,7 +197,7 @@ sudo bash install-rack-screen.sh 'PASTE THE ADDRESS FROM SETTINGS HERE'
 
 Keep the quotes, and use the local address of the dashboard (`http://192.168.1.10:7575/#rack?...`), not one behind a login page. To remove it: `sudo bash install-rack-screen.sh --remove`.
 
-**On a Proxmox server (NUC, Dell, Lenovo...):** plug the screen into that server, run the same command in its shell without `sudo`, and add `--proxmox` at the end. The HDMI screen then shows the dashboard instead of the Proxmox console. The browser is limited to 900 MB so your VMs keep their memory. A separate device stays the safest choice. Do not use it if the graphics card is passed to a VM.
+**On a Proxmox server (NUC, Dell, Lenovo...):** plug the screen into that server, run the same command in its shell without `sudo`, and add `--proxmox` at the end. The HDMI screen then shows the dashboard instead of the Proxmox text console. The Proxmox web page (port 8006) does not change. With a keyboard, Ctrl+Alt+F2 gives you the console back, and Ctrl+Alt+F1 returns to the dashboard. The browser is limited to 900 MB so your VMs keep their memory. A separate device stays the safest choice. Do not use it if the graphics card is passed to a VM.
 
 > I have not tested this script on a real touchscreen yet. I checked the view at 1280×400, 1920×480, 1024×600 and 800×480.
 
@@ -396,6 +396,6 @@ sudo bash install-rack-screen.sh 'COLLE ICI L ADRESSE DES RÉGLAGES'
 
 Garde les guillemets, et utilise l'adresse locale du dashboard (`http://192.168.1.10:7575/#rack?...`), pas une adresse derrière une page de connexion. Pour l'enlever : `sudo bash install-rack-screen.sh --remove`.
 
-**Sur un serveur Proxmox (NUC, Dell, Lenovo...) :** branche l'écran sur ce serveur, lance la même commande dans son shell sans `sudo`, et ajoute `--proxmox` à la fin. L'écran HDMI affiche alors le dashboard au lieu de la console de Proxmox. Le navigateur est limité à 900 Mo pour que tes VM gardent leur mémoire. Un appareil à part reste le choix le plus sûr. Ne le fais pas si la carte graphique est donnée à une VM.
+**Sur un serveur Proxmox (NUC, Dell, Lenovo...) :** branche l'écran sur ce serveur, lance la même commande dans son shell sans `sudo`, et ajoute `--proxmox` à la fin. L'écran HDMI affiche alors le dashboard au lieu de la console texte de Proxmox. La page web de Proxmox (port 8006) ne change pas. Avec un clavier, Ctrl+Alt+F2 redonne la console, et Ctrl+Alt+F1 revient au dashboard. Le navigateur est limité à 900 Mo pour que tes VM gardent leur mémoire. Un appareil à part reste le choix le plus sûr. Ne le fais pas si la carte graphique est donnée à une VM.
 
 > Je n'ai pas encore testé ce script sur un vrai écran tactile. J'ai vérifié la vue en 1280×400, 1920×480, 1024×600 et 800×480.

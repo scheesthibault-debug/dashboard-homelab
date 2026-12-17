@@ -58,7 +58,7 @@ cat > "$BIN" <<EOF
 #!/bin/bash
 # attend que le dashboard réponde, sinon le navigateur resterait sur une page d'erreur
 until curl -fsS -m 5 -o /dev/null '${URL%%#*}'; do sleep 5; done
-exec '$CH' --kiosk $WL--no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble --password-store=basic --overscroll-history-navigation=0 --disable-pinch '$URL'
+exec '$CH' --kiosk $WL--no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble --password-store=basic --overscroll-history-navigation=0 --disable-pinch --disable-features=Translate,TranslateUI '$URL'
 EOF
 chmod 755 "$BIN"
 
