@@ -180,9 +180,11 @@ More detail and troubleshooting: [README.md](README.md). What changed in each ve
 
 **Actions by touch:** they are off by default. Turn on **Allow actions** to start, stop, restart and install apps from the screen. The PIN is asked for with an on-screen keyboard and is not kept. After 3 minutes without a touch, the screen goes back to the rack view. Anyone in front of the screen can read your machine names, so think about where you put it.
 
-**Plug in the screen:** it needs two cables, HDMI for the picture and USB for touch. Plug both into a Raspberry Pi (a separate one, or one you already have). Some screens also need their own power supply.
+**No Raspberry Pi?** You do not need one. A tablet, an old phone, a laptop or a smart TV with a browser is enough: open the address on it. A mini PC with Debian also works with the script below. Nothing more has to be installed on the main server.
 
-**Start by itself at boot:** on that Raspberry Pi (Raspberry Pi OS or Debian, not the Proxmox server):
+**Plug in the screen:** it needs two cables, HDMI for the picture and USB for touch. Plug both into a Raspberry Pi or a mini PC. Some screens also need their own power supply.
+
+**Start by itself at boot:** on that Raspberry Pi or mini PC (Raspberry Pi OS or Debian, not the Proxmox server):
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-rack-screen.sh
@@ -371,9 +373,11 @@ Plus de détails et dépannage : [README.md](README.md). Ce qui change à chaque
 
 **Actions au toucher :** elles sont désactivées par défaut. Active **Autoriser les actions** pour démarrer, arrêter, redémarrer et installer des applis depuis l'écran. Le PIN est demandé avec un clavier à l'écran et il n'est pas gardé. Après 3 minutes sans toucher, l'écran revient à la vue rack. Toute personne devant l'écran peut lire le nom de tes machines, alors réfléchis à l'endroit où tu le mets.
 
-**Brancher l'écran :** il faut deux câbles, HDMI pour l'image et USB pour le tactile. Branche les deux sur un Raspberry Pi (un à part, ou celui que tu as déjà). Certains écrans ont aussi besoin de leur propre alimentation.
+**Pas de Raspberry Pi ?** Tu n'en as pas besoin. Une tablette, un vieux téléphone, un portable ou une télé avec un navigateur suffit : ouvre l'adresse dessus. Un mini PC sous Debian marche aussi avec le script plus bas. Rien de plus à installer sur le serveur principal.
 
-**Le démarrer tout seul à l'allumage :** sur ce Raspberry Pi (Raspberry Pi OS ou Debian, pas le serveur Proxmox) :
+**Brancher l'écran :** il faut deux câbles, HDMI pour l'image et USB pour le tactile. Branche les deux sur un Raspberry Pi ou un mini PC. Certains écrans ont aussi besoin de leur propre alimentation.
+
+**Le démarrer tout seul à l'allumage :** sur ce Raspberry Pi ou ce mini PC (Raspberry Pi OS ou Debian, pas le serveur Proxmox) :
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/scheesthibault-debug/dashboard-homelab/main/agent/install-rack-screen.sh
