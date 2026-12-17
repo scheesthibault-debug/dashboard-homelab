@@ -6,15 +6,17 @@
 # Pour Raspberry Pi OS ou Debian. Sans bureau, le navigateur tourne avec un compte sans droits (rackecran).
 # Sur un serveur Proxmox (NUC, Dell, Lenovo...), ajoute --proxmox à la fin : l'écran HDMI affiche alors le dashboard
 # au lieu de la console de Proxmox, et la mémoire du navigateur est limitée pour protéger les VM.
-# Avec un bureau, il s'ouvre en plein écran à l'ouverture de la session.
+# Avec un bureau, ajoute --sans-bureau : le dashboard prend la place du bureau au démarrage (--remove remet le bureau).
+# Sans cette option, il s'ouvre en plein écran par-dessus, seulement quand la session s'ouvre.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Lance-le avec sudo."; exit 1; }
-U=rackecran; AUTO=/etc/xdg/autostart/rack-ecran.desktop; SVC=/etc/systemd/system/rack-ecran.service; BIN=/usr/local/bin/rack-ecran
+U=rackecran; AUTO=/etc/xdg/autostart/rack-ecran.desktop; SVC=/etc/systemd/system/rack-ecran.service; BIN=/usr/local/bin/rack-ecran; MARQUE=/etc/rack-ecran.bureau
 
 if [ "${1:-}" = "--remove" ]; then
   systemctl disable --now rack-ecran.service 2>/dev/null || true
   rm -f "$SVC" "$BIN" "$AUTO"; systemctl daemon-reload
   systemctl start getty@tty1.service 2>/dev/null || true
+  if [ -f "$MARQUE" ]; then rm -f "$MARQUE"; systemctl set-default graphical.target; systemctl start display-manager.service 2>/dev/null || true; echo "Le bureau est remis."; fi
   if id "$U" >/dev/null 2>&1; then rm -rf "/etc/systemd/system/user-$(id -u "$U").slice.d/rack-ecran.conf"; rmdir "/etc/systemd/system/user-$(id -u "$U").slice.d" 2>/dev/null || true; systemctl daemon-reload; userdel -r "$U" 2>/dev/null || echo "Le compte $U est resté : sudo userdel -r $U"; fi
   echo "Écran de rack enlevé."; exit 0
 fi
@@ -37,6 +39,7 @@ if [ "$PVE" = 1 ]; then
 fi
 BUREAU=0
 if systemctl is-enabled display-manager.service >/dev/null 2>&1 || systemctl is-active display-manager.service >/dev/null 2>&1; then BUREAU=1; fi
+SANS=0; if [ "$BUREAU" = 1 ] && [ "${2:-}" = "--sans-bureau" ]; then SANS=1; BUREAU=0; fi
 . /etc/os-release
 [ "${ID:-}" != "ubuntu" ] || { echo "Ubuntu fournit Chromium autrement : prends Raspberry Pi OS Lite ou Debian."; exit 1; }
 
@@ -74,7 +77,8 @@ Type=Application
 Name=Dashboard du rack
 Exec=$BIN
 EOF
-  echo "Terminé. Redémarre la machine : le dashboard s'ouvrira en plein écran avec le bureau."
+  echo "Terminé. Redémarre la machine : le dashboard s'ouvrira en plein écran quand la session du bureau s'ouvre."
+  echo "Si un mot de passe est demandé au démarrage, relance plutôt la même commande avec --sans-bureau à la fin."
   exit 0
 fi
 
@@ -112,8 +116,14 @@ if [ "$PVE" = 1 ]; then
   TR="user-$(id -u "$U").slice"; mkdir -p "/etc/systemd/system/$TR.d"
   printf '[Slice]\nMemoryMax=900M\n' > "/etc/systemd/system/$TR.d/rack-ecran.conf"
 fi
+rm -f "$AUTO"
+if [ "$SANS" = 1 ]; then
+  echo "==> Le dashboard prend la place du bureau (le bureau reste installé)"
+  touch "$MARQUE"; systemctl set-default multi-user.target; systemctl stop display-manager.service || true; sleep 2
+fi
 systemctl daemon-reload
 systemctl enable rack-ecran.service
+chvt 1 2>/dev/null || true
 systemctl restart rack-ecran.service
 echo "==> Démarrage de l'affichage (jusqu'à 40 secondes)"
 OK=0; for _ in $(seq 20); do sleep 2; if pgrep -u "$U" -f -- --kiosk >/dev/null 2>&1; then OK=1; break; fi; done
