@@ -4,11 +4,9 @@
 
 ## 🇬🇧 English
 
-### 1.6.4
+### 1.6.3
 - Rack screen: new **Bans** page with the addresses your server banned most recently (country, attack type, how long ago) and the attack types.
 - The mouse pointer is hidden on the rack screen.
-
-### 1.6.3
 - Rack screen: the **Install** button is removed, so the screen always stays on the rack view. Installing is done from the normal dashboard.
 - The screen script keeps the dashboard on one screen when the device sees several.
 
@@ -53,11 +51,9 @@
 
 ## 🇫🇷 Français
 
-### 1.6.4
+### 1.6.3
 - Écran de rack : nouvelle page **Blocages** avec les adresses que ton serveur a bannies le plus récemment (pays, type d'attaque, depuis combien de temps) et les types d'attaque.
 - Le pointeur de la souris est caché sur l'écran de rack.
-
-### 1.6.3
 - Écran de rack : le bouton **Installer** est retiré, l'écran reste donc toujours sur la vue rack. On installe depuis le dashboard normal.
 - Le script de l'écran garde le dashboard sur un seul écran quand l'appareil en voit plusieurs.
 
