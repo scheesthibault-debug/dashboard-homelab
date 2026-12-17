@@ -2578,7 +2578,7 @@ function rackSec() {
   } else if (cs.error) side.push(h('div', { class: 'rkcap', text: E ? 'CrowdSec is not responding.' : 'CrowdSec ne répond pas.' }));
   var upd = (S.machines || []).filter(function (m) { return m.up && m.updates; }), un = upd.reduce(function (a, m) { return a + m.updates.n; }, 0), us = upd.reduce(function (a, m) { return a + m.updates.sec; }, 0);
   if (upd.length) side.push(h('div', { class: 'rkrow', style: 'margin-top:calc(var(--u)*10);border-top:1px solid var(--line)' + (us ? ';color:var(--amber)' : '') }, [h('span', { text: E ? 'Updates' : 'Mises à jour' }), h('b', { text: un + (us ? (E ? ', ' + us + ' security' : ', ' + us + ' sécu.') : '') })]));
-  if (ag) side.push(h('div', { class: 'rkf', style: 'white-space:normal', text: (E ? 'AdGuard, 24 h: ' : 'AdGuard, 24 h : ') + (ag.blocked || 0) + (E ? ' of ' : ' sur ') + (ag.queries || 0) + (E ? ' requests blocked' : ' demandes bloquées') }));
+  if (ag && ag.queries) side.push(h('div', { class: 'rkf', style: 'white-space:normal', text: (E ? 'AdGuard, 24 h: ' : 'AdGuard, 24 h : ') + (ag.blocked || 0) + (E ? ' of ' : ' sur ') + (ag.queries || 0) + (E ? ' requests blocked' : ' demandes bloquées') }));
   if (side.length) out.push(h('div', { class: 'rkp rkside', style: out.length ? '' : 'flex:1' }, side));
   return out;
 }
