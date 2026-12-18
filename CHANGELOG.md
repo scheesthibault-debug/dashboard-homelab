@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 1.6.7
+- Networks: the page refreshes by itself every 30 seconds, so a new network or machine shows up without reloading. The New network button is now a small button next to the server name.
+
 ### 1.6.6
 - Networks: **gear button** to create an isolated network (for a LAN or DMZ behind OPNsense), change its description, note its planned range, gateway and DNS, or delete it when nothing is plugged in. Protected by the PIN; the network that carries the server can only get a new description.
 - Networks: each machine outside Proxmox (like a Raspberry Pi) has its own box, with its address and Docker containers. The range shows the network address (192.168.1.0/24) and the server address on its own line.
@@ -65,6 +68,9 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.7
+- Réseaux : la page se met à jour toute seule toutes les 30 secondes, donc un nouveau réseau ou une nouvelle machine apparaît sans recharger. Le bouton Nouveau réseau est maintenant un petit bouton à côté du nom du serveur.
 
 ### 1.6.6
 - Réseaux : **roue crantée** pour créer un réseau isolé (pour un LAN ou une DMZ derrière OPNsense), changer sa description, noter sa plage prévue, sa passerelle et son DNS, ou le supprimer quand rien n'y est branché. Protégé par le PIN ; le réseau qui porte le serveur ne peut changer que de description.
