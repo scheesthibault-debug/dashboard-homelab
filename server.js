@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -730,6 +730,7 @@ function cleanTile(b, existing) {
     if (lan) { if (!URLRE.test(lan)) return { error: 'Adresse locale invalide (ex : http://192.168.1.10:8080)' }; t.lan = lan; }
   }
   if (!t.url && !t.lan && !t.source) return { error: 'Indique une adresse ou une machine' };
+  if (['cloud', 'local', 'public'].includes(b.zone)) t.zone = b.zone;
   if (existing && existing.check) t.check = existing.check;
   return { tile: t };
 }

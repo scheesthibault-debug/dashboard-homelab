@@ -4,6 +4,10 @@
 
 ## 🇬🇧 English
 
+### 2.2.0
+- Services page in sections like DeltaCloud: **Cloud** (published on the Internet), **Local** (inside your network) and **Public applications** (outside websites), with counters at the top and an AUTO badge on detected apps.
+- Each tile can be placed in a section by hand (Settings of the tile > Section). Edit mode still shows your groups.
+
 ### 2.1.0
 - New narrow side bar with icons and short labels.
 - Console tabs: each machine console opens in its own tab at the top. Several consoles stay open at once; the Home tab stays on the left; close a tab with ×.
@@ -43,6 +47,10 @@
 Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
+
+### 2.2.0
+- Page Services en sections comme DeltaCloud : **Cloud** (publié sur Internet), **Local** (dans ton réseau) et **Applications publiques** (sites externes), avec des compteurs en haut et un badge AUTO sur les applis détectées.
+- Chaque tuile peut être placée à la main dans une section (fiche de la tuile > Section). Le mode Éditer garde tes groupes.
 
 ### 2.1.0
 - Nouvelle barre latérale étroite, avec des icônes et des libellés courts.
