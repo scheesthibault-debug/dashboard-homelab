@@ -223,6 +223,7 @@ html[data-theme=pro] .dot.down,html[data-theme=verre] .dot.down{box-shadow:none}
 .istat .m .bar{margin-top:3px}
 .btn.big{background:linear-gradient(90deg,#1a63ff,#4b3dff);color:#fff;border-color:transparent;padding:10px 18px;font-weight:700;letter-spacing:.08em}
 .btn.big:hover{box-shadow:0 0 18px rgba(75,61,255,.5)}
+.otag.oi{display:inline-flex;align-items:center;justify-content:center;padding:4px;color:transparent}.otag.oi img{width:100%;height:100%;object-fit:contain}
 .otag{display:inline-block;width:30px;height:30px;line-height:28px;text-align:center;border:1px solid var(--line2);font-size:9px;letter-spacing:.04em;color:var(--mag);background:rgba(255,255,255,.03)}
 .ptype{display:inline-block;font-size:10px;padding:1px 7px;border:1px solid var(--line2);letter-spacing:.06em}
 .ptype.lxc{color:#b48cff;border-color:#5a3d99}.ptype.vm{color:#6aa5ff;border-color:#2d4d99}
@@ -322,13 +323,29 @@ html[data-theme=pro] .dot.down,html[data-theme=verre] .dot.down{box-shadow:none}
 .libprog .ph b{font-weight:600}.libprog .ph b.ok{color:#4ade80}.libprog .ph b.er{color:#f87171}
 .libout{margin:0;height:300px;overflow:auto;background:#000;color:#cfe;padding:8px 10px;font:11px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 
-.nethead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 14px}.nethead h2{margin:0;font-size:20px}.nethead .btn{margin-left:auto}
-.netgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:18px}.netnode{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 2px 10px}.netnode h3{margin:0;font-size:16px}
-.netc{padding:16px;display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--cyan)}.netc.wan{border-left-color:var(--green)}.netc.iso{border-left-color:var(--mag)}
-.neth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.neth b{font-size:17px}.netb{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}.netb.ok{color:var(--green);border-color:var(--green)}.netb.bad{color:var(--red);border-color:var(--red)}
-.netkv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.netkv span{color:var(--dim)}.netkv b{font-family:var(--mono);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis}
-.netl{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.netm{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.netm i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.netm.off i{background:var(--dim)}.netm.off b{color:var(--dim)}.netip{margin-left:auto;font-family:var(--mono)}.netip.bad{color:var(--red)}
+.nethead{display:flex;align-items:center;gap:14px;margin:4px 2px 16px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.nethead h2{margin:0;font-size:20px}.nethead small{color:var(--dim);font-size:11px;letter-spacing:.08em}.nethead .btn{margin-left:auto}
+.nicon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--cyan);color:var(--bg);flex:none}
+.ntopo{display:flex;align-items:center;gap:0;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:18px;overflow-x:auto}
+.ntn{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:130px;text-align:center}.ntn.box{border:1px solid var(--green);border-radius:14px;padding:12px 18px;background:rgba(0,0,0,.18)}.ntn small{color:var(--dim);font-size:10px;letter-spacing:.1em}.ntn b{font-size:15px}
+.nbig{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;border:1px solid var(--line2);font-size:28px;color:var(--cyan);background:rgba(var(--c1),.1)}
+.nwire{flex:1;min-width:40px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.6}
+.netnode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 2px 12px}.netnode h3{margin:0;font-size:17px}
+.netgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;margin-bottom:10px}
+.ncard{border:1px solid var(--line2);border-radius:18px;background:var(--panel);overflow:hidden}.ncard.wan{border-color:rgba(52,227,138,.45)}.ncard.iso{border-color:rgba(var(--c2),.45)}
+.nch{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(var(--c1),.06);border-bottom:1px solid var(--line)}.ncard.wan .nicon{background:var(--green)}.ncard.iso .nicon{background:var(--mag)}
+.nct{flex:1;min-width:0}.nct b{font-size:18px;margin-right:8px}.npill{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 9px;border-radius:99px;border:1px solid var(--green);color:var(--green);vertical-align:3px}.ncard.iso .npill{border-color:var(--mag);color:var(--mag)}
+.ncount{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--dim)}.ncount .g{color:var(--green)}
+.nchev{background:none;border:1px solid var(--line2);border-radius:9px;color:var(--text);width:34px;height:34px;cursor:pointer;font-size:16px;transition:transform .2s}.ncard.fold .nchev{transform:rotate(180deg)}.ncard.fold .ncb{display:none}
+.ncb{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}.ndesc{color:var(--dim);font-size:13px}
+.ninfo{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(0,0,0,.16)}.nkv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:2px 0}.nkv span{color:var(--dim);letter-spacing:.06em}.nkv b{font-family:var(--mono);font-weight:600}.nkv.big b{color:var(--cyan);font-size:16px}.nkv.big span{color:var(--text);font-weight:700}
+.nlh{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--dim)}.nlh span{color:var(--cyan)}
+.nlist{display:flex;flex-direction:column;gap:8px}.nrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.14)}.nrow .otag{width:34px;height:34px;flex:none}
+.nrn{flex:1;min-width:0}.nrn b{font-size:14px}.nrn small{color:var(--dim);font-size:11px}.nrb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.nip{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(var(--c1),.14);color:var(--cyan)}.nip.bad{background:rgba(255,77,109,.16);color:var(--red)}.nrow.off{opacity:.6}
+.nd{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.nrow.off .nd{background:var(--dim)}.nnone{color:var(--dim);font-size:13px;padding:4px 2px}
+.netb{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}.netb.ok{color:var(--green);border-color:var(--green)}.netb.bad{color:var(--red);border-color:var(--red)}
 .netwarn{margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--amber);color:var(--amber);font-size:13px}.netempty{padding:20px}
+@media (max-width:600px){.netgrid{grid-template-columns:1fr}.ntopo{padding:14px}.ntn{min-width:100px}}
 body.hideip .ipx{filter:blur(6px);user-select:none}body.hideip .rkad input:not(:focus):not(:placeholder-shown){color:transparent;text-shadow:0 0 9px var(--text)}
 .libbar-ph{display:none}
 .libpb{height:8px;background:#0a1626;border:1px solid #1d3a4f;margin:8px 10px 2px;overflow:hidden}
@@ -1071,6 +1088,34 @@ function explain(a) {
 }
 
 /* ---------- accueil : Instances ---------- */
+// icône d'application devinée d'après le nom (vaultwardenthib -> vaultwarden), sinon le logo du système, sinon le texte
+var OSI = { debian: 'debian-linux', ubuntu: 'ubuntu-linux', alpine: 'alpine-linux', fedora: 'fedora', archlinux: 'arch-linux', centos: 'centos', win10: 'microsoft-windows', win11: 'microsoft-windows', w2k19: 'microsoft-windows', w2k22: 'microsoft-windows' };
+var ICN = { list: null, map: {}, busy: false };
+function iconList() {
+  if (ICN.list || ICN.busy) return; ICN.busy = true;
+  api('/api/library').then(function (d) {
+    var l = [];
+    (d.items || []).forEach(function (it) { var k = (it[2] === 'd' && it[11]) ? it[11] : it[0].replace(/-vm$/, ''); if (k && k.length >= 3) l.push([k.replace(/[^a-z0-9]/g, ''), k]); });
+    ['opnsense', 'pfsense', 'portainer', 'proxmox', 'truenas', 'openmediavault', 'pihole', 'homeassistant', 'wireguard', 'openvpn', 'authentik', 'nginxproxymanager', 'cloudflare', 'tailscale', 'crowdsec', 'ollama', 'openwebui', 'n8n'].forEach(function (k) { l.push([k, k === 'homeassistant' ? 'home-assistant' : k === 'nginxproxymanager' ? 'nginx-proxy-manager' : k === 'openwebui' ? 'open-webui' : k === 'pihole' ? 'pi-hole' : k]); });
+    var AL = { adguard: 'adguard-home', ubuntu: 'ubuntu-linux', debian: 'debian-linux', alpine: 'alpine-linux', homeassistant: 'home-assistant' };
+    l = l.map(function (x) { return [x[0], AL[x[1]] || x[1]]; });
+    l.sort(function (a, b) { return b[0].length - a[0].length; }); ICN.list = l; render();
+  }).catch(function () { ICN.list = []; });
+}
+function iconFor(name) {
+  var n = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!n || !ICN.list) return '';
+  if (ICN.map[n] !== undefined) return ICN.map[n];
+  for (var i = 0; i < ICN.list.length; i++) if (n.indexOf(ICN.list[i][0]) >= 0) return (ICN.map[n] = ICN.list[i][1]);
+  return (ICN.map[n] = '');
+}
+function osCell(name, text, sys) {
+  iconList();
+  var tries = [iconFor(name), sys].filter(Boolean), box = h('span', { class: 'otag oi', title: text });
+  if (!tries.length) { box.className = 'otag'; box.textContent = text; return box; }
+  var img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', src: LICON + tries.shift() + '.png' });
+  img.addEventListener('error', function () { if (tries.length) img.src = LICON + tries.shift() + '.png'; else { box.className = 'otag'; box.textContent = text; } });
+  box.appendChild(img); return box;
+}
 var OSB = { debian: 'DEB', ubuntu: 'UBU', alpine: 'ALP', centos: 'CEN', fedora: 'FED', archlinux: 'ARC', l26: 'LIN', l24: 'LIN', win10: 'WIN', win11: 'WIN', win7: 'WIN', w2k8: 'WIN', w2k12: 'WIN', w2k16: 'WIN', w2k19: 'WIN', w2k22: 'WIN', other: 'OS', unmanaged: 'LXC' };
 function miniRing(p) {
   p = Math.max(0, Math.min(100, p || 0));
@@ -1130,7 +1175,7 @@ function instTable(list) {
     }
     var tr = h('tr', null, [
       h('td', { text: String(g.id), style: 'color:var(--dim)' }),
-      h('td', null, [h('span', { class: 'otag', text: OSB[meta.os] || (g.type === 'lxc' ? 'LXC' : 'VM') })]),
+      h('td', null, [osCell(g.name, OSB[meta.os] || (g.type === 'lxc' ? 'LXC' : 'VM'), OSI[meta.os])]),
       nm,
       h('td', null, [h('span', { class: 'ptype ' + (g.type === 'lxc' ? 'lxc' : 'vm'), text: g.type === 'lxc' ? 'LXC' : 'VM' })]),
       h('td', null, [h('span', { class: 'nmr' }, [document.createTextNode(g.node), miniRing((nd.cpu || 0) * 100), miniRing(nd.maxmem ? (nd.mem / nd.maxmem) * 100 : 0)])]),
@@ -1271,7 +1316,7 @@ function devRow(o) {
   var nm = h('td', null, [h('b', { text: o.name }), o.sub || null]); if (o.title) nm.title = o.title;
   return h('tr', { class: 'hostr' }, [
     h('td', { text: '-', style: 'color:var(--dim)' }),
-    h('td', null, [h('span', { class: 'otag', text: o.os })]), nm,
+    h('td', null, [osCell(o.name, o.os, o.icon)]), nm,
     h('td', null, [h('span', { class: 'ptype vm', text: o.type })]),
     h('td', null, [o.temp != null ? document.createTextNode(o.temp + ' °C') : o.askTemp ? h('button', { class: 'hosts', text: en() ? 'Enable' : 'Activer', title: en() ? 'Show the temperature of this server' : 'Afficher la température de ce serveur', onclick: function () { openMachine(true); } }) : document.createTextNode('-')]),
     h('td', null, o.up ? [h('b', { text: Math.round(o.cpu) + '%' }), h('span', { class: 'sub2', text: o.cpus + (en() ? ' cores' : ' cœurs') }), bar(o.cpu, o.cpu > 85)] : dash()),
@@ -1281,13 +1326,13 @@ function devRow(o) {
     h('td', null, [h('span', { class: 'sub2', text: o.up ? upTxt(o.uptime || 0) : (o.error || '') })])
   ]);
 }
-function machRow(m) { return devRow({ name: m.name, title: (m.model || '') + ' - ' + (m.osName || ''), os: OSB[m.os] || (m.os === 'raspbian' ? 'DEB' : 'LIN'), type: machType(m), temp: m.temp, up: m.up, cpu: m.cpuPct || 0, cpus: m.cpus, mem: m.mem, max: m.maxmem, drives: driveTags(m), ip: m.ip, uptime: m.uptime, error: m.error, sub: m.up && (m.containers || []).length ? contBtn(m.containers.length, m.name) : null }); }
+function machRow(m) { return devRow({ name: m.name, title: (m.model || '') + ' - ' + (m.osName || ''), os: OSB[m.os] || (m.os === 'raspbian' ? 'DEB' : 'LIN'), icon: /raspbian|raspberry/i.test((m.os || '') + ' ' + (m.model || '')) ? 'raspberry-pi' : OSI[m.os], type: machType(m), temp: m.temp, up: m.up, cpu: m.cpuPct || 0, cpus: m.cpus, mem: m.mem, max: m.maxmem, drives: driveTags(m), ip: m.ip, uptime: m.uptime, error: m.error, sub: m.up && (m.containers || []).length ? contBtn(m.containers.length, m.name) : null }); }
 function instAll(guests) {
   var base = instTable([]), tb = base.querySelector('tbody'), nodes = (S.pve && S.pve.nodes) || [];
   nodes.forEach(function (n) {
     var m = machOf(n.name);
     var mine = guests.filter(function (g) { return g.node === n.name; }), dg = dockerGuest(guests);
-    tb.appendChild(devRow({ sub: mine.length ? h('span', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + plur(mine.length, 'machine', 'machines') }) : null, name: n.name, title: 'Proxmox VE', os: 'PVE', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, askTemp: !m && S.cfg && S.cfg.machEditable, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
+    tb.appendChild(devRow({ sub: mine.length ? h('span', { class: 'hosts', text: (en() ? 'Hosts ' : 'Héberge ') + plur(mine.length, 'machine', 'machines') }) : null, name: n.name, title: 'Proxmox VE', os: 'PVE', icon: 'proxmox', type: en() ? 'SERVER' : 'SERVEUR', temp: m && m.up ? m.temp : null, askTemp: !m && S.cfg && S.cfg.machEditable, up: n.status === 'online', cpu: (n.cpu || 0) * 100, cpus: n.maxcpu, mem: n.mem, max: n.maxmem, drives: driveTags(m), ip: (m && m.ip) || (nodes.length === 1 ? S.pveHost : ''), uptime: n.uptime }));
     Array.prototype.slice.call(instTable(mine).querySelectorAll('tbody > tr')).forEach(function (tr, i) { tr.classList.add('kid'); if (i === mine.length - 1) tr.classList.add('lastk'); if (dg && mine[i] === dg && S.containers.length) tr.children[2].appendChild(contBtn(S.containers.length, '')); tb.appendChild(tr); });
   });
   soloMachines().forEach(function (m) { tb.appendChild(machRow(m)); });
@@ -2120,54 +2165,69 @@ function ipIn(ip, cidr) { // l'adresse est-elle dans ce réseau ?
 function renderNet() {
   var box = $('net'); if (!box || S.view !== 'network') return; clear(box);
   var E = en(), d = S.net;
-  box.appendChild(h('div', { class: 'nethead' }, [h('h2', { text: E ? 'Networks' : 'Réseaux' }), h('span', { class: 'dim', text: E ? 'What your Proxmox servers are connected to. Read only.' : 'Ce à quoi tes serveurs Proxmox sont branchés. En lecture seule.' }), h('button', { class: 'btn', text: E ? 'Refresh' : 'Actualiser', onclick: function () { S.net = null; renderNet(); loadNet(); } })]));
+  box.appendChild(h('div', { class: 'nethead' }, [h('span', { class: 'nicon' }, [netGlyph()]), h('div', null, [h('h2', { text: E ? 'Networks' : 'Réseaux' }), h('small', { text: E ? 'NETWORKS & SEGMENTS · READ ONLY' : 'RÉSEAUX & SEGMENTS · LECTURE SEULE' })]),
+    h('button', { class: 'btn', text: E ? 'Refresh' : 'Actualiser', onclick: function () { S.net = null; renderNet(); loadNet(); } })]));
   if (!d) { box.appendChild(h('div', { class: 'card netempty', text: S.netErr || (E ? 'Loading...' : 'Chargement...') })); return; }
   (d.errors || []).forEach(function (x) { box.appendChild(h('div', { class: 'netwarn', text: x })); });
   var guests = d.guests || [], used = {};
-  var who = function (node, bridge, cidr) {
+  var members = function (node, bridge) {
     var l = [];
-    guests.forEach(function (g) { (g.nets || []).forEach(function (n) { if (n.bridge === bridge && g.node === node) { used[g.node + '/' + g.id] = 1; l.push({ g: g, n: n }); } }); });
-    return l.map(function (x) {
-      var ip = x.n.ip && x.n.ip !== 'dhcp' ? x.n.ip.split('/')[0] : x.g.ip, out = ip && cidr && !ipIn(ip, cidr) && !x.n.tag;
-      return h('div', { class: 'netm' + (x.g.status === 'running' ? '' : ' off') }, [h('i'), h('b', { text: x.g.name || String(x.g.id) }), h('span', { class: 'dim', text: (x.g.type === 'lxc' ? 'LXC ' : 'VM ') + x.g.id + ' · ' + x.n.id }),
-        x.n.tag ? h('span', { class: 'netb', text: 'VLAN ' + x.n.tag }) : null, x.n.fw ? h('span', { class: 'netb ok', text: E ? 'firewall' : 'pare-feu' }) : null, x.n.off ? h('span', { class: 'netb bad', text: E ? 'unplugged' : 'débranché' }) : null,
-        h('span', { class: 'ipx netip' + (out ? ' bad' : ''), title: out ? (E ? 'Not in this network range' : 'Pas dans la plage de ce réseau') : '', text: ip || (x.n.ip === 'dhcp' ? 'DHCP' : (E ? 'no address' : 'sans adresse')) })]);
-    });
+    guests.forEach(function (g) { (g.nets || []).forEach(function (n) { if (n.bridge === bridge && (!node || g.node === node)) { used[g.node + '/' + g.id] = 1; l.push({ g: g, n: n }); } }); });
+    return l;
   };
-  var kind = function (i, ports) {
-    if (i.type === 'bridge' || i.type === 'OVSBridge') return ports ? (i.gateway ? (E ? 'Home network (to the router)' : 'Réseau de la maison (vers le routeur)') : (E ? 'Connected to a network card' : 'Relié à une carte réseau')) : (E ? 'Isolated internal network' : 'Réseau interne isolé');
-    return { eth: E ? 'Network card' : 'Carte réseau', bond: E ? 'Bond' : 'Agrégat', vlan: 'VLAN', OVSPort: 'Port OVS' }[i.type] || i.type;
+  var row = function (x, cidr) {
+    var ip = x.n.ip && x.n.ip !== 'dhcp' ? x.n.ip.split('/')[0] : x.g.ip, out = ip && cidr && !ipIn(ip, cidr) && !x.n.tag, on = x.g.status === 'running' && !x.n.off;
+    return h('div', { class: 'nrow' + (on ? '' : ' off') }, [osCell(x.g.name, x.g.type === 'lxc' ? 'LXC' : 'VM'),
+      h('div', { class: 'nrn' }, [h('div', null, [h('b', { text: x.g.name || String(x.g.id) }), h('small', { text: ' ' + x.g.id + ' · ' + x.n.id })]),
+        h('div', { class: 'nrb' }, [h('span', { class: 'nip ipx' + (out ? ' bad' : ''), title: out ? (E ? 'Not in this network range' : 'Pas dans la plage de ce réseau') : '', text: ip || (x.n.ip === 'dhcp' ? 'DHCP' : (E ? 'No IP' : 'Pas d\'IP')) }),
+          x.n.tag ? h('span', { class: 'netb', text: 'VLAN ' + x.n.tag }) : null, x.n.fw ? h('span', { class: 'netb ok', text: E ? 'firewall' : 'pare-feu' }) : null, x.n.off ? h('span', { class: 'netb bad', text: E ? 'unplugged' : 'débranché' }) : null])]),
+      h('i', { class: 'nd' })]);
   };
+  var card = function (o) { // o: name, kind, desc, cidr, gw, link, list, cls
+    var up = o.list.filter(function (x) { return x.g.status === 'running' && !x.n.off; }).length, st = o.cls === 'wan' ? (E ? 'ONLINE' : 'CONNECTÉ') : o.list.length ? (E ? 'ISOLATED' : 'ISOLÉ') : (E ? 'EMPTY' : 'VIDE');
+    var body = h('div', { class: 'ncb' }, [h('div', { class: 'ndesc', text: o.desc }),
+      h('div', { class: 'ninfo' }, [h('div', { class: 'nkv big' }, [h('span', { text: 'CIDR' }), h('b', { class: 'ipx', text: o.cidr || '—' })]), h('div', { class: 'nkv' }, [h('span', { text: 'GW' }), h('b', { class: 'ipx', text: o.gw || '—' })]), h('div', { class: 'nkv' }, [h('span', { text: o.linkLabel || (E ? 'LINK' : 'RELIÉ À') }), h('b', { text: o.link })])]),
+      h('div', { class: 'nlh' }, [h('span', { text: '≡' }), document.createTextNode(E ? ' MACHINES' : ' LISTE DES MACHINES')]),
+      h('div', { class: 'nlist' }, o.list.length ? o.list.map(function (x) { return row(x, o.cidr); }) : [h('div', { class: 'nnone', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]);
+    var c = h('div', { class: 'ncard ' + (o.cls || '') }, [h('div', { class: 'nch' }, [h('span', { class: 'nicon' }, [netGlyph()]),
+      h('div', { class: 'nct' }, [h('div', null, [h('b', { text: o.name }), h('span', { class: 'npill', text: st })]), h('div', { class: 'ncount' }, [h('span', { class: 'g', text: '● ' + up }), document.createTextNode(' | '), h('span', { text: '● ' + (o.list.length - up) }), o.extra ? h('span', { class: 'netb', text: o.extra }) : null])]),
+      h('button', { class: 'nchev', 'aria-label': E ? 'Fold' : 'Replier', text: '⌃', onclick: function () { c.classList.toggle('fold'); } })]), body]);
+    return c;
+  };
+  var gwAll = [];
   (d.nodes || []).forEach(function (nd) {
-    var br = nd.ifaces.filter(function (i) { return /bridge/i.test(i.type); }), cards = [];
-    br.forEach(function (i) {
-      var ports = i.ports, l = who(nd.node, i.iface, i.cidr), iso = !ports;
-      cards.push(h('div', { class: 'card netc' + (iso ? ' iso' : i.gateway ? ' wan' : '') }, [
-        h('div', { class: 'neth' }, [h('b', { text: i.iface }), h('span', { class: 'netb', text: kind(i, ports) }), i.vlanAware ? h('span', { class: 'netb', text: E ? 'VLAN ready' : 'VLAN possibles' }) : null]),
-        i.comments ? h('div', { class: 'dim', text: i.comments }) : null,
-        h('div', { class: 'netkv' }, [h('span', { text: E ? 'Range' : 'Plage' }), h('b', { class: 'ipx', text: i.cidr || (E ? 'none on the server' : 'aucune sur le serveur') }),
-          h('span', { text: E ? 'Gateway' : 'Passerelle' }), h('b', { class: 'ipx', text: i.gateway || '—' }), h('span', { text: E ? 'Linked to' : 'Relié à' }), h('b', { text: ports || (E ? 'nothing (internal)' : 'rien (interne)') })]),
-        h('div', { class: 'netl' }, l.length ? l : [h('div', { class: 'dim', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]));
+    var cards = nd.ifaces.filter(function (i) { return /bridge/i.test(i.type); }).map(function (i) {
+      var wan = !!(i.ports && i.gateway); if (wan && i.gateway) gwAll.push(i.gateway);
+      return card({ name: i.iface, cls: wan ? 'wan' : i.ports ? '' : 'iso', extra: i.vlanAware ? (E ? 'VLAN ready' : 'VLAN possibles') : '', desc: i.comments || (wan ? (E ? 'Home network, to the router' : 'Réseau de la maison, vers le routeur') : i.ports ? (E ? 'Connected to a network card' : 'Relié à une carte réseau') : (E ? 'Isolated internal network' : 'Réseau interne isolé')),
+        cidr: i.cidr, gw: i.gateway, link: i.ports || (E ? 'nothing (internal)' : 'rien (interne)'), list: members(nd.node, i.iface) });
     });
     var phys = nd.ifaces.filter(function (i) { return i.type === 'eth' || i.type === 'bond'; }).map(function (i) { return i.iface + (i.active ? '' : (E ? ' (unplugged)' : ' (débranchée)')); });
-    box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' })]));
+    box.appendChild(h('div', { class: 'netnode' }, [osCell('proxmox', 'PVE', 'proxmox'), h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' })]));
     box.appendChild(h('div', { class: 'netgrid' }, cards.length ? cards : [h('div', { class: 'dim', text: E ? 'No bridge found.' : 'Aucun pont trouvé.' })]));
   });
+  // schéma en haut : Internet -> routeur -> serveurs
+  var gw = gwAll[0] || '', nodes = (d.nodes || []).map(function (n) { return n.node; });
+  box.insertBefore(h('div', { class: 'ntopo' }, [
+    h('div', { class: 'ntn' }, [h('span', { class: 'nbig' }, [document.createTextNode('☁')]), h('b', { text: 'Internet' }), h('small', { text: 'WAN' })]), h('div', { class: 'nwire' }),
+    h('div', { class: 'ntn box' }, [h('small', { text: E ? 'GATEWAY' : 'PASSERELLE' }), h('b', { text: E ? 'Router' : 'Routeur' }), h('span', { class: 'nip ipx', text: gw || '?' })]), h('div', { class: 'nwire' }),
+    h('div', { class: 'ntn box' }, [h('small', { text: 'PROXMOX' }), h('b', { text: nodes.join(', ') || '—' }), h('span', { class: 'dim', text: plur(guests.length, 'VM / LXC', 'VM / LXC') })])
+  ]), box.children[1 + (d.errors || []).length] || null);
   if ((d.vnets || []).length) {
     box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: E ? 'Virtual networks (SDN)' : 'Réseaux virtuels (SDN)' }), h('span', { class: 'dim', text: E ? 'Created in Datacenter → SDN' : 'Créés dans Datacenter → SDN' })]));
     box.appendChild(h('div', { class: 'netgrid' }, d.vnets.map(function (v) {
-      var s = v.subnets[0] || {}, l = [];
-      (d.nodes || []).forEach(function (nd) { l = l.concat(who(nd.node, v.vnet, s.cidr)); });
-      return h('div', { class: 'card netc iso' }, [h('div', { class: 'neth' }, [h('b', { text: v.vnet }), h('span', { class: 'netb', text: (E ? 'zone ' : 'zone ') + v.zone }), v.tag ? h('span', { class: 'netb', text: 'tag ' + v.tag }) : null]),
-        v.alias ? h('div', { class: 'dim', text: v.alias }) : null,
-        h('div', { class: 'netkv' }, [h('span', { text: E ? 'Range' : 'Plage' }), h('b', { class: 'ipx', text: v.subnets.map(function (x) { return x.cidr; }).join(', ') || '—' }), h('span', { text: E ? 'Gateway' : 'Passerelle' }), h('b', { class: 'ipx', text: s.gateway || '—' }), h('span', { text: 'SNAT' }), h('b', { text: s.snat ? (E ? 'yes (Internet access)' : 'oui (accès Internet)') : (E ? 'no' : 'non') })]),
-        h('div', { class: 'netl' }, l.length ? l : [h('div', { class: 'dim', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]);
+      var sn = v.subnets[0] || {};
+      return card({ name: v.vnet, cls: 'iso', extra: v.tag ? 'tag ' + v.tag : '', desc: v.alias || ('zone ' + v.zone), cidr: v.subnets.map(function (x) { return x.cidr; }).join(', '), gw: sn.gateway, linkLabel: 'SNAT', link: sn.snat ? (E ? 'yes (Internet access)' : 'oui (accès Internet)') : (E ? 'no' : 'non'), list: members('', v.vnet) });
     })));
   }
   var free = guests.filter(function (g) { return !used[g.node + '/' + g.id]; });
   if (free.length) box.appendChild(h('div', { class: 'netwarn', text: (E ? 'Not on any network: ' : 'Sur aucun réseau : ') + free.map(function (g) { return g.name || g.id; }).join(', ') }));
   var solo = soloMachines();
   if (solo.length) box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: E ? 'Other machines' : 'Autres machines' }), h('span', { class: 'dim' }, solo.map(function (m) { return h('span', null, [document.createTextNode(m.name + ' '), h('span', { class: 'ipx', text: m.ip }), document.createTextNode('   ')]); }))]));
+}
+function netGlyph() {
+  var g = sv('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  ['M9 3h6v5H9z', 'M2 16h6v5H2z', 'M16 16h6v5h-6z', 'M12 8v4M5 16v-4h14v4'].forEach(function (p) { g.appendChild(sv('path', { d: p })); });
+  return g;
 }
 function renderSec() {
   var en = secEN();

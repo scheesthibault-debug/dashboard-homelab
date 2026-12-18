@@ -5,7 +5,8 @@
 ## 🇬🇧 English
 
 ### 1.6.4
-- New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red.
+- New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red. Cards with a diagram Internet → router → Proxmox.
+- **App icons** in the OS column (Vaultwarden, AdGuard, Portainer, OPNsense...), guessed from the machine name, with the system logo or text as a fallback.
 
 ### 1.6.3
 - Rack screen settings (style, page change, standby, night, actions) are kept by the dashboard: the screen follows them within a few seconds, without changing its address.
@@ -59,7 +60,8 @@
 ## 🇫🇷 Français
 
 ### 1.6.4
-- Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge.
+- Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge. Cartes avec un schéma Internet → routeur → Proxmox.
+- **Icônes d'applications** dans la colonne OS (Vaultwarden, AdGuard, Portainer, OPNsense…), devinées d'après le nom de la machine, avec le logo du système ou le texte sinon.
 
 ### 1.6.3
 - Les réglages de l'écran de rack (style, changement de page, veille, nuit, actions) sont gardés par le dashboard : l'écran les suit en quelques secondes, sans changer son adresse.
