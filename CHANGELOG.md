@@ -4,6 +4,10 @@
 
 ## 🇬🇧 English
 
+### 2.1.0
+- New narrow side bar with icons and short labels.
+- Console tabs: each machine console opens in its own tab at the top. Several consoles stay open at once; the Home tab stays on the left; close a tab with ×.
+
 ### 2.0.0
 **Dashboard Monitoring Home Lab 2.0.0** brings together everything built in the 1.x versions in one release.
 
@@ -39,6 +43,10 @@
 Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
+
+### 2.1.0
+- Nouvelle barre latérale étroite, avec des icônes et des libellés courts.
+- Onglets de consoles : chaque console de machine s'ouvre dans son propre onglet en haut. Plusieurs consoles restent ouvertes en même temps ; l'onglet Accueil reste à gauche ; un onglet se ferme avec ×.
 
 ### 2.0.0
 **Dashboard Monitoring Home Lab 2.0.0** regroupe tout ce qui a été construit dans les versions 1.x, en une seule version.

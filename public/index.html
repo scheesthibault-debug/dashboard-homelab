@@ -489,12 +489,56 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
 @media (max-aspect-ratio:22/10){body.rackon #rack{--u:min(.17vh,.1vw);flex-direction:column}.rkl{width:auto;flex-direction:row;align-items:stretch}.rkc{justify-content:center}.rkt{display:flex}#rack .rkt button{flex:1;padding:0 calc(var(--u)*8)}.rkm{align-items:stretch}}
 @media (max-aspect-ratio:1/1){.rkbans{grid-template-columns:1fr}.rkt{flex-wrap:wrap}#rack .rkt button{flex:1 0 22%}body.rackon #rack{--u:.245vw}.rkl{flex-wrap:wrap}.rkc{flex:none}#rack .rks{flex:1}.rkt{flex:1 0 100%}#rack .rkt button{padding:0 calc(var(--u)*3);font-size:calc(var(--u)*13)}.rkm{flex-direction:column}.rkm>.rkp{flex:none}.rkmap{height:calc(var(--u)*200)}.rkmach .rkf{margin-top:calc(var(--u)*6)}.rkapps{overflow:visible}}
 @media (prefers-reduced-motion:no-preference){.rkmap .p{animation:rkp 3s ease-out infinite}@keyframes rkp{0%{opacity:.5}100%{opacity:.08}}}
+
+/* ===== barre latérale à icônes et onglets (style DeltaCloud) ===== */
+@media (min-width:821px){
+  #app{grid-template-columns:96px 1fr}
+  nav#side{padding:14px 8px 12px;align-items:stretch;gap:2px;overflow-y:auto;scrollbar-width:none}
+  nav#side::-webkit-scrollbar{display:none}
+  .brand{margin:0 0 12px;text-align:center;line-height:1;letter-spacing:.02em;font-size:17px;font-weight:800;text-shadow:none}
+  .brand .b1{display:block;color:var(--text)}.brand .b2{display:block;color:#5aa2ff}
+  .brand small{display:none}
+  .nav-btn{flex-direction:column;justify-content:center;gap:4px;padding:7px 4px;margin:1px 0;font-size:10.5px;line-height:1.15;letter-spacing:.01em;text-transform:none;text-align:center;border-radius:10px;position:relative;white-space:normal}
+  .nav-btn .g{width:auto;height:22px;display:flex;align-items:center;justify-content:center}
+  .nav-btn .g svg{width:20px;height:20px}
+  .nav-btn.on{box-shadow:none;background:rgba(var(--c1),.10);border-color:transparent}
+  .nav-btn.on:before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--cyan)}
+  .nav-btn .badge{position:absolute;top:4px;right:10px;margin:0}
+  .nav-btn.ngap{margin-top:10px}
+  #set-gear{margin-top:auto}
+}
+.nav-btn .g svg{width:18px;height:18px;display:block}
+#navme{display:none}
+@media (min-width:821px){
+  #navme{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;padding:10px 0 4px;border:1px solid var(--line);border-radius:12px;background:rgba(127,140,160,.06)}
+  #navme .mav{width:36px;height:36px;font-size:12px;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+  #navme button{background:none;border:0;color:var(--dim);cursor:pointer;padding:2px}#navme button:hover{color:var(--red)}
+  #navme svg{width:16px;height:16px}
+}
+#tabbar{display:flex;align-items:flex-end;gap:6px;margin:-18px -22px 14px;padding:8px 22px 0;border-bottom:1px solid var(--line);background:var(--navbg);position:sticky;top:0;z-index:20;overflow-x:auto;scrollbar-width:none}
+#tabbar::-webkit-scrollbar{display:none}
+#tablist{display:flex;gap:6px;align-items:flex-end}
+.tab{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(127,140,160,.06);color:var(--dim);cursor:pointer;white-space:nowrap;font-size:12.5px;flex:none}
+.tab.home{width:46px;justify-content:center;padding:0}.tab.home svg{width:18px;height:18px}
+.tab.on{background:rgba(var(--c1),.12);color:var(--text);border-color:var(--line2);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab .tid{display:flex;flex-direction:column;line-height:1.05;font-family:var(--mono,monospace);font-size:10.5px;color:var(--dim);padding-right:10px;border-right:1px solid var(--line)}
+.tab .tid b{color:var(--text);font-size:11px}.tab .tid i{font-style:normal;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.tab .tnm{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.tab .tdot{width:6px;height:6px;border-radius:50%;background:var(--dim);margin-left:6px}.tab.on .tdot{background:var(--green)}
+.tab .tx{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;padding:0 0 0 2px;line-height:1}.tab .tx:hover{color:var(--red)}
+#tabpanes{display:none}
+body.ontab #tabpanes{display:block}
+body.ontab main>header.top,body.ontab main>section.view{display:none!important}
+.tpane{display:none;height:calc(100vh - 86px);border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#000}
+.tpane.on{display:block}.tpane iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:820px){#tabbar{margin:-12px -12px 12px;padding:6px 12px 0}.tpane{height:calc(100vh - var(--nav-h) - 80px)}}
+body.rackon #tabbar{display:none}
 </style>
 </head>
 <body>
 <div id="app">
   <nav id="side">
-    <div class="brand">DASHBOARD<small>MONITORING HOME LAB</small></div>
+    <div class="brand" id="brand"><span class="b1">HOME</span><span class="b2">LAB</span><small>MONITORING HOME LAB</small></div>
     <button class="nav-btn on" data-view="overview"><span class="g">&#9672;</span><span data-fr="Accueil">Accueil</span><span class="badge" id="nb-alerts" style="display:none">0</span></button>
     <button class="nav-btn" data-view="services"><span class="g">&#9638;</span><span data-fr="Services">Services</span></button>
     <button class="nav-btn" data-view="containers"><span class="g">&#9635;</span><span data-fr="Docker">Docker</span></button>
@@ -507,6 +551,8 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
     <button class="nav-btn" id="set-gear" type="button" title="Réglages"><span class="g">&#9881;</span><span data-fr="Réglages">R&eacute;glages</span></button>
   </nav>
   <main>
+    <div id="tabbar"><button class="tab home on" id="tab-home" type="button" title="Accueil" aria-label="Accueil"></button><div id="tablist"></div></div>
+    <div id="tabpanes"></div>
     <header class="top">
       <h1 id="title">Dashboard Monitoring Home Lab</h1>
       <span class="chip" id="user" style="display:none"></span>
@@ -660,6 +706,7 @@ function getPin() {
 
 /* ---------- navigation ---------- */
 function show(view) {
+  if (document.body.classList.contains('ontab')) tabGo(null);
   S.view = view;
   document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + view); });
   document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === (view === 'logs' ? 'containers' : view)); });
@@ -1141,13 +1188,7 @@ function miniRing(p) {
   var t = sv('text', { x: 50, y: 60, 'text-anchor': 'middle' }); t.textContent = String(Math.round(p)); svg.appendChild(t);
   return svg;
 }
-function openGuestConsole(g) {
-  var q = g.type === 'lxc'
-    ? 'console=lxc&xtermjs=1&vmid=' + g.id + '&vmname=' + encodeURIComponent(g.name || '') + '&node=' + encodeURIComponent(g.node) + '&cmd='
-    : 'console=kvm&novnc=1&vmid=' + g.id + '&vmname=' + encodeURIComponent(g.name || '') + '&node=' + encodeURIComponent(g.node) + '&resize=scale&cmd=';
-  show('console');
-  S.conBusy = true; consoleGo('/pve-console?' + q);
-}
+function openGuestConsole(g) { openTab(g); }
 function loadInfo(force) {
   if (!S.cfg || !S.cfg.proxmox || S.infoLoading) return;
   if (!force && S.info && Date.now() - S.infoAt < 60000) return;
@@ -2981,6 +3022,75 @@ $('ai-in').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !
 $('ai-clear').addEventListener('click', function () { S.msgs = []; clear($('msgs')); });
 function clock() { try { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { var d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); } }
 setInterval(clock, 1000); clock();
+
+
+/* ===== icônes de la barre latérale et onglets de consoles ===== */
+var NAVI = {
+  overview: '<path d="M12 14l3-3"/><path d="M3.5 17a9 9 0 1 1 17 0"/><circle cx="12" cy="14" r="1.5"/>',
+  services: '<path d="M12 2l4 2.3v4.6L12 11 8 8.9V4.3z"/><path d="M7 11l4 2.3v4.6L7 20l-4-2.1v-4.6z"/><path d="M17 11l4 2.3v4.6L17 20l-4-2.1v-4.6z"/>',
+  containers: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V4h8v3"/>',
+  security: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  network: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/>',
+  proxmox: '<path d="M4 4l16 16M20 4L4 20"/><path d="M8 4h-4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/>',
+  library: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
+  console: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+  vpn: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  ai: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'
+};
+function navSvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAVI[k] || '') + '</svg>'; }
+(function () {
+  document.querySelectorAll('.nav-btn[data-view]').forEach(function (b) { var v = b.getAttribute('data-view'), g = b.querySelector('.g'); if (g && NAVI[v]) g.innerHTML = navSvg(v); if (['services', 'proxmox', 'console'].indexOf(v) >= 0) b.classList.add('ngap'); });
+  var gear = document.querySelector('#set-gear .g'); if (gear) gear.innerHTML = navSvg('gear');
+  var th = document.getElementById('tab-home'); if (th) { th.innerHTML = navSvg('stack'); th.onclick = function () { tabGo(null); }; }
+})();
+var TABS = [];
+function tabSso() {
+  if (!S.cfg || !S.cfg.ssoUser) return Promise.resolve({});
+  return getPin().then(function (pin) { if (pin === null) return null; return api('/api/pve/sso', { method: 'POST', headers: { 'x-pin': pin } }); });
+}
+function tabGo(key) {
+  document.body.classList.toggle('ontab', !!key);
+  $('tab-home').classList.toggle('on', !key);
+  TABS.forEach(function (t) { var on = t.key === key; t.btn.classList.toggle('on', on); t.pane.classList.toggle('on', on); });
+  S.tabKey = key || null;
+  if (key) { var t = TABS.filter(function (x) { return x.key === key; })[0]; if (t) t.btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+}
+function tabClose(key) {
+  var i = -1; TABS.forEach(function (t, j) { if (t.key === key) i = j; });
+  if (i < 0) return;
+  var t = TABS[i]; t.pane.remove(); t.btn.remove(); TABS.splice(i, 1);
+  if (S.tabKey === key) tabGo(TABS.length ? TABS[Math.max(0, i - 1)].key : null);
+}
+function openTab(g) {
+  var key = g.node + '/' + g.type + '/' + g.id;
+  if (TABS.some(function (t) { return t.key === key; })) { tabGo(key); return; }
+  if (TABS.length >= 8) { toast(en() ? 'Close a tab first (8 maximum)' : 'Ferme d\'abord un onglet (8 au maximum)', true); return; }
+  var q = g.type === 'lxc'
+    ? 'console=lxc&xtermjs=1&vmid=' + g.id + '&vmname=' + encodeURIComponent(g.name || '') + '&node=' + encodeURIComponent(g.node) + '&cmd='
+    : 'console=kvm&novnc=1&vmid=' + g.id + '&vmname=' + encodeURIComponent(g.name || '') + '&node=' + encodeURIComponent(g.node) + '&resize=scale&cmd=';
+  tabSso().then(function (j) {
+    if (j === null) return;
+    var sub = g.pool ? String(g.pool).replace(/^(eleve|equipe)-/, '') : g.node;
+    var fr = h('iframe', { title: 'Console ' + (g.name || g.id), allow: 'fullscreen; clipboard-read; clipboard-write' });
+    var pane = h('div', { class: 'tpane' }, [fr]);
+    var btn = h('div', { class: 'tab', role: 'tab', tabindex: '0', title: (g.name || '') + ' (' + g.id + ')' }, [
+      h('span', { class: 'tid' }, [h('b', { text: '>_ ' + g.id }), h('i', { text: sub })]),
+      h('span', { class: 'tnm', text: g.name || String(g.id) }),
+      h('span', { class: 'tdot' }),
+      h('button', { class: 'tx', type: 'button', title: en() ? 'Close' : 'Fermer', 'aria-label': en() ? 'Close' : 'Fermer', text: '×', onclick: function (e) { e.stopPropagation(); tabClose(key); } })
+    ]);
+    btn.onclick = function () { tabGo(key); };
+    btn.onkeydown = function (e) { if (e.key === 'Enter') tabGo(key); };
+    $('tablist').appendChild(btn); $('tabpanes').appendChild(pane);
+    TABS.push({ key: key, btn: btn, pane: pane });
+    fr.src = '/pve-console?' + q;
+    tabGo(key);
+  }).catch(function (e) { toast(e.message, true); });
+}
 
 api('/api/config').then(function (c) {
   S.cfg = c; S.services = c.services || [];
