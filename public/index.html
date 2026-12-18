@@ -322,6 +322,13 @@ html[data-theme=pro] .dot.down,html[data-theme=verre] .dot.down{box-shadow:none}
 .libprog .ph b{font-weight:600}.libprog .ph b.ok{color:#4ade80}.libprog .ph b.er{color:#f87171}
 .libout{margin:0;height:300px;overflow:auto;background:#000;color:#cfe;padding:8px 10px;font:11px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 
+.nethead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 14px}.nethead h2{margin:0;font-size:20px}.nethead .btn{margin-left:auto}
+.netgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:18px}.netnode{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 2px 10px}.netnode h3{margin:0;font-size:16px}
+.netc{padding:16px;display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--cyan)}.netc.wan{border-left-color:var(--green)}.netc.iso{border-left-color:var(--mag)}
+.neth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.neth b{font-size:17px}.netb{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}.netb.ok{color:var(--green);border-color:var(--green)}.netb.bad{color:var(--red);border-color:var(--red)}
+.netkv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.netkv span{color:var(--dim)}.netkv b{font-family:var(--mono);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.netl{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.netm{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.netm i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.netm.off i{background:var(--dim)}.netm.off b{color:var(--dim)}.netip{margin-left:auto;font-family:var(--mono)}.netip.bad{color:var(--red)}
+.netwarn{margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--amber);color:var(--amber);font-size:13px}.netempty{padding:20px}
 body.hideip .ipx{filter:blur(6px);user-select:none}body.hideip .rkad input:not(:focus):not(:placeholder-shown){color:transparent;text-shadow:0 0 9px var(--text)}
 .libbar-ph{display:none}
 .libpb{height:8px;background:#0a1626;border:1px solid #1d3a4f;margin:8px 10px 2px;overflow:hidden}
@@ -460,6 +467,7 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
     <button class="nav-btn" data-view="services"><span class="g">&#9638;</span><span data-fr="Services">Services</span></button>
     <button class="nav-btn" data-view="containers"><span class="g">&#9635;</span><span data-fr="Docker">Docker</span></button>
     <button class="nav-btn" data-view="security"><span class="g">&#9906;</span><span data-fr="Sécurité">S&eacute;curit&eacute;</span></button>
+    <button class="nav-btn" data-view="network"><span class="g">&#9671;</span><span data-fr="Réseaux">R&eacute;seaux</span></button>
     <button class="nav-btn" data-view="proxmox"><span class="g">&#11043;</span><span data-fr="Proxmox">Proxmox</span></button>
     <button class="nav-btn" data-view="library"><span class="g">&#10070;</span><span data-fr="Bibliothèque">Biblioth&egrave;que</span></button>
           <button class="nav-btn" data-view="console"><span class="g">&#9002;</span><span data-fr="Console">Console</span></button>
@@ -513,6 +521,7 @@ body.rkkb #modal{align-items:flex-start;padding:8px;bottom:calc(4*clamp(40px,10.
     </section>
 
     <section class="view" id="v-security"><div id="sec"></div></section>
+    <section class="view" id="v-network"><div id="net"></div></section>
 
     <section class="view" id="v-console"><div id="con"></div></section>
           <section class="view" id="v-library"><div id="lib"></div></section>
@@ -625,6 +634,7 @@ function show(view) {
   var nb = document.querySelector('.nav-btn.on'), nv = $('side'); if (nb && nv.scrollWidth > nv.clientWidth) nv.scrollTo({ left: nb.offsetLeft - (nv.clientWidth - nb.offsetWidth) / 2, behavior: 'smooth' });
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
   if (view === 'library') renderLibrary();
+  if (view === 'network') loadNet();
   render();
 }
 
@@ -2097,6 +2107,68 @@ function collapsible(title, contentEl, sub, key) {
   head.onclick = function () { var o = wrap.style.display === 'none'; wrap.style.display = o ? 'block' : 'none'; chev.textContent = o ? '▾' : '▸'; SEC_OPEN[key] = o; };
   return h('div', { class: 'panel' }, [head, wrap]);
 }
+/* ---------- Réseaux (lecture seule) ---------- */
+function loadNet() {
+  if (S.netBusy) return; S.netBusy = true;
+  api('/api/network').then(function (j) { S.net = j; S.netErr = ''; }).catch(function (e) { S.netErr = e.message; }).then(function () { S.netBusy = false; renderNet(); });
+}
+function ipIn(ip, cidr) { // l'adresse est-elle dans ce réseau ?
+  var m = /^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/.exec(cidr || ''), n = function (a) { return a.split('.').reduce(function (x, y) { return x * 256 + (+y); }, 0); };
+  if (!m || !/^\d+\.\d+\.\d+\.\d+$/.test(ip || '')) return false; var b = +m[2], k = b ? Math.pow(2, 32 - b) : Math.pow(2, 32);
+  return Math.floor(n(ip) / k) === Math.floor(n(m[1]) / k);
+}
+function renderNet() {
+  var box = $('net'); if (!box || S.view !== 'network') return; clear(box);
+  var E = en(), d = S.net;
+  box.appendChild(h('div', { class: 'nethead' }, [h('h2', { text: E ? 'Networks' : 'Réseaux' }), h('span', { class: 'dim', text: E ? 'What your Proxmox servers are connected to. Read only.' : 'Ce à quoi tes serveurs Proxmox sont branchés. En lecture seule.' }), h('button', { class: 'btn', text: E ? 'Refresh' : 'Actualiser', onclick: function () { S.net = null; renderNet(); loadNet(); } })]));
+  if (!d) { box.appendChild(h('div', { class: 'card netempty', text: S.netErr || (E ? 'Loading...' : 'Chargement...') })); return; }
+  (d.errors || []).forEach(function (x) { box.appendChild(h('div', { class: 'netwarn', text: x })); });
+  var guests = d.guests || [], used = {};
+  var who = function (node, bridge, cidr) {
+    var l = [];
+    guests.forEach(function (g) { (g.nets || []).forEach(function (n) { if (n.bridge === bridge && g.node === node) { used[g.node + '/' + g.id] = 1; l.push({ g: g, n: n }); } }); });
+    return l.map(function (x) {
+      var ip = x.n.ip && x.n.ip !== 'dhcp' ? x.n.ip.split('/')[0] : x.g.ip, out = ip && cidr && !ipIn(ip, cidr) && !x.n.tag;
+      return h('div', { class: 'netm' + (x.g.status === 'running' ? '' : ' off') }, [h('i'), h('b', { text: x.g.name || String(x.g.id) }), h('span', { class: 'dim', text: (x.g.type === 'lxc' ? 'LXC ' : 'VM ') + x.g.id + ' · ' + x.n.id }),
+        x.n.tag ? h('span', { class: 'netb', text: 'VLAN ' + x.n.tag }) : null, x.n.fw ? h('span', { class: 'netb ok', text: E ? 'firewall' : 'pare-feu' }) : null, x.n.off ? h('span', { class: 'netb bad', text: E ? 'unplugged' : 'débranché' }) : null,
+        h('span', { class: 'ipx netip' + (out ? ' bad' : ''), title: out ? (E ? 'Not in this network range' : 'Pas dans la plage de ce réseau') : '', text: ip || (x.n.ip === 'dhcp' ? 'DHCP' : (E ? 'no address' : 'sans adresse')) })]);
+    });
+  };
+  var kind = function (i, ports) {
+    if (i.type === 'bridge' || i.type === 'OVSBridge') return ports ? (i.gateway ? (E ? 'Home network (to the router)' : 'Réseau de la maison (vers le routeur)') : (E ? 'Connected to a network card' : 'Relié à une carte réseau')) : (E ? 'Isolated internal network' : 'Réseau interne isolé');
+    return { eth: E ? 'Network card' : 'Carte réseau', bond: E ? 'Bond' : 'Agrégat', vlan: 'VLAN', OVSPort: 'Port OVS' }[i.type] || i.type;
+  };
+  (d.nodes || []).forEach(function (nd) {
+    var br = nd.ifaces.filter(function (i) { return /bridge/i.test(i.type); }), cards = [];
+    br.forEach(function (i) {
+      var ports = i.ports, l = who(nd.node, i.iface, i.cidr), iso = !ports;
+      cards.push(h('div', { class: 'card netc' + (iso ? ' iso' : i.gateway ? ' wan' : '') }, [
+        h('div', { class: 'neth' }, [h('b', { text: i.iface }), h('span', { class: 'netb', text: kind(i, ports) }), i.vlanAware ? h('span', { class: 'netb', text: E ? 'VLAN ready' : 'VLAN possibles' }) : null]),
+        i.comments ? h('div', { class: 'dim', text: i.comments }) : null,
+        h('div', { class: 'netkv' }, [h('span', { text: E ? 'Range' : 'Plage' }), h('b', { class: 'ipx', text: i.cidr || (E ? 'none on the server' : 'aucune sur le serveur') }),
+          h('span', { text: E ? 'Gateway' : 'Passerelle' }), h('b', { class: 'ipx', text: i.gateway || '—' }), h('span', { text: E ? 'Linked to' : 'Relié à' }), h('b', { text: ports || (E ? 'nothing (internal)' : 'rien (interne)') })]),
+        h('div', { class: 'netl' }, l.length ? l : [h('div', { class: 'dim', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]));
+    });
+    var phys = nd.ifaces.filter(function (i) { return i.type === 'eth' || i.type === 'bond'; }).map(function (i) { return i.iface + (i.active ? '' : (E ? ' (unplugged)' : ' (débranchée)')); });
+    box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' })]));
+    box.appendChild(h('div', { class: 'netgrid' }, cards.length ? cards : [h('div', { class: 'dim', text: E ? 'No bridge found.' : 'Aucun pont trouvé.' })]));
+  });
+  if ((d.vnets || []).length) {
+    box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: E ? 'Virtual networks (SDN)' : 'Réseaux virtuels (SDN)' }), h('span', { class: 'dim', text: E ? 'Created in Datacenter → SDN' : 'Créés dans Datacenter → SDN' })]));
+    box.appendChild(h('div', { class: 'netgrid' }, d.vnets.map(function (v) {
+      var s = v.subnets[0] || {}, l = [];
+      (d.nodes || []).forEach(function (nd) { l = l.concat(who(nd.node, v.vnet, s.cidr)); });
+      return h('div', { class: 'card netc iso' }, [h('div', { class: 'neth' }, [h('b', { text: v.vnet }), h('span', { class: 'netb', text: (E ? 'zone ' : 'zone ') + v.zone }), v.tag ? h('span', { class: 'netb', text: 'tag ' + v.tag }) : null]),
+        v.alias ? h('div', { class: 'dim', text: v.alias }) : null,
+        h('div', { class: 'netkv' }, [h('span', { text: E ? 'Range' : 'Plage' }), h('b', { class: 'ipx', text: v.subnets.map(function (x) { return x.cidr; }).join(', ') || '—' }), h('span', { text: E ? 'Gateway' : 'Passerelle' }), h('b', { class: 'ipx', text: s.gateway || '—' }), h('span', { text: 'SNAT' }), h('b', { text: s.snat ? (E ? 'yes (Internet access)' : 'oui (accès Internet)') : (E ? 'no' : 'non') })]),
+        h('div', { class: 'netl' }, l.length ? l : [h('div', { class: 'dim', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]);
+    })));
+  }
+  var free = guests.filter(function (g) { return !used[g.node + '/' + g.id]; });
+  if (free.length) box.appendChild(h('div', { class: 'netwarn', text: (E ? 'Not on any network: ' : 'Sur aucun réseau : ') + free.map(function (g) { return g.name || g.id; }).join(', ') }));
+  var solo = soloMachines();
+  if (solo.length) box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: E ? 'Other machines' : 'Autres machines' }), h('span', { class: 'dim' }, solo.map(function (m) { return h('span', null, [document.createTextNode(m.name + ' '), h('span', { class: 'ipx', text: m.ip }), document.createTextNode('   ')]); }))]));
+}
 function renderSec() {
   var en = secEN();
   var box = $('sec'); clear(box);
@@ -2789,7 +2861,7 @@ api('/api/config').then(function (c) {
   if (c.user) { $('user').style.display = 'inline-block'; $('user').textContent = c.user; }
   setupAi(); loadModels(); tick(); setInterval(tick, 10000); loadUpdate(false);
   if (RACK.on) { rackPoll().then(rackStart); return; }
-  var v = (location.hash || '').slice(1); show(['overview', 'services', 'containers', 'security', 'proxmox', 'console', 'library', 'ai'].indexOf(v) >= 0 ? v : 'overview');
+  var v = (location.hash || '').slice(1); show(['overview', 'services', 'containers', 'security', 'network', 'proxmox', 'console', 'library', 'ai'].indexOf(v) >= 0 ? v : 'overview');
 }).catch(function (e) { toast('Impossible de charger la configuration : ' + e.message, true); });
 })();
 

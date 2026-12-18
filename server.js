@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '1.6.3';
+const VERSION = '1.6.4';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -788,8 +788,8 @@ async function guestMeta(node, type, vmid) {
     const nets = [];
     for (const k of Object.keys(d || {}).sort()) {
       if (!/^net\d+$/.test(k)) continue;
-      const m = /bridge=([^,]+)/.exec(String(d[k]));
-      nets.push({ id: k, bridge: m ? m[1] : '' });
+      const t = String(d[k]), f = (r) => { const m = r.exec(t); return m ? m[1] : ''; };
+      nets.push({ id: k, bridge: f(/bridge=([^,]+)/), tag: f(/tag=(\d+)/), fw: /firewall=1/.test(t), ip: f(/(?:^|,)ip=([^,]+)/), gw: f(/gw=([^,]+)/), off: /link_down=1/.test(t) });
     }
     v = { nets, os: String(d.ostype || '') };
   } catch (e) { /* config illisible */ }
@@ -809,6 +809,34 @@ async function allGuestIps() {
     }
   }));
   return { ips: out, meta };
+}
+
+/* ---------- Réseaux : ponts, VLAN et réseaux SDN de Proxmox (lecture seule) ---------- */
+let netCache = { at: 0, data: null };
+async function getNetwork() {
+  if (netCache.data && Date.now() - netCache.at < 30000) return netCache.data;
+  const out = { nodes: [], vnets: [], guests: [], errors: [] };
+  if (!PVE_URL || !PVE_TOKEN_ID) { out.errors.push('Proxmox non configuré'); return out; }
+  const pve = await getProxmox();
+  const nodes = ((pve && pve.nodes) || []).filter((n) => n.status === 'online').map((n) => n.name);
+  for (const node of nodes) {
+    try {
+      const l = (await pveGet('/nodes/' + node + '/network')) || [];
+      out.nodes.push({ node, ifaces: l.map((i) => ({ iface: i.iface, type: i.type, cidr: i.cidr || (i.address && i.netmask ? i.address + '/' + i.netmask : ''), gateway: i.gateway || '', ports: String(i.bridge_ports || i.slaves || '').trim(), vlanAware: !!i.bridge_vlan_aware, vlan: i['vlan-id'] || '', raw: i['vlan-raw-device'] || '', active: i.active !== 0, comments: String(i.comments || '').trim().slice(0, 80) })).filter((i) => i.type !== 'loopback') });
+    } catch (e) { out.errors.push(node + ' : ' + (/40[13]/.test(e.message) ? 'pas le droit de lire le réseau (Sys.Audit)' : e.message)); }
+  }
+  try {
+    const vn = (await pveGet('/cluster/sdn/vnets')) || [];
+    for (const v of vn) {
+      let subs = [];
+      try { subs = ((await pveGet('/cluster/sdn/vnets/' + encodeURIComponent(v.vnet) + '/subnets')) || []).map((s) => ({ cidr: s.cidr || String(s.subnet || '').replace(/^[^-]+-/, '').replace('-', '/'), gateway: s.gateway || '', snat: !!s.snat })); } catch (e) {}
+      out.vnets.push({ vnet: v.vnet, zone: v.zone || '', alias: String(v.alias || '').slice(0, 60), tag: v.tag || '', subnets: subs });
+    }
+  } catch (e) { if (!/404|501/.test(e.message)) out.errors.push('SDN : ' + (/40[13]/.test(e.message) ? 'pas le droit de lire (SDN.Audit)' : e.message)); }
+  const ips = await allGuestIps().catch(() => ({ ips: {}, meta: {} }));
+  out.guests = ((pve && pve.guests) || []).filter((g) => !g.template).map((g) => { const k = g.node + '/' + g.type + '/' + g.id, m = ips.meta[k] || {}; return { node: g.node, type: g.type, id: g.id, name: g.name, status: g.status, ip: ips.ips[k] || '', nets: m.nets || [] }; });
+  netCache = { at: Date.now(), data: out };
+  return out;
 }
 
 /* ---------- Sécurité (AdGuard Home) ---------- */
@@ -1599,6 +1627,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       } catch (e) { return json(res, 502, { error: 'AdGuard injoignable : ' + e.message }); }
     }
+    if (p === '/api/network' && req.method === 'GET') return json(res, 200, await getNetwork());
     if (p === '/api/history' && req.method === 'GET') return json(res, 200, HIST);
     if (p === '/api/ai/models' && req.method === 'GET') return json(res, 200, await aiModels());
 

@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 1.6.4
+- New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red.
+
 ### 1.6.3
 - Rack screen settings (style, page change, standby, night, actions) are kept by the dashboard: the screen follows them within a few seconds, without changing its address.
 - Rack screen: **live firewall blocks** (time, country, address, port) when the CrowdSec firewall log is turned on.
@@ -54,6 +57,9 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.4
+- Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge.
 
 ### 1.6.3
 - Les réglages de l'écran de rack (style, changement de page, veille, nuit, actions) sont gardés par le dashboard : l'écran les suit en quelques secondes, sans changer son adresse.
