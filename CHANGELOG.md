@@ -4,6 +4,10 @@
 
 ## 🇬🇧 English
 
+### 2.3.0
+- New logo (isometric terminal) for the app icon, the browser tab and the side bar.
+- Start-up image while the dashboard loads (click to skip). The rack screen keeps its own standby screen.
+
 ### 2.2.0
 - Services page in sections like DeltaCloud: **Cloud** (published on the Internet), **Local** (inside your network) and **Public applications** (outside websites), with counters at the top and an AUTO badge on detected apps.
 - Each tile can be placed in a section by hand (Settings of the tile > Section). Edit mode still shows your groups.
@@ -47,6 +51,10 @@
 Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
+
+### 2.3.0
+- Nouveau logo (terminal isométrique) pour l'icône de l'appli, l'onglet du navigateur et la barre latérale.
+- Image de démarrage pendant le chargement (un clic pour passer). L'écran du rack garde sa veille.
 
 ### 2.2.0
 - Page Services en sections comme DeltaCloud : **Cloud** (publié sur Internet), **Local** (dans ton réseau) et **Applications publiques** (sites externes), avec des compteurs en haut et un badge AUTO sur les applis détectées.
