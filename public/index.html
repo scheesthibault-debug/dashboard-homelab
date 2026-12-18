@@ -347,7 +347,7 @@ html[data-theme=pro] .dot.down,html[data-theme=verre] .dot.down{box-shadow:none}
 .nip{font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;background:rgba(91,141,255,.18);color:#8fb6ff}.nip.bad{background:rgba(255,77,109,.16);color:var(--red)}.nrow.off{opacity:.55}
 .nd{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}.nrow.off .nd{background:var(--dim)}.nnone{color:var(--dim);font-size:12px;font-style:italic;padding:2px}
 .netb{font-size:10px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}.netb.ok{color:var(--green);border-color:var(--green)}.netb.bad{color:var(--red);border-color:var(--red)}
-.nadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;border:1px dashed var(--line2);border-radius:16px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:none;color:var(--dim);font:inherit;cursor:pointer;padding:20px;text-align:center}.nadd b{font-size:30px;color:var(--cyan);line-height:1}.nadd small{font-size:12px;max-width:260px}.nadd:hover{border-color:var(--cyan);color:var(--text)}
+.nadd{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid rgba(91,141,255,.45);border-radius:9px;background:rgba(91,141,255,.12);color:#9cbcff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}.nadd b{font-size:16px;line-height:1}.nadd:hover{background:rgba(91,141,255,.22)}
 .nfov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 .nfbox{width:min(520px,100%);max-height:92vh;overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:#1d2029;color:#e8ebf2;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .nfh{display:flex;align-items:center;gap:6px;padding:22px 24px;font-size:19px}.nfh b{font-weight:800}.nfh span{color:#7ea3ff;font-family:var(--mono);font-weight:700}.nfx{margin-left:auto;background:none;border:0;color:#8a90a0;font-size:20px;cursor:pointer}
@@ -673,7 +673,7 @@ function show(view) {
 /* ---------- rendu ---------- */
 function render() {
   if (RACK.on) { renderRack(); return; }
-  renderInstances(); renderKpis(); renderRings(); renderAlerts(); renderOvPve(); renderServices(); renderContainers(); renderPve(); renderSec(); renderConsole(); if (S.view === 'network' && S.net && !document.querySelector('.nfov')) renderNet();
+  renderInstances(); renderKpis(); renderRings(); renderAlerts(); renderOvPve(); renderServices(); renderContainers(); renderPve(); renderSec(); renderConsole(); if (S.view === 'network' && !document.querySelector('.nfov')) { if (Date.now() - (S.netAt || 0) > 30000) loadNet(); else if (S.net) renderNet(); }
 }
 function kpi(label, val, sub, cls, pct) {
   var k = h('div', { class: 'kpi' }, [h('div', { class: 'l', text: label }), h('div', { class: 'v ' + (cls || ''), text: val }), h('div', { class: 's', text: sub || '' })]);
@@ -2169,7 +2169,7 @@ function collapsible(title, contentEl, sub, key) {
 }
 /* ---------- Réseaux (lecture seule) ---------- */
 function loadNet() {
-  if (S.netBusy) return; S.netBusy = true;
+  if (S.netBusy) return; S.netBusy = true; S.netAt = Date.now();
   api('/api/network').then(function (j) { S.net = j; S.netErr = ''; }).catch(function (e) { S.netErr = e.message; }).then(function () { S.netBusy = false; renderNet(); });
 }
 function netOf(cidr) { // 192.168.100.167/24 -> 192.168.100.0/24
@@ -2225,8 +2225,8 @@ function renderNet() {
         cidr: netOf(i.cidr) || nt.cidr, gw: i.gateway || nt.gw, link: i.ports || (E ? 'nothing (internal)' : 'rien (interne)'), list: list });
     });
     var phys = nd.ifaces.filter(function (i) { return i.type === 'eth' || i.type === 'bond'; }).map(function (i) { return i.iface + (i.active ? '' : (E ? ' (unplugged)' : ' (débranchée)')); });
-    box.appendChild(h('div', { class: 'netnode' }, [osCell('proxmox', 'PVE', 'proxmox'), h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' })]));
-    if (d.admin) cards.push(h('button', { class: 'nadd', onclick: function () { netForm(nd.node, null, {}, []); } }, [h('b', { text: '+' }), document.createTextNode(E ? 'New network' : 'Nouveau réseau'), h('small', { text: E ? 'An isolated network, for example a LAN or a DMZ behind OPNsense' : 'Un réseau isolé, par exemple un LAN ou une DMZ derrière OPNsense' })]));
+    box.appendChild(h('div', { class: 'netnode' }, [osCell('proxmox', 'PVE', 'proxmox'), h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' }),
+      d.admin ? h('button', { class: 'nadd', title: E ? 'An isolated network, for example a LAN or a DMZ behind OPNsense' : 'Un réseau isolé, par exemple un LAN ou une DMZ derrière OPNsense', onclick: function () { netForm(nd.node, null, {}, []); } }, [h('b', { text: '+' }), document.createTextNode(E ? ' New network' : ' Nouveau réseau')]) : null]));
     box.appendChild(h('div', { class: 'netgrid' }, cards.length ? cards : [h('div', { class: 'dim', text: E ? 'No bridge found.' : 'Aucun pont trouvé.' })]));
   });
   // schéma en haut : Internet -> routeur -> serveurs

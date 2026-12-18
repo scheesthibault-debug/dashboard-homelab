@@ -855,7 +855,7 @@ async function networkOp(req, b) {
   return { code: 200 };
 }
 async function getNetwork() {
-  if (netCache.data && Date.now() - netCache.at < 30000) return netCache.data;
+  if (netCache.data && Date.now() - netCache.at < 15000) return netCache.data;
   const out = { nodes: [], vnets: [], guests: [], errors: [], notes: NETNOTES, admin: !!PVE_ADMIN };
   if (!PVE_URL || !PVE_TOKEN_ID) { out.errors.push('Proxmox non configuré'); return out; }
   const pve = await getProxmox();
