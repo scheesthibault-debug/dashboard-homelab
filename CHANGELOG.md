@@ -9,6 +9,7 @@
 - Networks: each machine outside Proxmox (like a Raspberry Pi) has its own box, with its address and Docker containers. The range shows the network address (192.168.1.0/24) and the server address on its own line.
 
 ### 1.6.5
+- Networks: the range shows the network address (192.168.1.0/24), and the server address has its own line.
 
 ### 1.6.4
 - New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red. Cards with a diagram Internet → router → Proxmox.
@@ -70,6 +71,7 @@
 - Réseaux : chaque machine hors Proxmox (comme un Raspberry Pi) a sa propre case, avec son adresse et ses conteneurs Docker. La plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
 
 ### 1.6.5
+- Réseaux : la plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
 
 ### 1.6.4
 - Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge. Cartes avec un schéma Internet → routeur → Proxmox.
