@@ -26,7 +26,7 @@ const net = require('net');
 const { Readable } = require('stream');
 
 /* ---------- Superviseur : lance la version installée la plus récente, revient à l'originale si elle plante ---------- */
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const verNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const CODE_RELANCE = 75;
@@ -715,6 +715,7 @@ function cleanTile(b, existing) {
   const t = { id: existing ? existing.id : slugify(name) + '-' + Date.now().toString(36).slice(-4), name, group, icon: name.slice(0, 3).toUpperCase() };
   let logo = String(b.logo || '').trim();
   if (logo && !/^https?:\/\//.test(logo)) {
+    logo = logo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\.png$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); // « Open WebUI » -> « open-webui »
     if (!/^[a-z0-9-]{1,60}$/.test(logo)) return { error: 'Logo : donne une adresse https ou un nom comme « nextcloud »' };
     logo = ICON_BASE + logo + '.png';
   }

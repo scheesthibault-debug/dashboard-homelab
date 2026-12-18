@@ -799,7 +799,7 @@ function renderAlerts() {
 }
 function renderOvPve() { $('ov-pve').style.display = 'none'; }
 function hueOf(n) { var x = 0; for (var i = 0; i < n.length; i++) x = (x * 31 + n.charCodeAt(i)) % 360; return x; }
-function logoSrc(v) { v = (v || '').trim(); if (!v) return ''; return /^https?:/.test(v) ? v : 'https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/' + encodeURIComponent(v.toLowerCase().replace(/\s+/g, '-')) + '.png'; }
+function logoSrc(v) { v = (v || '').trim(); if (!v) return ''; if (!/^https?:/.test(v)) v = v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\.png$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return /^https?:/.test(v) ? v : 'https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/' + encodeURIComponent(v.toLowerCase().replace(/\s+/g, '-')) + '.png'; }
 function autoMain(s) { if (s._auto === 'docker' && s._port) return location.protocol + '//' + location.hostname + ':' + s._port; if (s._auto === 'pve') return s.lan || ''; return ''; }
 function appBox(s) {
   var hue = hueOf(s.name || '');

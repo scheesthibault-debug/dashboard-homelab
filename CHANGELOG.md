@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 2.3.1
+- Fix: a logo name with spaces or capitals (« Open WebUI ») is now accepted and becomes « open-webui ».
+
 ### 2.3.0
 - New logo (isometric terminal) for the app icon, the browser tab and the side bar.
 - Start-up image while the dashboard loads (click to skip). The rack screen keeps its own standby screen.
@@ -51,6 +54,9 @@
 Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
+
+### 2.3.1
+- Correction : un nom de logo avec des espaces ou des majuscules (« Open WebUI ») est maintenant accepté et devient « open-webui ».
 
 ### 2.3.0
 - Nouveau logo (terminal isométrique) pour l'icône de l'appli, l'onglet du navigateur et la barre latérale.
