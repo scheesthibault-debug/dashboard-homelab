@@ -2157,6 +2157,11 @@ function loadNet() {
   if (S.netBusy) return; S.netBusy = true;
   api('/api/network').then(function (j) { S.net = j; S.netErr = ''; }).catch(function (e) { S.netErr = e.message; }).then(function () { S.netBusy = false; renderNet(); });
 }
+function netOf(cidr) { // 192.168.100.167/24 -> 192.168.100.0/24
+  var m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/.exec(cidr || ''); if (!m) return cidr || '';
+  var b = +m[5], n = ((+m[1] << 24) >>> 0) + (+m[2] << 16) + (+m[3] << 8) + (+m[4]), k = b ? Math.pow(2, 32 - b) : Math.pow(2, 32); n = Math.floor(n / k) * k;
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.') + '/' + b;
+}
 function ipIn(ip, cidr) { // l'adresse est-elle dans ce réseau ?
   var m = /^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/.exec(cidr || ''), n = function (a) { return a.split('.').reduce(function (x, y) { return x * 256 + (+y); }, 0); };
   if (!m || !/^\d+\.\d+\.\d+\.\d+$/.test(ip || '')) return false; var b = +m[2], k = b ? Math.pow(2, 32 - b) : Math.pow(2, 32);
@@ -2177,8 +2182,8 @@ function renderNet() {
   };
   var row = function (x, cidr) {
     var ip = x.n.ip && x.n.ip !== 'dhcp' ? x.n.ip.split('/')[0] : x.g.ip, out = ip && cidr && !ipIn(ip, cidr) && !x.n.tag, on = x.g.status === 'running' && !x.n.off;
-    return h('div', { class: 'nrow' + (on ? '' : ' off') }, [osCell(x.g.name, x.g.type === 'lxc' ? 'LXC' : 'VM'),
-      h('div', { class: 'nrn' }, [h('div', null, [h('b', { text: x.g.name || String(x.g.id) }), h('small', { text: ' ' + x.g.id + ' · ' + x.n.id })]),
+    return h('div', { class: 'nrow' + (on ? '' : ' off') }, [osCell(x.g.name, x.g.os || (x.g.type === 'lxc' ? 'LXC' : 'VM'), x.g.icon),
+      h('div', { class: 'nrn' }, [h('div', null, [h('b', { text: x.g.name || String(x.g.id) }), h('small', { text: x.g.solo ? (E ? ' outside Proxmox' : ' hors Proxmox') : ' ' + x.g.id + ' · ' + x.n.id })]),
         h('div', { class: 'nrb' }, [h('span', { class: 'nip ipx' + (out ? ' bad' : ''), title: out ? (E ? 'Not in this network range' : 'Pas dans la plage de ce réseau') : '', text: ip || (x.n.ip === 'dhcp' ? 'DHCP' : (E ? 'No IP' : 'Pas d\'IP')) }),
           x.n.tag ? h('span', { class: 'netb', text: 'VLAN ' + x.n.tag }) : null, x.n.fw ? h('span', { class: 'netb ok', text: E ? 'firewall' : 'pare-feu' }) : null, x.n.off ? h('span', { class: 'netb bad', text: E ? 'unplugged' : 'débranché' }) : null])]),
       h('i', { class: 'nd' })]);
@@ -2186,7 +2191,7 @@ function renderNet() {
   var card = function (o) { // o: name, kind, desc, cidr, gw, link, list, cls
     var up = o.list.filter(function (x) { return x.g.status === 'running' && !x.n.off; }).length, st = o.cls === 'wan' ? (E ? 'ONLINE' : 'CONNECTÉ') : o.list.length ? (E ? 'ISOLATED' : 'ISOLÉ') : (E ? 'EMPTY' : 'VIDE');
     var body = h('div', { class: 'ncb' }, [h('div', { class: 'ndesc', text: o.desc }),
-      h('div', { class: 'ninfo' }, [h('div', { class: 'nkv big' }, [h('span', { text: 'CIDR' }), h('b', { class: 'ipx', text: o.cidr || '—' })]), h('div', { class: 'nkv' }, [h('span', { text: 'GW' }), h('b', { class: 'ipx', text: o.gw || '—' })]), h('div', { class: 'nkv' }, [h('span', { text: o.linkLabel || (E ? 'LINK' : 'RELIÉ À') }), h('b', { text: o.link })])]),
+      h('div', { class: 'ninfo' }, [h('div', { class: 'nkv big' }, [h('span', { text: 'CIDR' }), h('b', { class: 'ipx', text: o.cidr || '—' })]), h('div', { class: 'nkv' }, [h('span', { text: 'GW' }), h('b', { class: 'ipx', text: o.gw || '—' })]), o.host && o.host.split('/')[0] !== (o.cidr || '').split('/')[0] ? h('div', { class: 'nkv' }, [h('span', { text: E ? 'SERVER' : 'SERVEUR' }), h('b', { class: 'ipx', text: o.host.split('/')[0] })]) : null, h('div', { class: 'nkv' }, [h('span', { text: o.linkLabel || (E ? 'LINK' : 'RELIÉ À') }), h('b', { text: o.link })])]),
       h('div', { class: 'nlh' }, [h('span', { text: '≡' }), document.createTextNode(E ? ' MACHINES' : ' LISTE DES MACHINES')]),
       h('div', { class: 'nlist' }, o.list.length ? o.list.map(function (x) { return row(x, o.cidr); }) : [h('div', { class: 'nnone', text: E ? 'No VM or LXC on this network.' : 'Aucune VM ni LXC sur ce réseau.' })])]);
     var c = h('div', { class: 'ncard ' + (o.cls || '') }, [h('div', { class: 'nch' }, [h('span', { class: 'nicon' }, [netGlyph()]),
@@ -2198,8 +2203,10 @@ function renderNet() {
   (d.nodes || []).forEach(function (nd) {
     var cards = nd.ifaces.filter(function (i) { return /bridge/i.test(i.type); }).map(function (i) {
       var wan = !!(i.ports && i.gateway); if (wan && i.gateway) gwAll.push(i.gateway);
-      return card({ name: i.iface, cls: wan ? 'wan' : i.ports ? '' : 'iso', extra: i.vlanAware ? (E ? 'VLAN ready' : 'VLAN possibles') : '', desc: i.comments || (wan ? (E ? 'Home network, to the router' : 'Réseau de la maison, vers le routeur') : i.ports ? (E ? 'Connected to a network card' : 'Relié à une carte réseau') : (E ? 'Isolated internal network' : 'Réseau interne isolé')),
-        cidr: i.cidr, gw: i.gateway, link: i.ports || (E ? 'nothing (internal)' : 'rien (interne)'), list: members(nd.node, i.iface) });
+      var list = members(nd.node, i.iface);
+      soloMachines().forEach(function (m) { if (!m._net && ipIn(m.ip, netOf(i.cidr))) { m._net = 1; list.push({ g: { solo: 1, name: m.name, status: m.up ? 'running' : 'stopped', ip: m.ip, os: OSB[m.os] || 'LIN', icon: /raspbian|raspberry/i.test((m.os || '') + ' ' + (m.model || '')) ? 'raspberry-pi' : OSI[m.os] }, n: {} }); } });
+      return card({ name: i.iface, cls: wan ? 'wan' : i.ports ? '' : 'iso', host: i.cidr, extra: i.vlanAware ? (E ? 'VLAN ready' : 'VLAN possibles') : '', desc: i.comments || (wan ? (E ? 'Home network, to the router' : 'Réseau de la maison, vers le routeur') : i.ports ? (E ? 'Connected to a network card' : 'Relié à une carte réseau') : (E ? 'Isolated internal network' : 'Réseau interne isolé')),
+        cidr: netOf(i.cidr), gw: i.gateway, link: i.ports || (E ? 'nothing (internal)' : 'rien (interne)'), list: list });
     });
     var phys = nd.ifaces.filter(function (i) { return i.type === 'eth' || i.type === 'bond'; }).map(function (i) { return i.iface + (i.active ? '' : (E ? ' (unplugged)' : ' (débranchée)')); });
     box.appendChild(h('div', { class: 'netnode' }, [osCell('proxmox', 'PVE', 'proxmox'), h('h3', { text: nd.node }), h('span', { class: 'dim', text: phys.length ? (E ? 'Network cards: ' : 'Cartes réseau : ') + phys.join(', ') : '' })]));
@@ -2221,7 +2228,7 @@ function renderNet() {
   }
   var free = guests.filter(function (g) { return !used[g.node + '/' + g.id]; });
   if (free.length) box.appendChild(h('div', { class: 'netwarn', text: (E ? 'Not on any network: ' : 'Sur aucun réseau : ') + free.map(function (g) { return g.name || g.id; }).join(', ') }));
-  var solo = soloMachines();
+  var solo = soloMachines().filter(function (m) { var k = m._net; delete m._net; return !k; });
   if (solo.length) box.appendChild(h('div', { class: 'netnode' }, [h('h3', { text: E ? 'Other machines' : 'Autres machines' }), h('span', { class: 'dim' }, solo.map(function (m) { return h('span', null, [document.createTextNode(m.name + ' '), h('span', { class: 'ipx', text: m.ip }), document.createTextNode('   ')]); }))]));
 }
 function netGlyph() {

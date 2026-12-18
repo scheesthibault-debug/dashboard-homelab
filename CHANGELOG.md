@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 1.6.5
+- Networks: machines outside Proxmox (like a Raspberry Pi) show in the network that contains their address. The range shows the network address (192.168.1.0/24) and the server address on its own line.
+
 ### 1.6.4
 - New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red. Cards with a diagram Internet → router → Proxmox.
 - **App icons** in the OS column (Vaultwarden, AdGuard, Portainer, OPNsense...), guessed from the machine name, with the system logo or text as a fallback.
@@ -58,6 +61,9 @@
 - Raspberry Pi and other Linux machines.
 
 ## 🇫🇷 Français
+
+### 1.6.5
+- Réseaux : les machines hors Proxmox (comme un Raspberry Pi) s'affichent dans le réseau qui contient leur adresse. La plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
 
 ### 1.6.4
 - Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge. Cartes avec un schéma Internet → routeur → Proxmox.
