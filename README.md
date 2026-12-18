@@ -41,8 +41,8 @@ It runs on a small Node.js server with **zero npm dependencies** and a standard 
 - **App library** — ~750 [community-scripts](https://community-scripts.org) + a Docker apps tab, bilingual FR/EN descriptions, one-click *Deploy* with a progress bar
 - **Doctor** — checks access, backups, exposed databases, containers and disks, gives a health score with steps, and lets your local AI explain the plan (read-only, nothing is changed)
 - **Add to services** — detect a freshly installed app's port + logo and add it as a tile
-- **Networks** — Proxmox bridges, SDN virtual networks, VLANs and which VM is on which network (read only)
-- **Rack screen** — full-screen view for a rack touchscreen, a tablet or a TV; optional PIN-protected actions and installs by touch (*Settings → Rack screen*), see [INSTALL.md](INSTALL.md)
+- **Networks** — Proxmox bridges, SDN virtual networks, VLANs and which VM is on which network; create isolated networks (LAN, DMZ) with the PIN
+- **Rack screen** — full-screen view for a rack touchscreen, a tablet or a TV; optional PIN-protected actions by touch, standby with the PIN (*Settings → Rack screen*), see [INSTALL.md](INSTALL.md)
 - **Bilingual UI (FR / EN)**, dark themes, background image
 - Optional local AI assistant (Ollama) with preset modes
 
@@ -243,8 +243,8 @@ Il tourne sur un petit serveur Node.js **sans aucune dépendance npm**, avec une
 - **Bibliothèque d'apps** — ~750 scripts [community-scripts](https://community-scripts.org) + un onglet apps Docker, descriptions bilingues FR/EN, bouton *Déployer* en un clic avec barre de progression
 - **Docteur** — vérifie les accès, les sauvegardes, les bases de données exposées, les conteneurs et les disques, donne une note avec les étapes, et laisse ton IA locale expliquer le plan (lecture seule, rien n'est modifié)
 - **Ajouter aux services** — détecte le port + logo d'une app fraîchement installée et l'ajoute en tuile
-- **Réseaux** — ponts Proxmox, réseaux virtuels SDN, VLAN et quelle VM est sur quel réseau (lecture seule)
-- **Écran de rack** — vue plein écran pour un écran tactile de rack, une tablette ou une télé ; en option, actions et installations au toucher, protégées par le PIN (*Réglages → Écran de rack*), voir [INSTALL.md](INSTALL.md)
+- **Réseaux** — ponts Proxmox, réseaux virtuels SDN, VLAN et quelle VM est sur quel réseau ; création de réseaux isolés (LAN, DMZ) avec le PIN
+- **Écran de rack** — vue plein écran pour un écran tactile de rack, une tablette ou une télé ; en option, actions au toucher protégées par le PIN, veille avec le PIN (*Réglages → Écran de rack*), voir [INSTALL.md](INSTALL.md)
 - Interface **bilingue FR / EN**, thèmes sombres, image de fond
 - Assistant IA local optionnel (Ollama) avec modes prédéfinis
 

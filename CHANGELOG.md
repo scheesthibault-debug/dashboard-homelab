@@ -4,130 +4,72 @@
 
 ## 🇬🇧 English
 
-### 1.6.7
-- Networks: the page refreshes by itself every 30 seconds, so a new network or machine shows up without reloading. The New network button is now a small button next to the server name.
+### 2.0.0
+**Dashboard Monitoring Home Lab 2.0.0** brings together everything built in the 1.x versions in one release.
 
-### 1.6.6
-- Networks: **gear button** to create an isolated network (for a LAN or DMZ behind OPNsense), change its description, note its planned range, gateway and DNS, or delete it when nothing is plugged in. Protected by the PIN; the network that carries the server can only get a new description.
-- Networks: each machine outside Proxmox (like a Raspberry Pi) has its own box, with its address and Docker containers. The range shows the network address (192.168.1.0/24) and the server address on its own line.
+**See everything in one place**
+- **Home**: your Proxmox servers, VMs and LXC, and other Linux machines (Raspberry Pi, mini PC), with CPU, memory, temperature, disks, SSD health and app icons.
+- **Services**: your apps as tiles with logos; IP addresses can be hidden before a screenshot.
+- **Docker**: start, stop, restart and pause containers, and read their logs, through a locked-down proxy.
+- **Proxmox**: start, stop, consoles, snapshots, backups, clones, updates, and choosing which server an app goes to when you have several.
 
-### 1.6.5
-- Networks: the range shows the network address (192.168.1.0/24), and the server address has its own line.
+**Networks**
+- Every Proxmox bridge and SDN virtual network, its range, gateway and network card, and the machines on it with their address, VLAN and firewall.
+- Gear button: create an isolated network (LAN or DMZ for OPNsense), describe it, note its range, gateway and DNS, or delete it when nothing is plugged in. The network that carries the server is protected.
+- The page refreshes by itself.
 
-### 1.6.4
-- New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red. Cards with a diagram Internet → router → Proxmox.
-- **App icons** in the OS column (Vaultwarden, AdGuard, Portainer, OPNsense...), guessed from the machine name, with the system logo or text as a fallback.
+**Security**
+- World map of dangerous addresses from CrowdSec, AdGuard statistics, and live firewall blocks when the firewall log is turned on.
+- Pending updates for each machine, read only.
+- **Doctor**: checks your setup and gives a score with steps; your local AI can explain them.
 
-### 1.6.3
-- Rack screen settings (style, page change, standby, night, actions) are kept by the dashboard: the screen follows them within a few seconds, without changing its address.
-- Rack screen: **live firewall blocks** (time, country, address, port) when the CrowdSec firewall log is turned on.
-- Fan speed and **pending updates** (with security ones) for each machine, read only: nothing is installed.
-- Run `install-agent-machine.sh` again on each machine to get these.
-- Rack screen: new **Bans** page with the addresses your server banned most recently (country, attack type, how long ago) and the attack types.
-- The mouse pointer is hidden on the rack screen.
-- Rack screen: the **Install** button is removed, so the screen always stays on the rack view. Installing is done from the normal dashboard.
-- The screen script keeps the dashboard on one screen when the device sees several.
+**Rack screen**
+- A full-screen view for a touchscreen, a tablet or a TV: machines, disks, apps, security, bans and alerts.
+- Standby with a moving logo and the PIN to turn it back on; actions by touch with the PIN (optional).
+- Its style and options are set in Settings, and the screen follows them.
+- Script for a Raspberry Pi, a mini PC or a Proxmox server, with the desktop kept or not.
 
-### 1.6.2
-- Update: the check and the download now try several times and use a second way to reach GitHub, so a short network problem no longer blocks them.
+**Also**
+- App library with about 750 apps and a Docker tab, one-click install.
+- French and English, six styles, background image, works on phones.
+- PIN for every action, update button with several tries.
 
-### 1.6.1
-- **Standby**: turn the screen on or put it to sleep from Settings or by touch. A logo moves on the screen, and the PIN turns it back on. It can also sleep by itself.
-- The local address of the server can be set in Settings, so the screen stays on the home network.
-- **Reinstall** button next to the update, to download the same version again.
-- **Hide IP addresses** now also hides the address of the rack screen.
-- The screen script also works on a Proxmox server (NUC, Dell, Lenovo...) with `--proxmox`, with a memory limit to protect the VMs.
+**Update**: Settings → Update. The machine agents can be updated with the command in INSTALL.md.
 
-### 1.6.0
-- **Rack screen**: a full-screen view for a small touchscreen on the rack, a tablet or a TV, with machines, disks, apps, security and alerts. By default it is display only.
-- **Allow actions** (off by default): start, stop, restart and install apps by touch, with the PIN and an on-screen keyboard.
-- The same view opens in any browser, from **Settings → Rack screen**.
-- Optional script to turn a Raspberry Pi and its screen into a rack display.
-
-### 1.5.0
-- I can now choose **which computer** to install on when several Proxmox servers are in a cluster: library, new LXC or VM, restored backup, Proxmox update.
-- Free memory is shown for each server, and servers that are off are blocked.
-- One install agent is enough for the whole cluster. If yours is older, run `install-agent.sh` again.
-
-### 1.4.1
-- Phone: the bottom menu gives access to every page.
-- Warning when there is no PIN, or when it is the old public example.
-- More complete English interface and a clearer guide.
-
-### 1.4.0
-- New Settings window, with previews of the six styles.
-- The PIN can be changed in Settings and is stored hashed.
-- **+ Machine** adds a computer without editing `.env`: temperature, disks, CPU and memory.
-
-### 1.3.0
-- Doctor: a health score, real checks and steps, explained by a local AI.
-
-### 1.2.1
-- One-click update from Settings.
-- Tree view of servers, VMs and containers.
-- Raspberry Pi and other Linux machines.
+Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
 
-### 1.6.7
-- Réseaux : la page se met à jour toute seule toutes les 30 secondes, donc un nouveau réseau ou une nouvelle machine apparaît sans recharger. Le bouton Nouveau réseau est maintenant un petit bouton à côté du nom du serveur.
+### 2.0.0
+**Dashboard Monitoring Home Lab 2.0.0** regroupe tout ce qui a été construit dans les versions 1.x, en une seule version.
 
-### 1.6.6
-- Réseaux : **roue crantée** pour créer un réseau isolé (pour un LAN ou une DMZ derrière OPNsense), changer sa description, noter sa plage prévue, sa passerelle et son DNS, ou le supprimer quand rien n'y est branché. Protégé par le PIN ; le réseau qui porte le serveur ne peut changer que de description.
-- Réseaux : chaque machine hors Proxmox (comme un Raspberry Pi) a sa propre case, avec son adresse et ses conteneurs Docker. La plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
+**Tout voir au même endroit**
+- **Accueil** : tes serveurs Proxmox, tes VM et LXC, et tes autres machines Linux (Raspberry Pi, mini PC), avec processeur, mémoire, température, disques, santé des SSD et icônes des applications.
+- **Services** : tes applications en tuiles avec leur logo ; les adresses IP peuvent être cachées avant une capture.
+- **Docker** : démarrer, arrêter, redémarrer et mettre en pause les conteneurs, et lire leurs journaux, par un proxy verrouillé.
+- **Proxmox** : démarrer, arrêter, consoles, snapshots, sauvegardes, clones, mises à jour, et choix du serveur où installer une application quand on en a plusieurs.
 
-### 1.6.5
-- Réseaux : la plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
+**Réseaux**
+- Chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, et les machines branchées avec leur adresse, leur VLAN et leur pare-feu.
+- Roue crantée : créer un réseau isolé (LAN ou DMZ pour OPNsense), le décrire, noter sa plage, sa passerelle et son DNS, ou le supprimer quand rien n'y est branché. Le réseau qui porte le serveur est protégé.
+- La page se met à jour toute seule.
 
-### 1.6.4
-- Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge. Cartes avec un schéma Internet → routeur → Proxmox.
-- **Icônes d'applications** dans la colonne OS (Vaultwarden, AdGuard, Portainer, OPNsense…), devinées d'après le nom de la machine, avec le logo du système ou le texte sinon.
+**Sécurité**
+- Carte du monde des adresses dangereuses de CrowdSec, statistiques AdGuard, et blocages du pare-feu en direct quand son journal est activé.
+- Mises à jour en attente pour chaque machine, en lecture seule.
+- **Docteur** : vérifie ton installation et donne une note avec les étapes à suivre ; ton IA locale peut les expliquer.
 
-### 1.6.3
-- Les réglages de l'écran de rack (style, changement de page, veille, nuit, actions) sont gardés par le dashboard : l'écran les suit en quelques secondes, sans changer son adresse.
-- Écran de rack : **blocages du pare-feu en direct** (heure, pays, adresse, port) quand le journal du pare-feu CrowdSec est activé.
-- Vitesse du ventilateur et **mises à jour en attente** (dont celles de sécurité) pour chaque machine, en lecture seule : rien n'est installé.
-- Relance `install-agent-machine.sh` sur chaque machine pour les avoir.
-- Écran de rack : nouvelle page **Blocages** avec les adresses que ton serveur a bannies le plus récemment (pays, type d'attaque, depuis combien de temps) et les types d'attaque.
-- Le pointeur de la souris est caché sur l'écran de rack.
-- Écran de rack : le bouton **Installer** est retiré, l'écran reste donc toujours sur la vue rack. On installe depuis le dashboard normal.
-- Le script de l'écran garde le dashboard sur un seul écran quand l'appareil en voit plusieurs.
+**Écran de rack**
+- Une vue plein écran pour un écran tactile, une tablette ou une télé : machines, disques, applis, sécurité, blocages et alertes.
+- Veille avec un logo qui bouge et le PIN pour rallumer ; actions au toucher avec le PIN (en option).
+- Son style et ses options se règlent dans les Réglages, et l'écran les suit.
+- Script pour un Raspberry Pi, un mini PC ou un serveur Proxmox, avec ou sans le bureau.
 
-### 1.6.2
-- Mise à jour : la vérification et le téléchargement font plusieurs essais et ont un deuxième chemin vers GitHub. Une petite coupure ne les bloque plus.
+**Aussi**
+- Bibliothèque d'environ 750 applications et un onglet Docker, installation en un clic.
+- Français et anglais, six styles, image de fond, marche sur téléphone.
+- PIN pour chaque action, bouton de mise à jour avec plusieurs essais.
 
-### 1.6.1
-- **Veille** : allumer l'écran ou le mettre en veille depuis les Réglages ou au toucher. Un logo bouge sur l'écran, et le PIN le rallume. Il peut aussi s'endormir tout seul.
-- L'adresse locale du serveur se règle dans les Réglages, pour que l'écran reste sur le réseau de la maison.
-- Bouton **Réinstaller** à côté de la mise à jour, pour retélécharger la même version.
-- **Masquer les adresses IP** cache aussi l'adresse de l'écran de rack.
-- Le script de l'écran marche aussi sur un serveur Proxmox (NUC, Dell, Lenovo...) avec `--proxmox`, avec une limite de mémoire pour protéger les VM.
+**Mise à jour** : Réglages → Mise à jour. Les agents des machines se mettent à jour avec la commande du guide INSTALL.md.
 
-### 1.6.0
-- **Écran de rack** : une vue plein écran pour un petit écran tactile sur le rack, une tablette ou une télé, avec les machines, disques, applis, sécurité et alertes. Par défaut, elle affiche seulement.
-- **Autoriser les actions** (désactivé par défaut) : démarrer, arrêter, redémarrer et installer des applis au toucher, avec le PIN et un clavier à l'écran.
-- La même vue s'ouvre dans n'importe quel navigateur, depuis **Réglages → Écran de rack**.
-- Script optionnel pour transformer un Raspberry Pi et son écran en affichage de rack.
-
-### 1.5.0
-- Je peux maintenant choisir **sur quel ordinateur** installer quand plusieurs serveurs Proxmox sont dans un cluster : bibliothèque, nouveau LXC ou VM, sauvegarde restaurée, mise à jour de Proxmox.
-- La mémoire libre de chaque serveur est affichée, et les serveurs éteints sont bloqués.
-- Un seul agent d'installation suffit pour tout le cluster. Si le tien est plus ancien, relance `install-agent.sh`.
-
-### 1.4.1
-- Téléphone : le menu du bas donne accès à toutes les pages.
-- Avertissement s'il n'y a pas de PIN, ou si c'est l'ancien exemple public.
-- Interface anglaise plus complète et guide plus clair.
-
-### 1.4.0
-- Nouvelle fenêtre Réglages, avec un aperçu des six styles.
-- Le PIN se change dans les Réglages et il est enregistré haché.
-- **+ Machine** ajoute un ordinateur sans modifier le `.env` : température, disques, processeur et mémoire.
-
-### 1.3.0
-- Docteur : une note de santé, de vraies vérifications et des étapes, expliquées par une IA locale.
-
-### 1.2.1
-- Mise à jour en un clic depuis les Réglages.
-- Arbre des serveurs, VM et conteneurs.
-- Raspberry Pi et autres machines Linux.
+Les versions 1.0 à 1.6 ont été regroupées dans la 2.0.0.
