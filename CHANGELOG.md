@@ -5,7 +5,8 @@
 ## 🇬🇧 English
 
 ### 1.6.5
-- Networks: machines outside Proxmox (like a Raspberry Pi) show in the network that contains their address. The range shows the network address (192.168.1.0/24) and the server address on its own line.
+- Networks: **gear button** to create an isolated network (for a LAN or DMZ behind OPNsense), change its description, note its planned range, gateway and DNS, or delete it when nothing is plugged in. Protected by the PIN; the network that carries the server can only get a new description.
+- Networks: each machine outside Proxmox (like a Raspberry Pi) has its own box, with its address and Docker containers. The range shows the network address (192.168.1.0/24) and the server address on its own line.
 
 ### 1.6.4
 - New **Networks** page (read only): each Proxmox bridge and SDN virtual network, its range, gateway and network card, and the VMs and LXC on it with their VLAN, firewall and address. An address outside its network shows in red. Cards with a diagram Internet → router → Proxmox.
@@ -63,7 +64,8 @@
 ## 🇫🇷 Français
 
 ### 1.6.5
-- Réseaux : les machines hors Proxmox (comme un Raspberry Pi) s'affichent dans le réseau qui contient leur adresse. La plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
+- Réseaux : **roue crantée** pour créer un réseau isolé (pour un LAN ou une DMZ derrière OPNsense), changer sa description, noter sa plage prévue, sa passerelle et son DNS, ou le supprimer quand rien n'y est branché. Protégé par le PIN ; le réseau qui porte le serveur ne peut changer que de description.
+- Réseaux : chaque machine hors Proxmox (comme un Raspberry Pi) a sa propre case, avec son adresse et ses conteneurs Docker. La plage montre l'adresse du réseau (192.168.1.0/24), et l'adresse du serveur a sa propre ligne.
 
 ### 1.6.4
 - Nouvelle page **Réseaux** (lecture seule) : chaque pont Proxmox et réseau virtuel SDN, sa plage, sa passerelle et sa carte réseau, avec les VM et LXC branchées dessus, leur VLAN, leur pare-feu et leur adresse. Une adresse hors de son réseau s'affiche en rouge. Cartes avec un schéma Internet → routeur → Proxmox.

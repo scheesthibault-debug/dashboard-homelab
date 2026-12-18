@@ -813,9 +813,50 @@ async function allGuestIps() {
 
 /* ---------- Réseaux : ponts, VLAN et réseaux SDN de Proxmox (lecture seule) ---------- */
 let netCache = { at: 0, data: null };
+// plages prévues (CIDR, passerelle, DNS) notées par l'utilisateur : elles ne changent rien sur le serveur
+const NETNOTE_FILE = DATA_DIR ? path.join(DATA_DIR, 'networks.json') : '';
+let NETNOTES = {};
+try { if (NETNOTE_FILE && fs.existsSync(NETNOTE_FILE)) NETNOTES = JSON.parse(fs.readFileSync(NETNOTE_FILE, 'utf8')) || {}; } catch (e) { console.error('networks.json illisible:', e.message); }
+const reCidr = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}\/([0-9]|[12]\d|3[0-2])$/, reIp = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+async function networkOp(req, b) {
+  if (!PVE_ADMIN) return { code: 503, error: 'Gestion désactivée : ajoute le jeton admin Proxmox dans le .env' };
+  const node = String(b.node || ''), iface = String(b.iface || ''), op = String(b.op || '');
+  if (!/^[A-Za-z0-9-]{1,40}$/.test(node)) return { code: 400, error: 'Serveur invalide' };
+  if (!/^vmbr\d{1,4}$/.test(iface)) return { code: 400, error: 'Nom invalide : vmbr suivi d\'un numéro, par exemple vmbr1' };
+  const comments = String(b.comments || '').replace(/[\r\n#]/g, ' ').trim().slice(0, 60);
+  const plan = b.plan || {}, note = {};
+  if (plan.cidr) { if (!reCidr.test(plan.cidr)) return { code: 400, error: 'Plage invalide. Exemple : 10.10.10.0/24' }; note.cidr = plan.cidr; }
+  if (plan.gw) { if (!reIp.test(plan.gw)) return { code: 400, error: 'Passerelle invalide. Exemple : 10.10.10.1' }; note.gw = plan.gw; }
+  if (plan.dns) { if (!reIp.test(plan.dns)) return { code: 400, error: 'DNS invalide. Exemple : 10.10.10.1' }; note.dns = plan.dns; }
+  const list = (await pveAdmin('GET', '/nodes/' + node + '/network')) || [], cur = list.find((i) => i.iface === iface);
+  const isolated = cur && cur.type === 'bridge' && !String(cur.bridge_ports || '').trim() && !cur.gateway && !cur.cidr;
+  if (op === 'create') {
+    if (cur) return { code: 409, error: iface + ' existe déjà sur ' + node };
+    await pveAdmin('POST', '/nodes/' + node + '/network', Object.assign({ iface, type: 'bridge', autostart: 1 }, comments ? { comments } : {}));
+  } else if (op === 'edit') {
+    if (!cur) return { code: 404, error: iface + ' introuvable' };
+    // seulement la description : les ports, l'adresse et la passerelle du serveur ne sont jamais touchés ici
+    if ((cur.comments || '').trim() !== comments) await pveAdmin('PUT', '/nodes/' + node + '/network/' + iface, Object.assign({ type: cur.type }, comments ? { comments } : { delete: 'comments' }));
+  } else if (op === 'delete') {
+    if (!cur) return { code: 404, error: iface + ' introuvable' };
+    if (!isolated) return { code: 409, error: 'Seul un réseau interne isolé peut être supprimé ici. ' + iface + ' est relié au serveur ou à une carte réseau.' };
+    const net = await getNetwork().catch(() => ({ guests: [] }));
+    const users = net.guests.filter((g) => g.node === node && (g.nets || []).some((n) => n.bridge === iface));
+    if (users.length) return { code: 409, error: 'Débranche d\'abord : ' + users.map((g) => g.name || g.id).join(', ') };
+    await pveAdmin('DELETE', '/nodes/' + node + '/network/' + iface);
+  } else return { code: 400, error: 'Action inconnue' };
+  try { await pveAdmin('PUT', '/nodes/' + node + '/network'); } // applique la configuration (comme le bouton de Proxmox)
+  catch (e) { return { code: 502, error: 'Enregistré, mais pas encore appliqué : clique sur « Appliquer la configuration » dans Proxmox. (' + e.message + ')' }; }
+  const k = node + '/' + iface;
+  if (op === 'delete' || !Object.keys(note).length) delete NETNOTES[k]; else NETNOTES[k] = note;
+  if (NETNOTE_FILE) { try { fs.writeFileSync(NETNOTE_FILE + '.tmp', JSON.stringify(NETNOTES)); fs.renameSync(NETNOTE_FILE + '.tmp', NETNOTE_FILE); } catch (e) { console.error('networks.json :', e.message); } }
+  audit(req, 'reseau', node + '/' + iface, op);
+  netCache.at = 0;
+  return { code: 200 };
+}
 async function getNetwork() {
   if (netCache.data && Date.now() - netCache.at < 30000) return netCache.data;
-  const out = { nodes: [], vnets: [], guests: [], errors: [] };
+  const out = { nodes: [], vnets: [], guests: [], errors: [], notes: NETNOTES, admin: !!PVE_ADMIN };
   if (!PVE_URL || !PVE_TOKEN_ID) { out.errors.push('Proxmox non configuré'); return out; }
   const pve = await getProxmox();
   const nodes = ((pve && pve.nodes) || []).filter((n) => n.status === 'online').map((n) => n.name);
@@ -1628,6 +1669,14 @@ const server = http.createServer(async (req, res) => {
       } catch (e) { return json(res, 502, { error: 'AdGuard injoignable : ' + e.message }); }
     }
     if (p === '/api/network' && req.method === 'GET') return json(res, 200, await getNetwork());
+    if (p === '/api/network' && req.method === 'POST') {
+      const chk = pinOk(req);
+      if (!chk.ok) return json(res, chk.code, { error: chk.msg });
+      let b = {};
+      try { b = JSON.parse((await readBody(req, 4096)) || '{}') || {}; } catch (e) { return json(res, 400, { error: 'JSON invalide' }); }
+      try { const r = await networkOp(req, b); return json(res, r.code, r.code === 200 ? { ok: true } : { error: r.error }); }
+      catch (e) { return json(res, 502, { error: /403/.test(e.message) ? 'Le jeton admin Proxmox n\'a pas le droit de modifier le réseau (Sys.Modify)' : e.message }); }
+    }
     if (p === '/api/history' && req.method === 'GET') return json(res, 200, HIST);
     if (p === '/api/ai/models' && req.method === 'GET') return json(res, 200, await aiModels());
 
