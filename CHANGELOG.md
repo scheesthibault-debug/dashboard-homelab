@@ -4,6 +4,9 @@
 
 ## 🇬🇧 English
 
+### 2.3.2
+- The installed app (PC and phone) now picks up the new logo: the icon addresses change with each version.
+
 ### 2.3.1
 - Fix: a logo name with spaces or capitals (« Open WebUI ») is now accepted and becomes « open-webui ».
 
@@ -54,6 +57,9 @@
 Versions 1.0 to 1.6 were merged into 2.0.0.
 
 ## 🇫🇷 Français
+
+### 2.3.2
+- L'appli installée (PC et téléphone) prend maintenant le nouveau logo : l'adresse des icônes change à chaque version.
 
 ### 2.3.1
 - Correction : un nom de logo avec des espaces ou des majuscules (« Open WebUI ») est maintenant accepté et devient « open-webui ».
