@@ -1714,7 +1714,7 @@ function libLogo(it) {
   var ini = (it[1] || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   var box = h('div', { class: 'lg' });
   if (it[2] === 't') { box.classList.add('fb'); box.style.background = 'hsl(40 60% 38%)'; box.textContent = '⚙'; return box; }
-  var img = h('img', { src: LICON + base + '.png', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+  var img = h('img', { src: /^https:\/\//.test(base) ? base : LICON + base + '.png', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
   img.addEventListener('error', function () { box.classList.add('fb'); box.style.background = 'hsl(' + hueOf(it[1]) + ' 55% 38%)'; box.textContent = ini; });
   box.appendChild(img);
   return box;
@@ -1849,7 +1849,7 @@ function libDockerPane(it, pane) {
   cp.onclick = function () { copyText(composeText).then(function (ok) { toast(ok ? (en ? 'Compose copied' : 'Compose copié') : (en ? 'Copy failed — select the text manually' : 'Copie impossible : sélectionne le texte à la main'), !ok); }); };
   fetch('/api/docker-compose?f=' + encodeURIComponent(folder)).then(function (r) { return r.ok ? r.text() : r.json().then(function (j) { throw new Error(j.error || 'erreur'); }); }).then(function (t) { composeText = t; code.textContent = t; cp.disabled = false; }).catch(function (e) { code.textContent = (en ? 'Could not load the compose. Open it on GitHub (Haxxnet).' : 'Compose introuvable. Ouvre-le sur GitHub (Haxxnet).'); });
   acts.appendChild(cp);
-  acts.appendChild(h('a', { class: 'btn', href: 'https://awesome-docker-compose.com/?q=' + encodeURIComponent(it[1]), target: '_blank', rel: 'noopener', text: en ? 'More details' : 'Plus de détails', style: 'text-decoration:none' }));
+  acts.appendChild(h('a', { class: 'btn', href: /^https:\/\//.test(it[8] || '') ? it[8] : 'https://awesome-docker-compose.com/?q=' + encodeURIComponent(it[1]), target: '_blank', rel: 'noopener', text: en ? 'More details' : 'Plus de détails', style: 'text-decoration:none' }));
   pane.appendChild(acts);
   pane.appendChild(h('div', { class: 'note', style: 'margin-top:10px', text: en ? 'Open Dockge on your Docker VM → new stack → paste → Save → Deploy. Adjust ports/volumes if needed.' : 'Ouvre Dockge sur ta VM Docker → nouvelle stack → colle → Save → Deploy. Ajuste les ports/volumes au besoin.' }));
 }

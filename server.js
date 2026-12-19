@@ -1365,6 +1365,8 @@ const LIB_TREE = process.env.LIBRARY_TREE_URL || 'https://api.github.com/repos/c
 const LIB_DIRS = { c: 'ct/', v: 'vm/', t: 'tools/pve/', a: 'tools/addon/' };
 const LIB_EXTRA_FILE = DATA_DIR ? path.join(DATA_DIR, 'library-extra.json') : '';
 const DC_CACHE = new Map();
+// Compose intégrés (applications maison, pas dans Haxxnet/Compose-Examples)
+const DC_LOCAL = { workscape: "# Workscape — monde virtuel collaboratif 3D (logiciel libre, MIT)\n# https://github.com/scheesthibault-debug/workscape\n# Dans Dockge, remplis le .env de la stack : ADMIN_CODE (code du prof), ACCESS_CODE (code des élèves),\n# et pour les salles sans limite de places : LIVEKIT_SECRET (openssl rand -hex 32), LIVEKIT_URL, LIVEKIT_NODE_IP.\n# Sans LiveKit, supprime le service « livekit » : la proximité audio/vidéo marche quand même.\nservices:\n  campus:\n    image: ghcr.io/scheesthibault-debug/workscape:latest\n    container_name: workscape\n    restart: unless-stopped\n    ports:\n      - \"${CAMPUS_PORT:-8190}:8080\"\n    environment:\n      - APP_TITLE=${APP_TITLE:-Workscape}\n      - APP_TAGLINE=${APP_TAGLINE:-}\n      - ADMIN_CODE=${ADMIN_CODE:-}\n      - ACCESS_CODE=${ACCESS_CODE:-}\n      - LIVEKIT_URL=${LIVEKIT_URL:-}\n      - LIVEKIT_API_KEY=campus\n      - LIVEKIT_API_SECRET=${LIVEKIT_SECRET:-}\n      - FRAME_ANCESTORS='self' ${FRAME_ANCESTORS:-}\n    volumes:\n      - campus-data:/app/data\n\n  livekit:\n    image: livekit/livekit-server:latest\n    container_name: workscape-livekit\n    restart: unless-stopped\n    network_mode: host\n    environment:\n      - \"LIVEKIT_KEYS=campus: ${LIVEKIT_SECRET:-}\"\n      # Configuration intégrée (pas de fichier livekit.yaml à fournir)\n      - |\n        LIVEKIT_CONFIG=port: 7880\n        rtc:\n          tcp_port: 7881\n          port_range_start: 50000\n          port_range_end: 60000\n          use_external_ip: ${LIVEKIT_EXTERNAL_IP:-false}\n          node_ip: ${LIVEKIT_NODE_IP:-}\n        logging:\n          level: info\n\nvolumes:\n  campus-data:\n" };
 let LIB_BASE = [];
 try { LIB_BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'catalog.json'), 'utf8')); } catch (e) { console.error('catalog.json illisible:', e.message); }
 let LIB_EXTRA = [];
@@ -1488,6 +1490,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/docker-compose' && req.method === 'GET') {
       const f = (url.searchParams.get('f') || '').trim();
       if (!/^[a-z0-9][a-z0-9._-]{0,60}$/i.test(f)) return json(res, 400, { error: 'nom invalide' });
+      if (DC_LOCAL[f]) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(DC_LOCAL[f]); }
       if (DC_CACHE.has(f)) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(DC_CACHE.get(f)); }
       try {
         const r = await fetchT('https://raw.githubusercontent.com/Haxxnet/Compose-Examples/main/examples/' + f + '/docker-compose.yml', {}, 9000);
