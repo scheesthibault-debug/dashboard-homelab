@@ -2307,7 +2307,7 @@ function loadNet() {
   if (S.netBusy) return; S.netBusy = true; S.netAt = Date.now();
   api('/api/network').then(function (j) { S.net = j; S.netErr = ''; }).catch(function (e) { S.netErr = e.message; }).then(function () { S.netBusy = false; renderNet(); });
 }
-function netOf(cidr) { // 192.168.100.167/24 -> 192.168.100.0/24
+function netOf(cidr) { // 192.168.1.20/24 -> 192.168.1.0/24
   var m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/.exec(cidr || ''); if (!m) return cidr || '';
   var b = +m[5], n = ((+m[1] << 24) >>> 0) + (+m[2] << 16) + (+m[3] << 8) + (+m[4]), k = b ? Math.pow(2, 32 - b) : Math.pow(2, 32); n = Math.floor(n / k) * k;
   return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.') + '/' + b;
